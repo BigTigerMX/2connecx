@@ -19,11 +19,14 @@
   const forzar = /aurora=forzar/.test(location.search);
   const gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power', preserveDrawingBuffer: false, failIfMajorPerformanceCaveat: !forzar });
   // sin tarjeta gráfica: además de no animar el fondo, la página entra en «modo ligero» (vivo.css apaga lo decorativo continuo)
+  W.auroraInfo = { motor: 'sin WebGL', estado: 'apagado' };
   const ligero = () => R.classList.add('ligero');
   if(!gl){ ligero(); return; }
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const motor = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+  W.auroraInfo = { motor: motor || 'desconocido', estado: 'apagado (sin tarjeta gráfica)' };
   if(!forzar && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(motor)){ ligero(); return; }
+  W.auroraInfo.estado = 'animado';
   const quieto = W.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const movil = W.matchMedia('(max-width: 760px)').matches;
   let ESC = movil ? .5 : .55;
@@ -113,7 +116,7 @@ void main(){
     if(previo) muestras.push(a - previo); previo = a;
     if(muestras.length < 60) return;
     const med = muestras.sort((x, y) => x - y)[muestras.length >> 1]; muestras = [];
-    if(med > 24 && nivel < 2){ nivel++; if(nivel === 1){ ESC = Math.max(.3, ESC * .6); medir(); } }
+    if(med > 24 && nivel < 2){ nivel++; W.auroraInfo.estado = 'animado, calidad ' + (nivel === 1 ? 'reducida' : 'mínima'); if(nivel === 1){ ESC = Math.max(.3, ESC * .6); medir(); } }
     else if(med <= 24) previo = -1;   // va bien: deja de medir
   }
   function arrancar(){

@@ -68,7 +68,7 @@ body[data-page="technology"] .detalle, body[data-page="technology"] .rejilla li{
 .intro-quitada .intro{ display:none; }
 @keyframes intro-seguro{ to{ visibility:hidden; } }
 .intro__franjas{ position:absolute; inset:0; display:flex; }
-.intro__franjas i{ flex:1 1 0; margin-right:-1px; background:#03060D; transition:transform .75s cubic-bezier(.76,0,.24,1) calc(var(--k) * 20ms); will-change:transform; }
+.intro__franjas i{ flex:1 1 0; margin-right:-1px; background:#03060D; transition:transform .6s cubic-bezier(.76,0,.24,1) calc(var(--k) * 14ms); will-change:transform; }
 .intro__franjas i:nth-child(3n+2){ background:#050b18; }
 .intro-fin .intro__franjas i{ transform:translateY(-102%); }
 .intro-fin .intro__franjas i:nth-child(even){ transform:translateY(102%); }
@@ -86,7 +86,7 @@ body[data-page="technology"] .detalle, body[data-page="technology"] .rejilla li{
 .intro__barra i{ display:block; height:100%; background:linear-gradient(90deg, #3D6BFF, #27C4E5, #39DDB2); transform:scaleX(.05); transform-origin:left; transition:transform .45s ease; }
 
 /* entrada del encabezado: espera a que se vaya la cortina y llega escalonada */
-.entra{ transition:opacity .5s ease var(--d, 0ms), transform .9s var(--sale) var(--d, 0ms); }
+.entra{ transition:opacity .4s ease var(--d, 0ms), transform .65s var(--sale) var(--d, 0ms); }
 .intro-on:not(.intro-fin) .entra{ opacity:0; transform:translateY(24px); transition:none; }
 .intro-on:not(.intro-fin) .kin .car{ transform:translateY(105%) rotate(6deg) !important; transition:none !important; }
 .intro-on:not(.intro-fin) .pal > span{ transform:translateY(108%) !important; transition:none !important; }
@@ -164,7 +164,7 @@ body[data-page="technology"] .detalle, body[data-page="technology"] .rejilla li{
 /* ================================================================ titulares que suben palabra por palabra
    (la máscara recorta; el texto siempre va a opacidad plena) */
 .pal{ display:inline-block; overflow:hidden; vertical-align:top; padding-bottom:.14em; margin-bottom:-.14em; }
-.pal > span{ display:inline-block; transform:translateY(108%); transition:transform 1s var(--sale); transition-delay:calc(var(--i, 0) * 55ms); }
+.pal > span{ display:inline-block; transform:translateY(108%); transition:transform .6s var(--sale); transition-delay:min(calc(var(--i, 0) * 22ms), 260ms); }
 .sube .pal > span{ transform:none; }
 /* el encabezado del cliente pone «display:block» y color dorado a todo span dentro del h1: aquí no aplica */
 .fusion-intro .ecosystem-heading h1 > span{ color:transparent; }
@@ -198,7 +198,7 @@ body[data-page="technology"] .detalle, body[data-page="technology"] .rejilla li{
 
 /* ================================================================ aparición al bajar: temprana y corta, para que nada se vea vacío */
 @media (prefers-reduced-motion: no-preference){
-  .js .revela{ transform:translateY(26px); transition:transform .8s var(--sale) var(--d, 0ms), opacity .55s ease var(--d, 0ms); }
+  .js .revela{ transform:translateY(18px); transition:transform .55s var(--sale) calc(var(--d, 0ms) * .4), opacity .35s ease calc(var(--d, 0ms) * .4); }
 }
 
 /* modo ligero (lo pone aurora.js cuando el navegador no usa la tarjeta gráfica): fuera lo decorativo que corre
@@ -209,6 +209,15 @@ body[data-page="technology"] .detalle, body[data-page="technology"] .rejilla li{
 
 /* en celular el texto de la rueda tapa los valores que pasan por debajo: translúcido, no una caja sólida */
 @media (max-width: 860px){ .fondo-vivo ~ main .rueda__texto{ background:linear-gradient(to bottom, transparent, color-mix(in srgb, var(--fondo) 82%, transparent) 64px); } }
+
+/* ================================================================ velocidad (v3.3)
+   Las entradas eran largas (hasta 1.7 s) y se sentían como página que no termina de cargar: todo entra en
+   0.4-0.7 s y empieza un poco antes de que la sección llegue a la pantalla. */
+.franjas i{ transition-duration:.5s; }
+.kin .car{ transition:transform .65s var(--sale) calc(var(--i) * 14ms + var(--base, 0ms)); }
+.heroe .kin.l2{ --base:160ms !important; }
+.servicio__barrido i{ transition-duration:.4s; }
+.frase p .w{ transition-duration:.18s; }
 
 @media (prefers-reduced-motion: reduce){
   .flujo-mig::before{ display:none; }
