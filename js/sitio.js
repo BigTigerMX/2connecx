@@ -26,6 +26,12 @@
     pintarTema();
   });
 
+  W.addEventListener('storage', e => {
+    if(e.key === '2connecx-theme' || e.key === null) {
+      R.dataset.theme = e.newValue === 'light' ? 'light' : 'dark'; pintarTema();
+    }
+  });
+  if(quieto) D.querySelectorAll('svg').forEach(svg => { if(svg.pauseAnimations) svg.pauseAnimations(); });
   /* ---------- menú móvil */
   const nav = $('#nav'), menuBtn = $('#menu');
   function pintarMenu(){ if(!menuBtn) return; const ab = nav.classList.contains('abierta'); menuBtn.setAttribute('aria-expanded', String(ab)); menuBtn.setAttribute('aria-label', t(ab ? 'menuClose' : 'menuOpen')); }
@@ -34,6 +40,8 @@
     nav.addEventListener('click', (e) => { if(e.target.closest('a')){ nav.classList.remove('abierta'); pintarMenu(); } });
     D.addEventListener('keydown', (e) => { if(e.key === 'Escape' && nav.classList.contains('abierta')){ nav.classList.remove('abierta'); pintarMenu(); menuBtn.focus(); } });
   }
+  D.addEventListener('click', e => { if(nav && menuBtn && !nav.contains(e.target) && !menuBtn.contains(e.target)) { nav.classList.remove('abierta'); pintarMenu(); } });
+  W.matchMedia('(min-width: 1100px)').addEventListener('change', () => { if(nav) nav.classList.remove('abierta'); pintarMenu(); });
   W.addEventListener('languagechange', () => { pintarTema(); pintarMenu(); partirTodo(); partirFrase(); });
 
   /* ---------- texto cinético: letras dentro de palabras con máscara */
@@ -189,6 +197,21 @@
     requestAnimationFrame(cuadro);
   }
   pintarTema(); pintarMenu(); scroll(); requestAnimationFrame(cuadro);
+
+  /* ciclo de personas y procesos: la etapa encendida sigue al paquete que recorre el anillo.
+     Se lee el reloj del propio SVG (las animaciones CSS arrancan a otro tiempo y se desfasan). */
+  const ciclo = $('.ciclo__svg');
+  if(ciclo && ciclo.getCurrentTime){
+    const nodos = $$('.ciclo__nodo', ciclo), etapas = $$('.ciclo__etapas li');
+    let etapa = -1;
+    const marcar = () => {
+      const k = Math.floor((ciclo.getCurrentTime() % 10) / 2) % 5;
+      if(k === etapa) return; etapa = k;
+      nodos.forEach((n, i) => n.classList.toggle('activo', i === k));
+      etapas.forEach((e, i) => e.classList.toggle('activo', i === k));
+    };
+    marcar(); if(!quieto) setInterval(marcar, 200);
+  }
 
   /* año del pie */
   $$('[data-anio]').forEach((el) => { el.textContent = new Date().getFullYear(); });

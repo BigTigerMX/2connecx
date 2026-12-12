@@ -350,22 +350,40 @@ html:not(.js) .rueda__circulo{ display:none; }
 .detalle p{ color:var(--suave); }
 .nota{ margin-top:28px; padding:24px 26px; border-radius:var(--radio); border-left:3px solid var(--cian); background:var(--fondo-2); color:var(--suave); }
 .svc__cta{ margin-top:36px; }
-.flujo-mig{ margin:10px 0 50px; padding:30px; border-radius:var(--radio-2); border:1px solid var(--borde); background:var(--fondo-2); }
-.flujo-mig h3{ margin-bottom:20px; }
-.flujo-mig svg{ width:100%; height:auto; }
-/* a 390 px el diagrama horizontal queda en letra de 6 px: en celular se apila */
-.flujo-mig__v{ display:none; }
-@media (max-width: 640px){
-  .flujo-mig{ padding:24px 18px; }
-  .flujo-mig svg:not(.flujo-mig__v){ display:none; }
-  .flujo-mig__v{ display:block; max-width:320px; margin:0 auto; }
+/* Mapa de migraciones: los iconos del cliente como nodos, sin cajas, unidos por rutas animadas
+   con paquetes que viajan. Horizontal en compu; en celular se apila. */
+.flujo-mig{margin:10px 0 50px;padding:32px;border-radius:var(--radio-2);border:1px solid var(--borde-2);background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--cian) 8%,transparent),transparent 55%),var(--fondo-2)}
+.migration-map-kicker{display:block;color:var(--cian);font:700 .75rem var(--f-marca);letter-spacing:.2em;margin-bottom:12px}
+.flujo-mig h3{max-width:670px;margin-bottom:14px}
+.migration-map-summary{max-width:66ch;color:var(--suave);font-size:.94rem;line-height:1.7;margin-bottom:18px}
+.mig-sprite{position:absolute;width:0;height:0;overflow:hidden}
+.mig-mapa{display:block;width:100%;height:auto;overflow:visible}
+.mig-mapa--v{display:none}
+.mig-via{fill:none;stroke:color-mix(in srgb,var(--cian) 45%,var(--borde-2));stroke-width:2;stroke-dasharray:6 8;animation:hormigas 1.2s linear infinite}
+.mig-via--larga{stroke:var(--borde-2);animation-duration:2s}
+.mig-paq{fill:var(--menta);filter:drop-shadow(0 0 6px var(--menta))}
+.mig-paq--b{fill:var(--cian);filter:drop-shadow(0 0 6px var(--cian))}
+.mig-paq.estela{opacity:.45;filter:none}
+.mig-l{fill:var(--cian);font:700 13px var(--f-marca);letter-spacing:.16em}
+.mig-l--suave{fill:var(--tenue);font-size:11px}
+.mig-t{fill:var(--texto);font:700 21px var(--f-marca);letter-spacing:.01em}
+.mig-d{fill:var(--suave);font:500 13px var(--f-texto)}
+.mig-halo{fill:color-mix(in srgb,var(--cian) 7%,transparent)}
+.mig-onda{fill:none;stroke:var(--cian);stroke-width:1.5;opacity:0;transform-box:fill-box;transform-origin:center;animation:mig-onda 2.4s ease-out infinite;animation-delay:calc(var(--k) * .8s)}
+.mig-ico{transform-box:fill-box;transform-origin:center;animation:mig-flota 3.6s ease-in-out infinite alternate;animation-delay:calc(var(--k) * -.9s);filter:drop-shadow(0 6px 14px color-mix(in srgb,var(--cian) 22%,transparent))}
+.mig-nodo:hover .mig-ico{animation-play-state:paused;transform:scale(1.06)}
+@keyframes mig-onda{0%{transform:scale(.72);opacity:.6}100%{transform:scale(1.22);opacity:0}}
+@keyframes mig-flota{from{transform:translateY(3px)}to{transform:translateY(-5px)}}
+@media(max-width:640px){
+  .flujo-mig{padding:25px 18px}
+  .migration-map-kicker{font-size:.67rem}
+  .migration-map-summary{font-size:.86rem}
+  .mig-mapa--h{display:none}
+  .mig-mapa--v{display:block;max-width:330px;margin:0 auto}
+  .mig-t{font-size:22px}.mig-d{font-size:14px}
 }
-.flujo-mig .caja{ fill:var(--fondo-3); stroke:var(--borde-2); }
-.flujo-mig .via{ fill:none; stroke:var(--borde-2); stroke-width:2; stroke-dasharray:6 8; animation:hormigas 1.2s linear infinite; }
-.flujo-mig .paquete{ fill:var(--menta); filter:drop-shadow(0 0 6px var(--menta)); }
-.flujo-mig .paquete-b{ fill:var(--cian); filter:drop-shadow(0 0 6px var(--cian)); }
-.flujo-mig text{ fill:var(--texto); font-family:var(--f-marca); font-weight:700; letter-spacing:.14em; font-size:15px; }
-.flujo-mig .sub{ fill:var(--suave); font-size:13px; letter-spacing:.1em; }
+@media(prefers-reduced-motion:reduce){.mig-via,.mig-onda,.mig-ico{animation:none}.mig-onda{opacity:0}}
+
 @keyframes hormigas{ to{ stroke-dashoffset:-28; } }
 .impl{ display:grid; gap:22px; grid-template-columns:repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 .impl__item{ border-radius:var(--radio-2); overflow:hidden; border:1px solid var(--borde); background:var(--fondo-2); }
@@ -384,3 +402,29 @@ html:not(.js) .rueda__circulo{ display:none; }
 }
 
 body.sin-barra .subnav{ top:0; }
+
+/* 04 IA y 05 Personas y procesos (propuesta). El mapa de IA reusa las clases .mig-* del de migraciones. */
+.detalles--3{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.detalles--3 .detalle .ico{width:52px;height:52px}
+.detalles--3 .detalle h3{font-size:1.28rem}
+.ciclo__cuerpo{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:48px;align-items:center;margin-top:10px}
+.ciclo__svg{display:block;width:100%;height:auto;overflow:visible}
+.ciclo__anillo{fill:none;stroke:color-mix(in srgb,var(--cian) 40%,var(--borde-2));stroke-width:2;stroke-dasharray:6 8;animation:hormigas 1.2s linear infinite}
+.ciclo__giro{fill:none;stroke:var(--borde);stroke-width:1;stroke-dasharray:2 10;transform-box:fill-box;transform-origin:center;animation:ciclo-gira 60s linear infinite}
+.ciclo__nodo circle{fill:var(--fondo-3);stroke:var(--borde-2);stroke-width:2;transform-box:fill-box;transform-origin:center;transition:fill .35s ease,stroke .35s ease,transform .35s ease}
+.ciclo__nodo.activo circle{stroke:var(--menta);fill:color-mix(in srgb,var(--menta) 16%,var(--fondo-3));transform:scale(1.14)}
+.ciclo__nodo text{fill:var(--texto);font:700 19px var(--f-marca);letter-spacing:.06em}
+.ciclo__centro{fill:var(--texto);font:600 25px var(--f-titulo);letter-spacing:-.01em}
+.ciclo__etapas{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ciclo__etapas li{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;padding:14px 18px;border-radius:var(--radio);border:1px solid var(--borde);background:var(--fondo-3);transition:border-color .35s ease,background-color .35s ease,transform .35s ease}
+.ciclo__etapas li.activo{border-color:color-mix(in srgb,var(--menta) 55%,var(--borde));background:color-mix(in srgb,var(--menta) 8%,var(--fondo-3));transform:translateX(6px)}
+.ciclo__etapas b{font:700 1.15rem var(--f-marca);color:var(--cian);padding-top:2px}
+.ciclo__etapas h4{font:700 1.15rem/1.25 var(--f-marca);margin:0 0 4px;color:var(--texto)}
+.ciclo__etapas p{margin:0;color:var(--suave);font-size:.92rem;line-height:1.5}
+.ciclo__metodos{margin-top:30px;padding-top:24px;border-top:1px solid var(--borde)}
+.ciclo__metodos .migration-map-kicker{text-transform:uppercase}
+.ciclo__metodos ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.ciclo__metodos li{padding:8px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--menta) 30%,var(--borde));background:color-mix(in srgb,var(--menta) 6%,transparent);color:var(--texto);font:600 .92rem var(--f-marca);letter-spacing:.06em}
+@keyframes ciclo-gira{to{transform:rotate(360deg)}}
+@media(max-width:900px){.ciclo__cuerpo{grid-template-columns:1fr;gap:28px}.ciclo__dibujo{max-width:340px;margin:0 auto;width:100%}}
+@media(prefers-reduced-motion:reduce){.ciclo__anillo,.ciclo__giro{animation:none}.ciclo__nodo circle,.ciclo__etapas li{transition:none}}
