@@ -16,6 +16,12 @@ https://bigtigermx.github.io/2connecx/
   numerales gigantes que se rellenan al centro de la pantalla, teletipo, haz de luz en los paneles, órbitas en
   los pilares de la portada y la cinta
   en marcha. También pausa todo lo animado que queda fuera de pantalla. `herr/parche_vivo.py` la conectó.
+- `js/aurora.js` — fondo animado con WebGL (lo pinta la tarjeta gráfica): manchas de color y listones de luz que
+  se mueven con el scroll y el cursor. Calidad automática: si un equipo no sostiene la fluidez, baja resolución
+  y luego ritmo. Sin WebGL queda un degradado fijo.
+- Animación de inicio en las dos páginas (cortina en franjas con flor que respira y barra de carga real); la
+  decide un script en `<head>`; sin JS o con «reducir movimiento» no aparece. `herr/parche_v3.py` la conectó,
+  junto con el encabezado de Tecnología a dos columnas y los círculos que respiran.
 - `herr/probar.mjs` — capturas con Playwright:
   `RAIZ=sitio/ node herr/probar.mjs technology.html 390 844 m "el:.flujo-mig" es|claro`.
 - `herr/armar.mjs` e `iconos.mjs` generaron la primera versión del rediseño; ya no son la fuente.
