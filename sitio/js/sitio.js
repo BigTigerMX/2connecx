@@ -198,6 +198,21 @@
   }
   pintarTema(); pintarMenu(); scroll(); requestAnimationFrame(cuadro);
 
+  /* ciclo de personas y procesos: la etapa encendida sigue al paquete que recorre el anillo.
+     Se lee el reloj del propio SVG (las animaciones CSS arrancan a otro tiempo y se desfasan). */
+  const ciclo = $('.ciclo__svg');
+  if(ciclo && ciclo.getCurrentTime){
+    const nodos = $$('.ciclo__nodo', ciclo), etapas = $$('.ciclo__etapas li');
+    let etapa = -1;
+    const marcar = () => {
+      const k = Math.floor((ciclo.getCurrentTime() % 10) / 2) % 5;
+      if(k === etapa) return; etapa = k;
+      nodos.forEach((n, i) => n.classList.toggle('activo', i === k));
+      etapas.forEach((e, i) => e.classList.toggle('activo', i === k));
+    };
+    marcar(); if(!quieto) setInterval(marcar, 200);
+  }
+
   /* año del pie */
   $$('[data-anio]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 })();

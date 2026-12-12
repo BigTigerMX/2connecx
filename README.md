@@ -3,9 +3,15 @@
 Fuente del rediseño de Inicio y Tecnología. Vista previa en
 https://bigtigermx.github.io/2connecx/
 
-- `herr/armar.mjs` genera `sitio/index.html` y `sitio/technology.html` a partir de `herr/textos.json` (EN/ES).
-  `node herr/armar.mjs` — variables: `URL_SITIO` (canónica, por defecto https://www.2connecx.com/),
-  `VERSION` (rompe caché de css/js), `PREVIA=1` (añade noindex, sólo para la vista previa).
-- `herr/iconos.mjs` — los 27 iconos duotono, en línea para poder animar cada capa.
-- `herr/probar.mjs` — capturas con Playwright: `node herr/probar.mjs index.html 390 844 m "y=0,#values" es|claro`.
+**Fuente de verdad: `sitio/`.** Desde el 12 de diciembre la base es la versión que el cliente publicó en
+2connecx.com (con su sección de ecosistema, `integration.css` y `ecosystem.js`). Se edita `sitio/` directamente.
+
 - `sitio/` es estático: se sube tal cual a cualquier hosting. Fotos: NASA, dominio público.
+- `herr/parche_mig.py` — rehízo el mapa de migraciones: los iconos del cliente como nodos, sin cajas,
+  unidos por rutas animadas. Ya está aplicado; se guarda como referencia.
+- `herr/parche_secciones.py` — añadió 04 Inteligencia artificial y 05 Personas y procesos (propuestas).
+  Ya está aplicado.
+- `herr/probar.mjs` — capturas con Playwright:
+  `RAIZ=sitio/ node herr/probar.mjs technology.html 390 844 m "el:.flujo-mig" es|claro`.
+- `herr/armar.mjs` e `iconos.mjs` generaron la primera versión del rediseño; ya no son la fuente.
+- La vista previa (rama `gh-pages`) lleva `noindex` para no competir con 2connecx.com. `main` no lo lleva.

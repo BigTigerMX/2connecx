@@ -343,7 +343,7 @@
   },
   "service0Item5": {
     "en": "Backup tools",
-    "es": "Herramientas de backup"
+    "es": "Herramientas de backups"
   },
   "service0Item6": {
     "en": "Oracle databases and operating systems: Solaris and Linux",
@@ -673,6 +673,10 @@
     "en": "Connected infrastructure",
     "es": "Infraestructura conectada"
   },
+  "flowNativePath": {
+    "en": "TO CONTAINERS",
+    "es": "A CONTENEDORES"
+  },
   "flowCloudPath": {
     "en": "TO CLOUD",
     "es": "A LA NUBE"
@@ -692,6 +696,274 @@
   "flowContainerBadge": {
     "en": "Application platforms",
     "es": "Plataformas de aplicaciones"
+  },
+  "aiNav": {
+    "en": "AI",
+    "es": "IA"
+  },
+  "aiNumber": {
+    "en": "04 / AMPLIFY",
+    "es": "04 / POTENCIAR"
+  },
+  "aiTitle": {
+    "en": "Artificial intelligence",
+    "es": "Inteligencia artificial"
+  },
+  "aiDescription": {
+    "en": "We help you put AI to work inside your business: we connect models to your systems and data, build assistants and agents that do real work, and run them with the same discipline as your infrastructure.",
+    "es": "Te ayudamos a poner la IA a trabajar dentro de tu negocio: conectamos los modelos con tus sistemas y datos, construimos asistentes y agentes que hacen trabajo real, y los operamos con la misma disciplina que tu infraestructura."
+  },
+  "aiFlowKicker": {
+    "en": "HOW IT CONNECTS",
+    "es": "CÓMO SE CONECTA"
+  },
+  "aiFlowTitle": {
+    "en": "AI that works with your systems, not beside them.",
+    "es": "IA que trabaja con tus sistemas, no a un lado."
+  },
+  "aiFlowSummary": {
+    "en": "A connector built on the Model Context Protocol (MCP) gives the model controlled access to your data and tools: assistants answer with your information and agents act inside your processes.",
+    "es": "Un conector basado en el Model Context Protocol (MCP) le da al modelo acceso controlado a tus datos y herramientas: los asistentes responden con tu información y los agentes actúan dentro de tus procesos."
+  },
+  "aiNode0": {
+    "en": "Your systems",
+    "es": "Tus sistemas"
+  },
+  "aiNode0Detail": {
+    "en": "ERP · CRM · Databases",
+    "es": "ERP · CRM · Bases de datos"
+  },
+  "aiNode1": {
+    "en": "MCP connector",
+    "es": "Conector MCP"
+  },
+  "aiNode1Detail": {
+    "en": "Controlled access",
+    "es": "Acceso controlado"
+  },
+  "aiNode2": {
+    "en": "AI model",
+    "es": "Modelo de IA"
+  },
+  "aiNode2Detail": {
+    "en": "Leading and open models",
+    "es": "Modelos líderes y abiertos"
+  },
+  "aiNode3": {
+    "en": "Assistants & agents",
+    "es": "Asistentes y agentes"
+  },
+  "aiNode3Detail": {
+    "en": "Answers · Actions",
+    "es": "Respuestas · Acciones"
+  },
+  "aiPath0": {
+    "en": "SECURE ACCESS",
+    "es": "ACCESO SEGURO"
+  },
+  "aiPath1": {
+    "en": "CONTEXT",
+    "es": "CONTEXTO"
+  },
+  "aiPath2": {
+    "en": "ACTION",
+    "es": "ACCIÓN"
+  },
+  "aiScope": {
+    "en": "Our AI engineering portfolio",
+    "es": "Nuestro portafolio de ingeniería de IA"
+  },
+  "aiItem0": {
+    "en": "AI readiness and roadmap",
+    "es": "Diagnóstico y hoja de ruta"
+  },
+  "aiItem0Text": {
+    "en": "We find the use cases with measurable return, assess your data and systems, and define where to start.",
+    "es": "Encontramos los casos de uso con retorno medible, evaluamos tus datos y sistemas, y definimos por dónde empezar."
+  },
+  "aiItem1": {
+    "en": "Assistants on your data (RAG)",
+    "es": "Asistentes con tu información (RAG)"
+  },
+  "aiItem1Text": {
+    "en": "Assistants that answer from your manuals, documents and databases, and cite the source.",
+    "es": "Asistentes que responden con tus manuales, documentos y bases de datos, y citan la fuente."
+  },
+  "aiItem2": {
+    "en": "AI agents and automation",
+    "es": "Agentes y automatización"
+  },
+  "aiItem2Text": {
+    "en": "Agents that carry out tasks inside your workflows (tickets, reports, follow-ups) with human approval where it matters.",
+    "es": "Agentes que ejecutan tareas dentro de tus flujos (tickets, reportes, seguimientos) con aprobación humana donde importa."
+  },
+  "aiItem3": {
+    "en": "Tool integration with MCP",
+    "es": "Integración de herramientas con MCP"
+  },
+  "aiItem3Text": {
+    "en": "We build MCP servers and APIs that connect AI models to your ERP, CRM, databases and internal tools.",
+    "es": "Construimos servidores MCP y APIs que conectan los modelos de IA con tu ERP, CRM, bases de datos y herramientas internas."
+  },
+  "aiItem4": {
+    "en": "AI operations (LLMOps)",
+    "es": "Operación de IA (LLMOps)"
+  },
+  "aiItem4Text": {
+    "en": "Evaluation, monitoring, cost control and versioning, so AI runs in production as reliably as the rest of your platform.",
+    "es": "Evaluación, monitoreo, control de costos y versiones, para que la IA opere en producción con la misma confiabilidad que el resto de tu plataforma."
+  },
+  "aiItem5": {
+    "en": "Governance and security",
+    "es": "Gobierno y seguridad"
+  },
+  "aiItem5Text": {
+    "en": "Access control, usage policies, auditing and care for the personal data your AI handles.",
+    "es": "Control de acceso, políticas de uso, auditoría y cuidado de los datos personales que maneja tu IA."
+  },
+  "aiCta": {
+    "en": "Let’s talk about AI for your business <span aria-hidden=\"true\">↗</span>",
+    "es": "Platiquemos de IA para tu negocio <span aria-hidden=\"true\">↗</span>"
+  },
+  "ppNav": {
+    "en": "People & process",
+    "es": "Personas y procesos"
+  },
+  "ppNumber": {
+    "en": "05 / ALIGN",
+    "es": "05 / ALINEAR"
+  },
+  "ppTitle": {
+    "en": "People & process",
+    "es": "Personas y procesos"
+  },
+  "ppDescription": {
+    "en": "Technology only pays off when people and processes move with it. We map how your organization works today, design how it should work, and walk your team through the change.",
+    "es": "La tecnología sólo rinde cuando las personas y los procesos avanzan con ella. Mapeamos cómo trabaja hoy tu organización, diseñamos cómo debería trabajar y acompañamos a tu equipo en el cambio."
+  },
+  "ppCycleKicker": {
+    "en": "HOW WE WORK",
+    "es": "CÓMO TRABAJAMOS"
+  },
+  "ppCycleTitle": {
+    "en": "A cycle, not a one-time project.",
+    "es": "Un ciclo, no un proyecto de una sola vez."
+  },
+  "ppCycleCenter1": {
+    "en": "Continuous",
+    "es": "Mejora"
+  },
+  "ppCycleCenter2": {
+    "en": "improvement",
+    "es": "continua"
+  },
+  "ppStage0": {
+    "en": "Diagnose",
+    "es": "Diagnosticar"
+  },
+  "ppStage0Text": {
+    "en": "How work flows today: steps, handoffs, bottlenecks.",
+    "es": "Cómo fluye hoy el trabajo: pasos, entregas y cuellos de botella."
+  },
+  "ppStage1": {
+    "en": "Design",
+    "es": "Diseñar"
+  },
+  "ppStage1Text": {
+    "en": "The target process, documented in BPMN and agreed with your team.",
+    "es": "El proceso objetivo, documentado en BPMN y acordado con tu equipo."
+  },
+  "ppStage2": {
+    "en": "Implement",
+    "es": "Implementar"
+  },
+  "ppStage2Text": {
+    "en": "Tools, roles and automation put into practice.",
+    "es": "Herramientas, roles y automatización puestos en marcha."
+  },
+  "ppStage3": {
+    "en": "Adopt",
+    "es": "Adoptar"
+  },
+  "ppStage3Text": {
+    "en": "Training and follow-up so the change sticks.",
+    "es": "Capacitación y acompañamiento para que el cambio se quede."
+  },
+  "ppStage4": {
+    "en": "Measure & improve",
+    "es": "Medir y mejorar"
+  },
+  "ppStage4Text": {
+    "en": "Indicators that show what improved and what comes next.",
+    "es": "Indicadores que muestran qué mejoró y qué sigue."
+  },
+  "ppMethods": {
+    "en": "Methodologies we draw on",
+    "es": "Metodologías en las que nos apoyamos"
+  },
+  "ppScope": {
+    "en": "What we do",
+    "es": "Qué hacemos"
+  },
+  "ppItem0": {
+    "en": "Process mapping",
+    "es": "Mapeo de procesos"
+  },
+  "ppItem0Text": {
+    "en": "We document how work really flows (BPMN 2.0), find delays and duplicated effort, and design the target process.",
+    "es": "Documentamos cómo fluye de verdad el trabajo (BPMN 2.0), encontramos demoras y esfuerzo duplicado, y diseñamos el proceso objetivo."
+  },
+  "ppItem1": {
+    "en": "Process optimization",
+    "es": "Optimización de procesos"
+  },
+  "ppItem1Text": {
+    "en": "Lean and Six Sigma (DMAIC) to remove waste and variation with data: fewer steps, fewer errors, shorter cycle times.",
+    "es": "Lean y Six Sigma (DMAIC) para eliminar desperdicio y variación con datos: menos pasos, menos errores y ciclos más cortos."
+  },
+  "ppItem2": {
+    "en": "IT service management",
+    "es": "Gestión de servicios de TI"
+  },
+  "ppItem2Text": {
+    "en": "ITIL 4 practices for incidents, changes and service levels, so technology operates predictably.",
+    "es": "Prácticas de ITIL 4 para incidentes, cambios y niveles de servicio, para que la tecnología opere de forma predecible."
+  },
+  "ppItem3": {
+    "en": "Agile delivery",
+    "es": "Proyectos ágiles"
+  },
+  "ppItem3Text": {
+    "en": "Scrum and Kanban for technology projects: short, visible iterations with clear priorities.",
+    "es": "Scrum y Kanban para proyectos de tecnología: iteraciones cortas y visibles, con prioridades claras."
+  },
+  "ppItem4": {
+    "en": "Change management and adoption",
+    "es": "Gestión del cambio y adopción"
+  },
+  "ppItem4Text": {
+    "en": "The ADKAR model guides communication, training and follow-up, so people adopt new tools instead of working around them.",
+    "es": "Con el modelo ADKAR guiamos la comunicación, la capacitación y el seguimiento, para que la gente adopte las herramientas nuevas en vez de rodearlas."
+  },
+  "ppItem5": {
+    "en": "Process automation",
+    "es": "Automatización de procesos"
+  },
+  "ppItem5Text": {
+    "en": "Once the process is clear, we automate it: workflows, integrations, and AI where it adds value.",
+    "es": "Cuando el proceso está claro, lo automatizamos: flujos, integraciones e IA donde aporta valor."
+  },
+  "ppCta": {
+    "en": "Let’s review your processes <span aria-hidden=\"true\">↗</span>",
+    "es": "Revisemos tus procesos <span aria-hidden=\"true\">↗</span>"
+  },
+  "peopleLink": {
+    "en": "How we work <span aria-hidden=\"true\">↗</span>",
+    "es": "Cómo trabajamos <span aria-hidden=\"true\">↗</span>"
+  },
+  "aiLink": {
+    "en": "Explore AI <span aria-hidden=\"true\">↗</span>",
+    "es": "Explorar IA <span aria-hidden=\"true\">↗</span>"
   }
 };
   const root = document.documentElement;
