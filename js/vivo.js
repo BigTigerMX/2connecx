@@ -8,37 +8,30 @@
   const quieto = W.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------------------------------------------------------------- animación de inicio
-     La cortina la pone un script en <head> (clase intro-on). Aquí se mide la carga de verdad —tipografías,
-     la foto del encabezado y el evento load— y la barra avanza con eso; no es un adorno con tiempo fijo.
-     Primera visita de la sesión: versión completa (mín. 1.9 s). Siguientes: sólo las franjas (mín. 0.35 s).
-     Un clic o Escape la saltan. Al terminar se avisa con el evento «introfin». */
+     La cortina la pone un script en <head> (clase intro-on) sólo la primera vez que se abre cada página en la
+     visita. Un clic o Escape la saltan. Al terminar se avisa con el evento «introfin». */
   const intro = $('.intro');
   const conIntro = !!intro && R.classList.contains('intro-on');
   if(conIntro){
-    const corta = R.classList.contains('intro-corta'), t0 = performance.now();
-    const minimo = corta ? 350 : 1900, maximo = corta ? 1600 : 4300;
+    // los tiempos cuentan desde que empezó a cargar la página (no desde que corre este archivo): mínimo 0.9 s para
+    // que se lea la marca, máximo 1.5 s aunque algo tarde. Sólo espera a las tipografías, que es lo que haría
+    // brincar el texto; las fotos siguen bajando detrás.
+    const minimo = 900, maximo = 1500;
     const barra = $('.intro__barra i', intro);
-    const img = $('.heroe__foto img, .heroe__emblema img');
-    const tareas = [
-      D.fonts && D.fonts.ready,
-      img && img.decode ? img.decode().catch(() => {}) : null,
-      D.readyState === 'complete' ? null : new Promise((res) => W.addEventListener('load', res, { once: true })),
-    ];
-    let hechas = 0;
-    const avanzar = () => { hechas++; if(barra) barra.style.transform = `scaleX(${Math.max(.05, hechas / tareas.length)})`; };
-    const listas = Promise.all(tareas.map((p) => Promise.resolve(p).then(avanzar, avanzar)));
+    if(barra) barra.style.transform = 'scaleX(.35)';
     let fin = false;
     const terminar = () => {
       if(fin) return; fin = true;
       if(barra) barra.style.transform = 'scaleX(1)';
       setTimeout(() => {
         R.classList.add('intro-fin'); W.dispatchEvent(new Event('introfin'));
-        setTimeout(() => R.classList.add('intro-quitada'), 1700);
-      }, corta ? 0 : 260);
+        setTimeout(() => R.classList.add('intro-quitada'), 950);
+      }, 140);
     };
+    const fuentes = D.fonts ? D.fonts.ready.then(() => { if(barra && !fin) barra.style.transform = 'scaleX(.8)'; }) : Promise.resolve();
     Promise.race([
-      listas.then(() => new Promise((res) => setTimeout(res, Math.max(0, minimo - (performance.now() - t0))))),
-      new Promise((res) => setTimeout(res, maximo)),
+      fuentes.then(() => new Promise((res) => setTimeout(res, Math.max(0, minimo - performance.now())))),
+      new Promise((res) => setTimeout(res, Math.max(0, maximo - performance.now()))),
     ]).then(terminar);
     intro.addEventListener('click', terminar);
     W.addEventListener('keydown', (e) => { if(e.key === 'Escape') terminar(); });
