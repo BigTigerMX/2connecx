@@ -6,13 +6,24 @@
    - El scroll desplaza el campo y el cursor enciende una luz tenue; ambos con inercia.
    - Pestaña oculta → se detiene. «Reducir movimiento» → un solo cuadro quieto.
    - Sin WebGL queda el degradado fijo de CSS (.fondo-vivo::before). */
+/* Carga y peso (v3.1): si el navegador no usa la tarjeta gráfica (aceleración apagada, equipo en lista negra,
+   emulación por software) el shader correría en el procesador y volvería lenta toda la página: en ese caso no
+   se anima y queda el degradado fijo. Además: tope de píxeles en pantallas grandes, tope de ~60 cuadros en
+   monitores de 120/144 Hz y arranque hasta que la página terminó de cargar. Para probarlo en un equipo sin
+   tarjeta gráfica: ?aurora=forzar */
 (() => {
   const D = document, W = window, R = D.documentElement;
   const capa = D.querySelector('.fondo-vivo');
   if(!capa) return;
   const cv = capa.querySelector('canvas');
-  const gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power', preserveDrawingBuffer: false });
-  if(!gl) return;
+  const forzar = /aurora=forzar/.test(location.search);
+  const gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power', preserveDrawingBuffer: false, failIfMajorPerformanceCaveat: !forzar });
+  // sin tarjeta gráfica: además de no animar el fondo, la página entra en «modo ligero» (vivo.css apaga lo decorativo continuo)
+  const ligero = () => R.classList.add('ligero');
+  if(!gl){ ligero(); return; }
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const motor = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+  if(!forzar && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(motor)){ ligero(); return; }
   const quieto = W.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const movil = W.matchMedia('(max-width: 760px)').matches;
   let ESC = movil ? .5 : .55;
@@ -75,8 +86,10 @@ void main(){
     gl.uniform3fv(U.c2, hex(cs.getPropertyValue('--cian'))); gl.uniform3fv(U.c3, hex(cs.getPropertyValue('--menta')));
     gl.uniform1f(U.claro, R.dataset.theme === 'light' ? 1 : 0);
   }
+  const MAXPX = 360000;   // ~800×450: más no se nota en una imagen tan suave y en monitores grandes se dispara el costo
   function medir(){
-    const w = Math.max(1, Math.round(W.innerWidth * ESC)), h = Math.max(1, Math.round(W.innerHeight * ESC));
+    const k = Math.min(ESC, Math.sqrt(MAXPX / Math.max(1, W.innerWidth * W.innerHeight)));
+    const w = Math.max(1, Math.round(W.innerWidth * k)), h = Math.max(1, Math.round(W.innerHeight * k));
     if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); gl.uniform2f(U.r, w, h); }
   }
   let sc = 0, scMeta = 0, mx = .7, my = .7, mxMeta = .7, myMeta = .7;
@@ -95,25 +108,29 @@ void main(){
   scMeta = sc = W.scrollY / W.innerHeight;
   /* calidad automática: si en los primeros segundos un equipo no sostiene ~45 cuadros por segundo, primero baja la
      resolución del fondo y, si aún no alcanza, lo dibuja en cuadros alternos. Así el fondo nunca traba la página. */
-  let muestras = [], previo = 0, nivel = 0, par = false;
+  let muestras = [], previo = 0, nivel = 0, par = false, ultimo = 0;
   function calidad(a){
     if(previo) muestras.push(a - previo); previo = a;
-    if(muestras.length < 90) return;
+    if(muestras.length < 60) return;
     const med = muestras.sort((x, y) => x - y)[muestras.length >> 1]; muestras = [];
-    if(med > 22 && nivel < 2){ nivel++; if(nivel === 1){ ESC = Math.max(.32, ESC * .65); medir(); } }
-    else if(med <= 22) previo = -1;   // va bien: deja de medir
+    if(med > 24 && nivel < 2){ nivel++; if(nivel === 1){ ESC = Math.max(.3, ESC * .6); medir(); } }
+    else if(med <= 24) previo = -1;   // va bien: deja de medir
   }
-  if(quieto) cuadro(performance.now());
-  else {
+  function arrancar(){
+    if(quieto){ cuadro(performance.now()); capa.classList.add('lista'); return; }
     const bucle = (a) => {
-      if(!D.hidden){
-        if(previo !== -1) calidad(a);
-        par = !par;
-        if(nivel < 2 || par) cuadro(a);
-      } else previo = 0;
       requestAnimationFrame(bucle);
+      if(D.hidden){ previo = 0; return; }
+      if(a - ultimo < 12) return;   // tope ~60-72 cuadros aunque el monitor sea de 120/144 Hz
+      ultimo = a;
+      if(previo !== -1) calidad(a);
+      par = !par;
+      if(nivel < 2 || par) cuadro(a);
     };
     requestAnimationFrame(bucle);
+    capa.classList.add('lista');
   }
-  capa.classList.add('lista');
+  // arranca cuando la página ya cargó y el navegador está libre: no compite con lo primero que se ve
+  const libre = () => ('requestIdleCallback' in W ? W.requestIdleCallback(arrancar, { timeout: 800 }) : setTimeout(arrancar, 200));
+  if(D.readyState === 'complete') libre(); else W.addEventListener('load', libre, { once: true });
 })();

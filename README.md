@@ -22,6 +22,9 @@ https://bigtigermx.github.io/2connecx/
 - Animación de inicio en las dos páginas (cortina en franjas con flor que respira y barra de carga real); la
   decide un script en `<head>`; sin JS o con «reducir movimiento» no aparece. `herr/parche_v3.py` la conectó,
   junto con el encabezado de Tecnología a dos columnas y los círculos que respiran.
+- Velocidad (v3.2): la cortina sólo sale la primera vez por visita y se va a ~1 s de empezar a cargar; si el
+  navegador no usa la tarjeta gráfica, el fondo queda fijo y la página entra en «modo ligero» (sin animaciones
+  decorativas continuas). Para ver el fondo animado en un equipo sin tarjeta gráfica: `?aurora=forzar`.
 - `herr/probar.mjs` — capturas con Playwright:
   `RAIZ=sitio/ node herr/probar.mjs technology.html 390 844 m "el:.flujo-mig" es|claro`.
 - `herr/armar.mjs` e `iconos.mjs` generaron la primera versión del rediseño; ya no son la fuente.
