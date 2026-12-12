@@ -76,7 +76,7 @@
   $$('.servicio__barrido').forEach((b) => { for(let k = 0; k < 12; k++){ const i = D.createElement('i'); i.style.setProperty('--g', (0.5 + Math.abs(Math.cos(k * 2.3)) * 1.6).toFixed(2)); i.style.setProperty('--d', `${k * 35}ms`); b.appendChild(i); } });
 
   /* ---------- aparecer al entrar */
-  const io = 'IntersectionObserver' in W ? new IntersectionObserver((es) => { for(const e of es) if(e.isIntersecting){ e.target.classList.add('visto'); io.unobserve(e.target); } }, { threshold: 0.18, rootMargin: '0px 0px -6% 0px' }) : null;
+  const io = 'IntersectionObserver' in W ? new IntersectionObserver((es) => { for(const e of es) if(e.isIntersecting){ e.target.classList.add('visto'); io.unobserve(e.target); } }, { threshold: 0.04, rootMargin: '0px 0px -2% 0px' }) : null;
   $$('.revela, [data-franjas]').forEach((el) => io ? io.observe(el) : el.classList.add('visto'));
 
   /* ---------- botones magnéticos, luz que sigue al cursor e inclinación 3D */

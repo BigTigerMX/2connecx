@@ -1,0 +1,112 @@
+/* 2ConnecX — capa «viva». Va después de sitio.css, ecosystem.css e integration.css.
+   Tipografía: Unbounded para titulares (ancha, geométrica, de la casa) y Doto (matriz de puntos, como un
+   tablero de datos) sólo para numerales grandes. El cuerpo sigue en Manrope y las etiquetas en Rajdhani. */
+:root{ --f-titulo:'Unbounded', 'Sora', system-ui, sans-serif; --f-dato:'Doto', 'Rajdhani', monospace; --barra:rgba(5,10,20,.95); }
+:root[data-theme="light"]{ --barra:rgba(244,247,251,.97); }
+
+/* ---------- titulares con Unbounded: es más ancha que Sora, así que la escala baja un punto */
+h1,h2,h3,h4{ letter-spacing:-.025em; }
+.titulo-2{ font-size:clamp(1.75rem, 3.7vw, 3.05rem); max-width:22ch; }
+.titulo-3{ font-size:clamp(1.2rem, 1.7vw, 1.45rem); }
+.svc__titulo{ font-size:clamp(2.1rem, 4.7vw, 4rem); letter-spacing:-.04em; font-weight:700; }
+.fusion-intro .ecosystem-heading h1{ font-size:clamp(2rem, 4.3vw, 3.7rem); font-weight:700; letter-spacing:-.04em; }
+.heroe h1{ font-size:clamp(2.3rem, 4.9vw, 4.4rem); letter-spacing:-.04em; }
+.final h2{ letter-spacing:-.035em; }
+.detalle h3, .detalles--3 .detalle h3{ font-size:1.12rem; letter-spacing:-.01em; line-height:1.25; }
+.migration-platform h4, .mig-t{ font-family:var(--f-marca); }
+@media (max-width: 600px){
+  .fusion-intro .ecosystem-heading h1{ font-size:1.85rem; }
+  .svc__titulo{ font-size:2.05rem; }
+}
+
+/* ---------- rendimiento: sin vidrio esmerilado (Safari recompone todo en cada cuadro de scroll) */
+.barra.solida, .subnav{ -webkit-backdrop-filter:none; backdrop-filter:none; }
+.subnav{ background:var(--barra); }
+/* sin sombras con filtro sobre cosas que se mueven: el brillo lo da un círculo con degradado */
+.mig-paq, .mig-paq--b{ filter:none; }
+.mig-ico{ filter:none; }
+.orbitas .nodo, .orbitas .nodo-b{ filter:none; }
+.mig-brillo{ fill:url(#mig-brillo); }
+.mig-brillo--b{ fill:url(#mig-brillo-b); }
+.en-pausa, .en-pausa *, .en-pausa::before, .en-pausa::after{ animation-play-state:paused !important; }
+
+/* ---------- fondo vivo (sólo Tecnología): fibras ópticas sobre una retícula de plano */
+.fondo-vivo{ position:fixed; inset:0; z-index:-1; pointer-events:none; }
+.fondo-vivo canvas{ width:100%; height:100%; display:block; opacity:0; transition:opacity 1.2s ease; }
+.fondo-vivo.lista canvas{ opacity:.9; }
+.fondo-vivo::after{ content:''; position:absolute; inset:0;
+  background-image:linear-gradient(var(--borde) 1px, transparent 1px), linear-gradient(90deg, var(--borde) 1px, transparent 1px);
+  background-size:64px 64px; opacity:.45;
+  -webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 35%, #000 20%, transparent 75%); mask-image:radial-gradient(ellipse 80% 70% at 50% 35%, #000 20%, transparent 75%); }
+body[data-page="technology"] .tec-heroe, body[data-page="technology"] .seccion{ background:transparent; }
+body[data-page="technology"] .seccion--alt{ background:linear-gradient(180deg, transparent, color-mix(in srgb, var(--fondo-2) 72%, transparent) 14%, color-mix(in srgb, var(--fondo-2) 72%, transparent) 86%, transparent); }
+body[data-page="technology"] .seccion--alt .franjas i{ background:var(--fondo); }
+body[data-page="technology"] .flujo-mig{ background:transparent; }
+body[data-page="technology"] .detalle, body[data-page="technology"] .rejilla li{ background-color:color-mix(in srgb, var(--fondo-2) 88%, transparent); }
+
+/* ---------- teletipo bajo el titular de Tecnología */
+.teletipo{ contain:layout paint; margin:26px auto 0; display:inline-flex; align-items:center; gap:10px; min-height:44px; padding:10px 18px; border:1px solid var(--borde-2); border-radius:999px; background:color-mix(in srgb, var(--fondo-2) 80%, transparent); font:700 .95rem var(--f-marca); letter-spacing:.14em; text-transform:uppercase; color:var(--texto); }
+.teletipo__pre{ color:var(--menta); }
+.teletipo i{ width:9px; height:1.15em; background:var(--cian); animation:parpadeo 1s steps(1) infinite; }
+@keyframes parpadeo{ 50%{ opacity:0; } }
+
+/* ---------- numerales gigantes de cada servicio (matriz de puntos, se encienden al centro de la pantalla) */
+body[data-page="technology"] .svc{ overflow-x:clip; }
+.svc__gigante{ position:absolute; top:clamp(8px, 2.6vw, 44px); left:max(4px, calc((100vw - var(--ancho)) / 2 - 70px)); z-index:0; pointer-events:none; user-select:none;
+  font:800 clamp(7.5rem, 21vw, 18rem)/.86 var(--f-titulo); letter-spacing:-.05em;
+  color:transparent; -webkit-text-stroke:1.5px color-mix(in srgb, var(--cian) 38%, transparent);
+  background:linear-gradient(0deg, color-mix(in srgb, var(--cian) 34%, transparent), color-mix(in srgb, var(--azul) 18%, transparent));
+  -webkit-background-clip:text; background-clip:text; background-repeat:no-repeat; background-position:bottom;
+  background-size:100% calc(var(--luz, 0) * 100%); will-change:transform; }
+.svc > .lienzo{ position:relative; z-index:1; }
+@media (max-width: 760px){ .svc__gigante{ left:auto; right:6px; top:clamp(40px, 12vw, 70px); font-size:6.6rem; -webkit-text-stroke-width:1px; } }
+.subnav a b, .ciclo__nodo text{ font-family:var(--f-dato); font-weight:900; font-size:1.15em; letter-spacing:.02em; }
+.ciclo__nodo text{ font-size:24px; }
+
+/* las etiquetas que se decodifican cambian de texto varias veces por segundo: se recalculan solas */
+.svc__num, .etiqueta > span, .migration-map-kicker, .svc__scope{ contain:layout paint; }
+.etiqueta > span{ display:inline-block; }
+
+/* ---------- titulares que suben palabra por palabra (la máscara recorta, el texto siempre va a opacidad plena) */
+.pal{ display:inline-block; overflow:hidden; vertical-align:top; padding-bottom:.14em; margin-bottom:-.14em; }
+.pal > span{ display:inline-block; transform:translateY(108%); transition:transform 1s cubic-bezier(.2,.9,.2,1); transition-delay:calc(var(--i, 0) * 55ms); }
+.sube .pal > span{ transform:none; }
+/* el encabezado del cliente pone «display:block» y color dorado a todo span dentro del h1: aquí no aplica */
+.fusion-intro .ecosystem-heading h1 > span{ color:transparent; }
+.palabras .pal.pal{ display:inline-block; background:none; color:inherit; }
+.palabras .pal.pal > span{ display:inline-block; background:none; color:inherit; }
+.palabras .pal.pal > span.pal--grad{ background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+/* ---------- paneles con un haz de luz que recorre el borde */
+@property --giro-borde{ syntax:'<angle>'; inherits:false; initial-value:0deg; }
+/* el haz gira con transform (lo resuelve la tarjeta gráfica); animar el ángulo del degradado obligaba a
+   recalcular estilos y repintar el panel en cada cuadro */
+.flujo-mig{ position:relative; isolation:isolate; overflow:hidden; }
+.flujo-mig::before{ content:''; position:absolute; z-index:-2; left:50%; top:50%; width:max(160%, 900px); aspect-ratio:1; pointer-events:none;
+  background:conic-gradient(transparent 0 62%, color-mix(in srgb, var(--azul) 70%, transparent) 72%, var(--cian) 80%, var(--menta) 86%, transparent 93%);
+  transform:translate(-50%, -50%) rotate(0deg); animation:haz-gira 9s linear infinite; will-change:transform; }
+.flujo-mig::after{ content:''; position:absolute; z-index:-1; inset:1.5px; border-radius:calc(var(--radio-2) - 1.5px); pointer-events:none;
+  background:radial-gradient(ellipse at 90% 0%, color-mix(in srgb, var(--cian) 8%, transparent), transparent 55%), var(--fondo-2); }
+@keyframes haz-gira{ to{ transform:translate(-50%, -50%) rotate(360deg); } }
+.detalle{ position:relative; isolation:isolate; }
+.detalle::before{ content:''; position:absolute; inset:-1px; border-radius:inherit; padding:1.5px; pointer-events:none; opacity:0; transition:opacity .4s ease;
+  background:conic-gradient(from var(--giro-borde), transparent 0 55%, var(--cian) 75%, var(--menta) 85%, transparent 95%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
+.detalle:hover::before{ opacity:1; animation:borde-gira 2.6s linear infinite; }
+@keyframes borde-gira{ to{ --giro-borde:360deg; } }
+
+/* ---------- cinta de tecnologías: vuelve a correr (y se detiene al pasar el dedo o el mouse) */
+.cinta.cinta--viva{ overflow:hidden; scroll-snap-type:none; }
+.cinta--viva .cinta__pista{ animation:correr 46s linear infinite; padding-inline:0; }
+.cinta--viva:hover .cinta__pista, .cinta--viva:focus-within .cinta__pista{ animation-play-state:paused; }
+
+/* ---------- aparición: más temprano y más corta, para que al bajar rápido nada se vea vacío */
+@media (prefers-reduced-motion: no-preference){
+  .js .revela{ transform:translateY(26px); transition:transform .8s cubic-bezier(.2,.9,.2,1) var(--d, 0ms), opacity .55s ease var(--d, 0ms); }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .flujo-mig::before, .teletipo i{ animation:none; }
+  .flujo-mig::before{ display:none; }
+  .pal > span{ transform:none; transition:none; }
+}
