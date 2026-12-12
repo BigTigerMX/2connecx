@@ -66,7 +66,7 @@
     for(let k = 0; k < n; k++){
       const i = D.createElement('i'), centro = Math.abs(k - (n - 1) / 2) / ((n - 1) / 2);
       i.style.setProperty('--g', (0.4 + Math.abs(Math.sin(k * 1.7)) * 1.8).toFixed(2));
-      i.style.setProperty('--d', `${Math.round(centro * 380 + (k % 3) * 40)}ms`);
+      i.style.setProperty('--d', `${Math.round(centro * 150 + (k % 3) * 20)}ms`);
       i.style.setProperty('--o', k % 2 ? '0%' : '100%');
       f.appendChild(i);
     }
@@ -76,7 +76,7 @@
   $$('.servicio__barrido').forEach((b) => { for(let k = 0; k < 12; k++){ const i = D.createElement('i'); i.style.setProperty('--g', (0.5 + Math.abs(Math.cos(k * 2.3)) * 1.6).toFixed(2)); i.style.setProperty('--d', `${k * 35}ms`); b.appendChild(i); } });
 
   /* ---------- aparecer al entrar */
-  const io = 'IntersectionObserver' in W ? new IntersectionObserver((es) => { for(const e of es) if(e.isIntersecting){ e.target.classList.add('visto'); io.unobserve(e.target); } }, { threshold: 0.04, rootMargin: '0px 0px -2% 0px' }) : null;
+  const io = 'IntersectionObserver' in W ? new IntersectionObserver((es) => { for(const e of es) if(e.isIntersecting){ e.target.classList.add('visto'); io.unobserve(e.target); } }, { threshold: 0, rootMargin: '0px 0px 12% 0px' }) : null;
   $$('.revela, [data-franjas]').forEach((el) => io ? io.observe(el) : el.classList.add('visto'));
 
   /* ---------- botones magnéticos, luz que sigue al cursor e inclinación 3D */
@@ -97,7 +97,7 @@
   function flujo(cv, modo){
     const c = cv.getContext('2d'); let w = 0, h = 0, dpr = 1, barras = [], visible = true;
     function medir(){
-      dpr = Math.min(W.devicePixelRatio || 1, 2); w = cv.clientWidth; h = cv.clientHeight;
+      dpr = Math.min(W.devicePixelRatio || 1, 1.5); w = cv.clientWidth; h = cv.clientHeight;
       cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); c.setTransform(dpr, 0, 0, dpr, 0, 0);
       barras = []; let x = 0, k = 0;
       while(x < w + 40){ const g = 1 + ((Math.sin(k * 12.9898) * 43758.5453) % 1 + 1) % 1 * 7; barras.push({ x, g, f: k * 0.37 }); x += g + 3 + (k % 4 === 0 ? 4 : 0); k++; }
@@ -105,15 +105,19 @@
     function dibujar(tt){
       c.clearRect(0, 0, w, h);
       const claro = R.dataset.theme === 'light';
-      const cols = claro ? ['rgba(43,85,230,', 'rgba(11,139,174,', 'rgba(12,154,119,'] : ['rgba(61,107,255,', 'rgba(39,196,229,', 'rgba(57,221,178,'];
-      for(const b of barras){
-        const ola = 0.5 + 0.5 * Math.sin(b.x * 0.012 - tt * 1.4) * Math.cos(b.x * 0.004 + tt * 0.6);
-        const alto = modo === 'marco' ? h : h * (0.15 + 0.85 * Math.pow(ola, 1.6));
-        const a = modo === 'marco' ? 0.12 + 0.6 * ola : 0.2 + 0.7 * ola;
-        c.fillStyle = cols[(b.f * 10 | 0) % 3] + a.toFixed(3) + ')';
-        if(modo === 'marco'){ const ancho = b.g * (0.4 + ola); c.fillRect(b.x, 0, ancho, h); }
-        else c.fillRect(b.x, h - alto, b.g, alto);
+      const cols = claro ? ['rgb(43,85,230)', 'rgb(11,139,174)', 'rgb(12,154,119)'] : ['rgb(61,107,255)', 'rgb(39,196,229)', 'rgb(57,221,178)'];
+      // por color: un solo fillStyle y la transparencia con globalAlpha (crear una cadena rgba por barra y por cuadro ensuciaba la memoria)
+      for(let g = 0; g < 3; g++){
+        c.fillStyle = cols[g];
+        for(const b of barras){
+          if((b.f * 10 | 0) % 3 !== g) continue;
+          const ola = 0.5 + 0.5 * Math.sin(b.x * 0.012 - tt * 1.4) * Math.cos(b.x * 0.004 + tt * 0.6);
+          c.globalAlpha = modo === 'marco' ? 0.12 + 0.6 * ola : 0.2 + 0.7 * ola;
+          if(modo === 'marco') c.fillRect(b.x, 0, b.g * (0.4 + ola), h);
+          else { const alto = h * (0.15 + 0.85 * Math.pow(ola, 1.6)); c.fillRect(b.x, h - alto, b.g, alto); }
+        }
       }
+      c.globalAlpha = 1;
     }
     medir(); W.addEventListener('resize', medir);
     const obj = { dibujar, get visible(){ return visible; } };
@@ -193,7 +197,8 @@
   let previo = 0;
   function cuadro(ahora){
     if(sucio){ sucio = false; scroll(); }
-    if(!quieto && ahora - previo > 33){ previo = ahora; for(const l of lienzos) if(l.visible) l.dibujar(ahora / 1000); }
+    // las barras van a la frecuencia de la pantalla (a 30 cuadros se veían entrecortadas)
+    if(!quieto && ahora - previo > 12){ previo = ahora; for(const l of lienzos) if(l.visible) l.dibujar(ahora / 1000); }
     requestAnimationFrame(cuadro);
   }
   pintarTema(); pintarMenu(); scroll(); requestAnimationFrame(cuadro);

@@ -7,6 +7,26 @@
   const $ = (s, c = D) => c.querySelector(s), $$ = (s, c = D) => [...c.querySelectorAll(s)];
   const quieto = W.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ---------------------------------------------------------------- diagnóstico (?diag)
+     Recuadro con lo que de verdad pasa en el equipo de quien lo abre: cuadros por segundo, el peor tropiezo,
+     la tarjeta gráfica que usa el navegador y si la página entró en modo ligero. Para pedir una captura. */
+  if(/[?&]diag\b/.test(location.search)){
+    const caja = D.createElement('div');
+    caja.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:3000;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.82);color:#9ef;font:12px/1.5 ui-monospace,Menlo,monospace;max-width:min(92vw,420px);pointer-events:none;white-space:pre-wrap';
+    D.addEventListener('DOMContentLoaded', () => D.body.appendChild(caja));
+    let n = 0, peor = 0, previo = performance.now(), ventana = performance.now(), lentos = 0;
+    const tic = (a) => {
+      const dt = a - previo; previo = a; n++; if(dt > peor) peor = dt; if(dt > 34) lentos++;
+      if(a - ventana >= 1000){
+        const info = W.auroraInfo || {};
+        caja.textContent = `fps ${Math.round(n * 1000 / (a - ventana))}  peor ${Math.round(peor)} ms  tropiezos ${lentos}\nfondo: ${info.estado || '—'}\ntarjeta: ${info.motor || '—'}\nmodo ligero: ${R.classList.contains('ligero') ? 'sí' : 'no'}  dpr ${W.devicePixelRatio}  ${W.innerWidth}×${W.innerHeight}`;
+        n = 0; peor = 0; lentos = 0; ventana = a;
+      }
+      requestAnimationFrame(tic);
+    };
+    requestAnimationFrame(tic);
+  }
+
   /* ---------------------------------------------------------------- animación de inicio
      La cortina la pone un script en <head> (clase intro-on) sólo la primera vez que se abre cada página en la
      visita. Un clic o Escape la saltan. Al terminar se avisa con el evento «introfin». */
@@ -16,7 +36,7 @@
     // los tiempos cuentan desde que empezó a cargar la página (no desde que corre este archivo): mínimo 0.9 s para
     // que se lea la marca, máximo 1.5 s aunque algo tarde. Sólo espera a las tipografías, que es lo que haría
     // brincar el texto; las fotos siguen bajando detrás.
-    const minimo = 900, maximo = 1500;
+    const minimo = 700, maximo = 1300;
     const barra = $('.intro__barra i', intro);
     if(barra) barra.style.transform = 'scaleX(.35)';
     let fin = false;
@@ -25,7 +45,7 @@
       if(barra) barra.style.transform = 'scaleX(1)';
       setTimeout(() => {
         R.classList.add('intro-fin'); W.dispatchEvent(new Event('introfin'));
-        setTimeout(() => R.classList.add('intro-quitada'), 950);
+        setTimeout(() => R.classList.add('intro-quitada'), 800);
       }, 140);
     };
     const fuentes = D.fonts ? D.fonts.ready.then(() => { if(barra && !fin) barra.style.transform = 'scaleX(.8)'; }) : Promise.resolve();
@@ -85,7 +105,7 @@
     el._original = el.innerHTML; recorrer(el); el.classList.add('palabras');
   }
   // cuando terminan de subir, el título vuelve a ser texto normal: cientos de piezas sueltas encarecían cada cuadro de scroll
-  const soltar = (el) => setTimeout(() => { if(el.querySelector('.pal') && el._original){ el.innerHTML = el._original; el.classList.remove('palabras'); } }, 1300 + el.querySelectorAll('.pal').length * 55);
+  const soltar = (el) => setTimeout(() => { if(el.querySelector('.pal') && el._original){ el.innerHTML = el._original; el.classList.remove('palabras'); } }, 900 + Math.min(260, el.querySelectorAll('.pal').length * 22));
   const ioT = new IntersectionObserver((es) => { for(const e of es) if(e.isIntersecting){ e.target.classList.add('sube'); trasIntro(() => soltar(e.target)); ioT.unobserve(e.target); } }, { threshold: .2 });
   titulos.forEach((el) => { partirPalabras(el); ioT.observe(el); });
   // al cambiar de idioma i18n reescribe los títulos con texto normal (ya visibles); los que aún no subían se vuelven a partir
@@ -95,7 +115,7 @@
   const GLIFOS = 'ABCDEFGHKMNPRSTUVXZ0123456789<>/#=+';
   const etiquetas = $$('.svc__num, .etiqueta > span, .migration-map-kicker, .svc__scope, .orbit-caption > span[data-i18n]').filter((el) => !el.children.length);
   function decodificar(el){
-    const final = el.textContent, turno = (el._dec = (el._dec || 0) + 1), ini = performance.now(), dur = 650 + final.length * 18;
+    const final = el.textContent, turno = (el._dec = (el._dec || 0) + 1), ini = performance.now(), dur = Math.min(600, 300 + final.length * 7);
     let previo = 0;
     const paso = (ahora) => {
       if(el._dec !== turno) return;
