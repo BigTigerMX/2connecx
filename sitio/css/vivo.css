@@ -38,9 +38,9 @@ h1,h2,h3,h4{ letter-spacing:-.025em; }
   background-image:linear-gradient(var(--borde) 1px, transparent 1px), linear-gradient(90deg, var(--borde) 1px, transparent 1px);
   background-size:64px 64px; opacity:.45;
   -webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 35%, #000 20%, transparent 75%); mask-image:radial-gradient(ellipse 80% 70% at 50% 35%, #000 20%, transparent 75%); }
-body[data-page="technology"] .tec-heroe, body[data-page="technology"] .seccion{ background:transparent; }
-body[data-page="technology"] .seccion--alt{ background:linear-gradient(180deg, transparent, color-mix(in srgb, var(--fondo-2) 72%, transparent) 14%, color-mix(in srgb, var(--fondo-2) 72%, transparent) 86%, transparent); }
-body[data-page="technology"] .seccion--alt .franjas i{ background:var(--fondo); }
+.fondo-vivo ~ main .tec-heroe, .fondo-vivo ~ main .seccion, .fondo-vivo ~ main .rueda{ background:transparent; }
+.fondo-vivo ~ main .seccion--alt{ background:linear-gradient(180deg, transparent, color-mix(in srgb, var(--fondo-2) 72%, transparent) 14%, color-mix(in srgb, var(--fondo-2) 72%, transparent) 86%, transparent); }
+.fondo-vivo ~ main .seccion--alt .franjas i{ background:var(--fondo); }
 body[data-page="technology"] .flujo-mig{ background:transparent; }
 body[data-page="technology"] .detalle, body[data-page="technology"] .rejilla li{ background-color:color-mix(in srgb, var(--fondo-2) 88%, transparent); }
 
@@ -55,7 +55,7 @@ body[data-page="technology"] .svc{ overflow-x:clip; }
 .svc__gigante{ position:absolute; top:clamp(8px, 2.6vw, 44px); left:max(4px, calc((100vw - var(--ancho)) / 2 - 70px)); z-index:0; pointer-events:none; user-select:none;
   font:800 clamp(7.5rem, 21vw, 18rem)/.86 var(--f-titulo); letter-spacing:-.05em;
   color:transparent; -webkit-text-stroke:1.5px color-mix(in srgb, var(--cian) 38%, transparent);
-  background:linear-gradient(0deg, color-mix(in srgb, var(--cian) 34%, transparent), color-mix(in srgb, var(--azul) 18%, transparent));
+  background:linear-gradient(0deg, color-mix(in srgb, var(--cian) 26%, transparent), color-mix(in srgb, var(--azul) 14%, transparent));
   -webkit-background-clip:text; background-clip:text; background-repeat:no-repeat; background-position:bottom;
   background-size:100% calc(var(--luz, 0) * 100%); will-change:transform; }
 .svc > .lienzo{ position:relative; z-index:1; }
@@ -88,11 +88,12 @@ body[data-page="technology"] .svc{ overflow-x:clip; }
 .flujo-mig::after{ content:''; position:absolute; z-index:-1; inset:1.5px; border-radius:calc(var(--radio-2) - 1.5px); pointer-events:none;
   background:radial-gradient(ellipse at 90% 0%, color-mix(in srgb, var(--cian) 8%, transparent), transparent 55%), var(--fondo-2); }
 @keyframes haz-gira{ to{ transform:translate(-50%, -50%) rotate(360deg); } }
-.detalle{ position:relative; isolation:isolate; }
-.detalle::before{ content:''; position:absolute; inset:-1px; border-radius:inherit; padding:1.5px; pointer-events:none; opacity:0; transition:opacity .4s ease;
+.detalle, .pilar, .servicio{ position:relative; isolation:isolate; }
+.detalle::after, .pilar::after, .servicio::after{ content:''; position:absolute; inset:-1px; border-radius:inherit; padding:1.5px; pointer-events:none; opacity:0; transition:opacity .4s ease;
   background:conic-gradient(from var(--giro-borde), transparent 0 55%, var(--cian) 75%, var(--menta) 85%, transparent 95%);
   -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
-.detalle:hover::before{ opacity:1; animation:borde-gira 2.6s linear infinite; }
+.detalle:hover::after, .pilar:hover::after, .servicio:hover::after{ opacity:1; animation:borde-gira 2.6s linear infinite; }
+.pilar::after, .servicio::after{ inset:0; z-index:3; }
 @keyframes borde-gira{ to{ --giro-borde:360deg; } }
 
 /* ---------- cinta de tecnologías: vuelve a correr (y se detiene al pasar el dedo o el mouse) */
@@ -110,3 +111,20 @@ body[data-page="technology"] .svc{ overflow-x:clip; }
   .flujo-mig::before{ display:none; }
   .pal > span{ transform:none; transition:none; }
 }
+
+/* ---------- portada: numerales en secciones que no son de servicio */
+.con-gigante{ overflow-x:clip; }
+.con-gigante > .lienzo{ position:relative; z-index:1; }
+/* con encabezado centrado, el numeral va centrado detrás del título */
+.con-gigante:has(.cabeza--centro) .svc__gigante{ left:0; right:0; text-align:center; top:clamp(20px, 4vw, 60px); }
+
+/* ---------- pilares: cada foto es un nodo con su órbita (gira con transform, lo resuelve la tarjeta gráfica) */
+.pilar__anillo{ position:absolute; top:12px; left:50%; width:178px; height:178px; margin-left:-89px; border-radius:50%; pointer-events:none; z-index:0;
+  border:1px dashed color-mix(in srgb, var(--cian) 45%, transparent); animation:anillo-gira 22s linear infinite; }
+.pilar:nth-child(even) .pilar__anillo{ animation-direction:reverse; animation-duration:26s; }
+.pilar__anillo i{ position:absolute; inset:-1px; border-radius:50%; animation:anillo-gira 5s linear infinite; }
+.pilar__anillo i::before{ content:''; position:absolute; top:-5px; left:50%; width:10px; height:10px; margin-left:-5px; border-radius:50%; background:var(--menta); box-shadow:0 0 14px var(--menta); }
+.pilar:nth-child(2) .pilar__anillo i{ animation-duration:6.5s; } .pilar:nth-child(3) .pilar__anillo i{ animation-duration:4.4s; } .pilar:nth-child(4) .pilar__anillo i{ animation-duration:7.2s; }
+.pilar__foto{ z-index:1; }
+@keyframes anillo-gira{ to{ transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce){ .pilar__anillo, .pilar__anillo i{ animation:none; } }
