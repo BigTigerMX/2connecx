@@ -11,6 +11,10 @@ https://bigtigermx.github.io/2connecx/
   unidos por rutas animadas. Ya está aplicado; se guarda como referencia.
 - `herr/parche_secciones.py` — añadió 04 Inteligencia artificial y 05 Personas y procesos (propuestas).
   Ya está aplicado.
+- `css/vivo.css` + `js/vivo.js` — capa «viva»: fondo de fibras ópticas (sólo Tecnología), Unbounded para
+  titulares y Doto para numerales, títulos que suben palabra por palabra, etiquetas que se decodifican,
+  numerales gigantes que se rellenan al centro de la pantalla, teletipo, haz de luz en los paneles y la cinta
+  en marcha. También pausa todo lo animado que queda fuera de pantalla. `herr/parche_vivo.py` la conectó.
 - `herr/probar.mjs` — capturas con Playwright:
   `RAIZ=sitio/ node herr/probar.mjs technology.html 390 844 m "el:.flujo-mig" es|claro`.
 - `herr/armar.mjs` e `iconos.mjs` generaron la primera versión del rediseño; ya no son la fuente.
