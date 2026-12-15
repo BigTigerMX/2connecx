@@ -255,8 +255,23 @@ body[data-page="technology"] .detalle, body[data-page="technology"] .rejilla li{
 .subsvc__titulo{ font-size:min(2.9rem, 8cqi); }
 @media(max-width:600px){ .svc__titulo{ font-size:min(2.05rem, 9cqi); } }
 
-/* Doble hélice de ADN (js/adn.js): vive dentro del círculo de la rueda de valores, a la izquierda, donde no hay texto.
-   Gira y baja con el mismo avance de scroll que la rueda; el valor activo se enciende a media altura. */
-.adn{ position:absolute; z-index:0; top:7svh; height:86svh; left:calc(min(34vw, 480px) * .42 - 75px); width:150px; pointer-events:none; }
+/* «Nuestro ADN» (js/adn.js).
+   Con la rueda: ocupa la franja izquierda de la pantalla fija, de la orilla hasta 12 px antes del valor activo — la
+   línea punteada que sale del gen encendido termina justo en el punto de ese valor. Las orillas de arriba y abajo
+   se desvanecen con máscara (no en el canvas: así no cuesta nada por cuadro).
+   En celular la rueda no deja orilla libre: adn.js la pasa al panel de texto y aquí se vuelve tira horizontal.
+   Sin rueda («reducir movimiento», la rueda se vuelve rejilla): adn.js mete el canvas al flujo, entre el título y
+   los valores, y aquí se vuelve banda horizontal. */
+.adn{ position:absolute; z-index:0; top:0; left:0; height:100svh; width:calc(min(34vw, 480px) - 12px); pointer-events:none;
+  -webkit-mask-image:linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent);
+  mask-image:linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent); }
 html:not(.js) .adn{ display:none; }
-@media (max-width: 860px){ .adn{ left:auto; right:8px; top:6svh; height:44svh; width:96px; } }
+/* en celular (adn.js la mueve al panel de texto, encima de la barra de avance) va acostada en una tira */
+.adn.adn--tira{ position:relative; top:auto; left:auto; width:100%; height:58px;
+  -webkit-mask-image:linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image:linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); }
+.adn.adn--banda{ position:relative; top:auto; right:auto; left:auto; width:100%; height:clamp(104px, 11vw, 168px); margin:4px 0 14px;
+  -webkit-mask-image:linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+  mask-image:linear-gradient(to right, transparent, #000 5%, #000 95%, transparent); }
+/* el punto del valor activo toma el color de su gen */
+.rueda__item.activo .rueda__punto{ background:var(--gen, var(--menta)); box-shadow:0 0 14px var(--gen, var(--menta)); transition:background .3s, box-shadow .3s; }
