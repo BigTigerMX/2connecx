@@ -1,0 +1,18 @@
+/* The 2CX atom is a reusable brand motif. Keep the wordmark, three orbits and purpose motto together. */
+.ecosystem-core.technology-atom{border:0;background:none;box-shadow:none;isolation:isolate;pointer-events:none}
+.technology-atom__orbits{position:absolute;width:340px;height:340px;max-width:none;inset:50% auto auto 50%;transform:translate(-50%,-50%);overflow:visible;z-index:-1;color:#43d6e5}
+.technology-atom__orbits ellipse{fill:none;stroke:currentColor;stroke-width:1.2;opacity:.27}
+.technology-atom__orbits circle{fill:currentColor;filter:drop-shadow(0 0 5px currentColor)}
+.technology-atom__violet{color:#a38afb}
+.technology-atom__spin{animation:technology-atom-orbit 18s linear infinite;transform-origin:0 0}
+.technology-atom__spin--two{animation-duration:25s;animation-direction:reverse}
+.technology-atom__spin--three{animation-duration:22s}
+.technology-atom__wordmark{font:700 86px/1 Arial,sans-serif;letter-spacing:-6px;color:var(--texto,#eef4ff);padding-right:6px}
+.technology-atom__wordmark span{color:#43d6e5}
+.technology-atom .technology-atom__motto{font:700 9px/1.5 var(--f-titulo);letter-spacing:2.1px;color:var(--suave,#9aacc6);margin:20px 0 0;white-space:nowrap}
+[data-theme=light] .technology-atom__orbits{color:#087e9e}
+[data-theme=light] .technology-atom__violet{color:#7151c1}
+[data-theme=light] .technology-atom__orbits ellipse{opacity:.5}
+[data-theme=light] .technology-atom__wordmark span{color:#087e9e}
+@keyframes technology-atom-orbit{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.technology-atom__spin{animation:none}.technology-atom__spin--two{transform:rotate(120deg)}.technology-atom__spin--three{transform:rotate(240deg)}}

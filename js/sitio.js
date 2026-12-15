@@ -15,9 +15,7 @@
     const claro = R.dataset.theme === 'light';
     if(!temaBtn) return;
     temaBtn.setAttribute('aria-pressed', String(claro));
-    const accion = t(claro ? 'darkAction' : 'lightAction');
-    temaBtn.setAttribute('aria-label', accion); temaBtn.title = accion;
-    const txt = $('.tema-txt', temaBtn); if(txt) txt.textContent = t(claro ? 'darkMode' : 'lightMode');
+    temaBtn.setAttribute('aria-label', t('lightMode'));
     const m = $('meta[name="theme-color"]'); if(m) m.content = claro ? '#F4F7FB' : '#050A14';
   }
   if(temaBtn) temaBtn.addEventListener('click', () => {
