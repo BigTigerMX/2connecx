@@ -1,0 +1,39 @@
+/* Marcas con las que trabajamos: logos en el gris del tema que toman su color oficial al pasar el mouse.
+   Con tres marcas es una fila; si se agregan más, la rejilla se reparte sola en varias filas. */
+.marcas { padding-block: clamp(26px, 4vw, 40px); border-bottom: 1px solid var(--borde); background: color-mix(in srgb, var(--fondo-2) 60%, transparent); }
+.marcas__fila { display: flex; align-items: center; gap: clamp(18px, 4vw, 56px); flex-wrap: wrap; }
+.marcas__titulo {
+  flex: none; display: flex; align-items: center; gap: 14px; margin: 0;
+  font: 700 clamp(.8rem, 1.2vw, .95rem)/1.2 var(--f-marca); letter-spacing: .22em; text-transform: uppercase; color: var(--suave);
+}
+.marcas__titulo::before { content: ''; width: 30px; height: 1px; background: var(--cian); }
+.marcas__lista {
+  flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); align-items: center; gap: 12px;
+  margin: 0; padding: 0; list-style: none;
+}
+.marca {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 9px; height: 64px; padding: 0 18px;
+  border-radius: 14px; color: var(--suave); transition: color .35s ease, background .35s ease;
+}
+.marca::after {   /* brillo que cruza el logo al pasar el mouse */
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--marca) 22%, transparent) 50%, transparent 65%);
+  transform: translateX(-30%); transition: transform .8s cubic-bezier(.2, .8, .2, 1), opacity .3s;
+}
+.marca:hover { color: var(--marca); background: color-mix(in srgb, var(--marca) 7%, transparent); }
+.marca:hover::after { opacity: 1; transform: translateX(30%); }
+.marca svg { display: block; width: auto; }
+.marca--oracle svg { height: 19px; }
+.marca--ibm svg { height: 30px; }
+.marca--redhat svg { height: 30px; }
+.marca--redhat span { font: 700 1.28rem/1 var(--f-titulo); letter-spacing: -.02em; white-space: nowrap; }
+@media (max-width: 600px) {
+  .marcas__fila { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .marcas__lista { width: 100%; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .marca { height: 52px; padding: 0 6px; }
+  .marca--oracle svg { height: 14px; }
+  .marca--ibm svg, .marca--redhat svg { height: 24px; }
+  .marca--redhat svg { height: 20px; }
+  .marca--redhat span { font-size: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) { .marca, .marca::after { transition: none; } }
