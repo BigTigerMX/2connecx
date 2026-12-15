@@ -90,6 +90,9 @@ em{ font-style:normal; color:var(--texto); background:linear-gradient(transparen
 .pildora .selected{ color:var(--texto); }
 .pildora:hover{ border-color:var(--cian); color:var(--texto); }
 .pildora svg{ width:18px; height:18px; }
+#tema{ width:44px; height:44px; padding:0; justify-content:center; }
+#tema[aria-pressed="true"]{ color:var(--cian); border-color:var(--cian); background:color-mix(in srgb,var(--cian) 11%,transparent); }
+#tema:focus-visible{ outline:2px solid var(--cian); outline-offset:3px; }
 .barra__wa{ display:none; }
 .barra__menu{ display:none; width:44px; height:44px; border-radius:12px; border:1px solid var(--borde-2); background:transparent; place-items:center; }
 .barra__menu span{ display:block; width:18px; height:2px; background:var(--texto); margin:3px auto; transition:transform .3s ease, opacity .3s ease; }
@@ -111,7 +114,7 @@ em{ font-style:normal; color:var(--texto); background:linear-gradient(transparen
   .barra__nav a{ padding:14px 8px; font-size:1.05rem; border-bottom:1px solid var(--borde); }
   .barra__nav a::after{ display:none; }
 }
-@media (max-width: 520px){ .pildora .tema-txt{ display:none; } .barra__logo img{ height:32px; } }
+@media (max-width: 520px){ .barra__logo img{ height:32px; } }
 
 /* ---------- héroe */
 .heroe{ position:relative; min-height:min(100svh, 940px); display:grid; align-items:center; padding:120px 0 150px; overflow:hidden; isolation:isolate; background:var(--hondo); }
@@ -428,6 +431,7 @@ body.sin-barra .subnav{ top:0; }
 @keyframes ciclo-gira{to{transform:rotate(360deg)}}
 @media(max-width:900px){.ciclo__cuerpo{grid-template-columns:1fr;gap:28px}.ciclo__dibujo{max-width:340px;margin:0 auto;width:100%}}
 @media(prefers-reduced-motion:reduce){.ciclo__anillo,.ciclo__giro{animation:none}.ciclo__nodo circle,.ciclo__etapas li{transition:none}}
+
 
 /* Migraciones en dos subsecciones (02.1 cómputo, 02.2 bases de datos Oracle) */
 .sub-indice{display:flex;flex-wrap:wrap;gap:10px;margin:-14px 0 54px}

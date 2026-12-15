@@ -1,6 +1,8 @@
 /* Textos del sitio en inglés y español (los originales de 2ConnecX más los de las secciones nuevas). */
 (() => {
   const messages = {
+  "linkedinCta": {"en":"Follow us on LinkedIn <span aria-hidden=\"true\">↗</span>","es":"Síguenos en LinkedIn <span aria-hidden=\"true\">↗</span>"},
+  "linkedinLabel": {"en":"Follow 2ConnecX on LinkedIn (opens in a new tab)","es":"Sigue a 2ConnecX en LinkedIn (abre en una pestaña nueva)"},
   "skip": {
     "en": "Skip to content",
     "es": "Saltar al contenido"
@@ -242,8 +244,8 @@
     "es": "Servicios de tecnología | 2ConnecX"
   },
   "portfolioDescription": {
-    "en": "Oracle database upgrades and migrations, Solaris and Oracle Linux administration, managed services and infrastructure implementation with 2ConnecX.",
-    "es": "Actualización y migración de bases de datos Oracle, administración de Solaris y Oracle Linux, servicios administrados e infraestructura con 2ConnecX."
+    "en": "Oracle upgrades and migrations to PostgreSQL, compute and cloud migrations, managed services, and enterprise infrastructure with 2ConnecX.",
+    "es": "Actualización de Oracle y migración a PostgreSQL, migraciones de cómputo y nube, servicios administrados e infraestructura con 2ConnecX."
   },
   "breadcrumbHome": {
     "en": "Home",
@@ -545,6 +547,20 @@
     "en": "PLATFORMS WE WORK WITH",
     "es": "PLATAFORMAS CON LAS QUE TRABAJAMOS"
   },
+  "reelCloud": {"en": "Cloud", "es": "Nube"},
+  "reelDatabases": {"en": "Databases", "es": "Bases de datos"},
+  "reelVirtualization": {"en": "Virtualization", "es": "Virtualización"},
+  "reelContainers": {"en": "Containers", "es": "Contenedores"},
+  "reelInfrastructure": {"en": "Infrastructure", "es": "Infraestructura"},
+  "reelCollaboration": {"en": "Collaboration", "es": "Colaboración"},
+  "reelStorage": {"en": "Storage", "es": "Almacenamiento"},
+  "reelBackups": {"en": "Backups", "es": "Respaldos"},
+  "reelVideo": {"en": "Videoconferencing", "es": "Videoconferencia"},
+  "reelTelephony": {"en": "Telephony", "es": "Telefonía"},
+  "reelPrevious": {"en": "Previous platform", "es": "Plataforma anterior"},
+  "reelNext": {"en": "Next platform", "es": "Siguiente plataforma"},
+  "reelAutoplay": {"en": "Auto-scroll platforms", "es": "Desplazar plataformas automáticamente"},
+  "reelView": {"en": "Technology platforms", "es": "Plataformas tecnológicas"},
   "flowTitle": {
     "en": "From where you are to where you need to be.",
     "es": "De donde estás a donde necesitas estar."
@@ -642,8 +658,8 @@
     "es": "Administración de redes, servidores, bases de datos y plataformas empresariales."
   },
   "orbitSummary1": {
-    "en": "Modernize physical and virtual environments, databases, and cloud platforms.",
-    "es": "Modernización de entornos físicos y virtuales, bases de datos y plataformas cloud."
+    "en": "Compute platforms and Oracle databases: modernize infrastructure, upgrade Oracle, or migrate to PostgreSQL.",
+    "es": "Plataformas de cómputo y bases de datos Oracle: moderniza infraestructura, actualiza Oracle o migra a PostgreSQL."
   },
   "orbitSummary2": {
     "en": "Systems infrastructure, videoconferencing, and telephony for your organization.",
@@ -998,8 +1014,8 @@
     "es": "Bases de datos Oracle"
   },
   "migDbText": {
-    "en": "We upgrade your Oracle databases to recent, supported versions, or migrate them to other technologies such as PostgreSQL, with a plan designed to minimize the impact on your operation.",
-    "es": "Actualizamos tus bases de datos Oracle a versiones recientes y con soporte, o las migramos a tecnologías distintas como PostgreSQL, con un plan pensado para minimizar el impacto en tu operación."
+    "en": "We upgrade Oracle databases to recent, supported versions, or assess and migrate them to PostgreSQL. Compatibility, testing, and a planned cutover guide the right path for your operation.",
+    "es": "Actualizamos bases de datos Oracle a versiones recientes y con soporte, o evaluamos y realizamos su migración a PostgreSQL. La compatibilidad, las pruebas y una ventana de cambio planeada definen el camino adecuado para tu operación."
   },
   "dbFlowKicker": {
     "en": "TWO PATHS",
@@ -1072,6 +1088,10 @@
   "dbItemBackup": {
     "en": "Backups, recovery tests and a rollback plan before the cutover",
     "es": "Respaldos, pruebas de recuperación y plan de reversión antes del cambio"
+  },
+  "dbDiagramLabel": {
+    "en": "Oracle database assessment, then upgrade Oracle or migrate to PostgreSQL",
+    "es": "Evaluación de la base de datos Oracle y dos destinos: actualizar Oracle o migrar a PostgreSQL"
   }
 };
   const root = document.documentElement;
