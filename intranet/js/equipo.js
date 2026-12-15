@@ -113,17 +113,17 @@ window.EQUIPO = [
   "area": "Arquitectura y plataformas"
  },
  {
-  "id": "svaldes",
-  "nombre": "Santiago Valdés",
-  "firma_nombre": "Santiago Valdés",
+  "id": "mvaldes",
+  "nombre": "Maurice Valdés",
+  "firma_nombre": "Maurice Valdés",
   "codigo": null,
   "puesto": "Especialista OpenShift",
   "puesto_en": "OpenShift Specialist",
   "reporta": "esandoval",
-  "correo": null,
+  "correo": "mvales@it.2connecx.com",
   "telefono": null,
   "telefono_firma": "",
-  "foto": "fotos/svaldes.webp",
+  "foto": "fotos/mvaldes.webp",
   "area": "Arquitectura y plataformas"
  }
 ];

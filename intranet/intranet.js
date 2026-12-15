@@ -128,8 +128,14 @@ ${contacto}
     });
     form.addEventListener('input', pintar);
     // arranca con la persona del enlace (firma.html?p=esandoval) o con la primera, para que la vista previa no salga vacía
-    const pedida = new URLSearchParams(location.search).get('p');
-    campos.persona.value = porId[pedida] ? pedida : (EQUIPO[0] ? EQUIPO[0].id : ''); campos.persona.dispatchEvent(new Event('change'));
+    const q = new URLSearchParams(location.search), pedida = q.get('p');
+    if(!porId[pedida] && q.get('nombre')){
+      // persona que no está en el organigrama: firma.html?nombre=…&correo=…&puesto=…
+      campos.persona.value = ''; campos.nombre.value = q.get('nombre'); campos.correo.value = q.get('correo') || ''; campos.puesto.value = q.get('puesto') || '';
+      campos.telefono.value = ''; campos.wa.checked = true; pintar();
+    } else {
+      campos.persona.value = porId[pedida] ? pedida : (EQUIPO[0] ? EQUIPO[0].id : ''); campos.persona.dispatchEvent(new Event('change'));
+    }
 
     const avisar = (m) => { estado.textContent = m; clearTimeout(avisar.t); avisar.t = setTimeout(() => { estado.textContent = ''; }, 4000); };
     $('#firma-copiar').addEventListener('click', async () => {
