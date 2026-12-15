@@ -119,7 +119,8 @@ ${contacto}
     const texto = (d) => [d.nombre, [d.puesto, '2ConnecX'].filter(Boolean).join(' | '), d.telefono && `T ${d.telefono}`, d.wa && `WA ${WA}`, d.correo && `E ${d.correo}`, 'W 2connecx.com'].filter(Boolean).join('\n');
 
     const pintar = () => { vista.innerHTML = html(datos()); };
-    campos.persona.addEventListener('change', () => {
+    // El selector de persona sólo existe en la intranet; la página pública (/firma/) no carga datos del equipo.
+    if(campos.persona) campos.persona.addEventListener('change', () => {
       const p = porId[campos.persona.value];
       campos.nombre.value = p ? p.firma_nombre : ''; campos.puesto.value = p ? p.puesto_en : ''; campos.correo.value = p ? p.correo : '';
       campos.telefono.value = p ? p.telefono_firma || '' : '';
@@ -127,12 +128,13 @@ ${contacto}
       pintar();
     });
     form.addEventListener('input', pintar);
-    // arranca con la persona del enlace (firma.html?p=esandoval) o con la primera, para que la vista previa no salga vacía
+    // Arranca con los datos del enlace: ?p=esandoval (intranet) o ?nombre=…&puesto=…&correo=…&telefono=… (cualquiera).
+    // Sin nada, la intranet arranca con la primera persona para que la vista previa no salga vacía.
     const q = new URLSearchParams(location.search), pedida = q.get('p');
-    if(!porId[pedida] && q.get('nombre')){
-      // persona que no está en el organigrama: firma.html?nombre=…&correo=…&puesto=…
-      campos.persona.value = ''; campos.nombre.value = q.get('nombre'); campos.correo.value = q.get('correo') || ''; campos.puesto.value = q.get('puesto') || '';
-      campos.telefono.value = ''; campos.wa.checked = true; pintar();
+    if(!porId[pedida] && (q.get('nombre') || !campos.persona)){
+      if(campos.persona) campos.persona.value = '';
+      campos.nombre.value = q.get('nombre') || ''; campos.correo.value = q.get('correo') || ''; campos.puesto.value = q.get('puesto') || '';
+      campos.telefono.value = q.get('telefono') || ''; campos.wa.checked = !campos.telefono.value; pintar();
     } else {
       campos.persona.value = porId[pedida] ? pedida : (EQUIPO[0] ? EQUIPO[0].id : ''); campos.persona.dispatchEvent(new Event('change'));
     }
