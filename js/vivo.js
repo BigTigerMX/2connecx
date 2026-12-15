@@ -83,7 +83,7 @@
   });
 
   /* ---------------------------------------------------------------- títulos que suben palabra por palabra */
-  const titulos = $$('.svc__titulo, .fusion-intro h1, .flujo-mig h3, .titulo-2, .final h2');
+  const titulos = $$('.svc__titulo, .subsvc__titulo, .fusion-intro h1, .flujo-mig h3, .flujo-mig h4, .titulo-2, .final h2');
   function partirPalabras(el){
     let i = 0;
     const recorrer = (nodo) => {
@@ -113,7 +113,7 @@
 
   /* ---------------------------------------------------------------- etiquetas que se decodifican */
   const GLIFOS = 'ABCDEFGHKMNPRSTUVXZ0123456789<>/#=+';
-  const etiquetas = $$('.svc__num, .etiqueta > span, .migration-map-kicker, .svc__scope, .orbit-caption > span[data-i18n]').filter((el) => !el.children.length);
+  const etiquetas = $$('.svc__num, .subsvc__num, .etiqueta > span, .migration-map-kicker, .svc__scope, .orbit-caption > span[data-i18n]').filter((el) => !el.children.length);
   function decodificar(el){
     const final = el.textContent, turno = (el._dec = (el._dec || 0) + 1), ini = performance.now(), dur = Math.min(600, 300 + final.length * 7);
     let previo = 0;
