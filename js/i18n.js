@@ -1093,7 +1093,12 @@
   "dbDiagramLabel": {
     "en": "Oracle database assessment, then upgrade Oracle or migrate to PostgreSQL",
     "es": "Evaluación de la base de datos Oracle y dos destinos: actualizar Oracle o migrar a PostgreSQL"
-  }
+  },
+  "reelServices": {"en": "See services", "es": "Ver servicios"},
+  "reelBack": {"en": "Back", "es": "Volver"},
+  "reelManage": {"en": "We manage", "es": "Administramos"},
+  "reelMigrate": {"en": "We migrate", "es": "Migramos"},
+  "reelImplement": {"en": "We implement", "es": "Implementamos"}
 };
   const root = document.documentElement;
   const valid = (v) => (v === 'es' ? 'es' : 'en');
