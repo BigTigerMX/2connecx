@@ -43,17 +43,20 @@
     const abrir = (id) => {
       const p = porId[id]; if(!p) return;
       const jefe = porId[p.reporta];
-      $('#perfil-ini').textContent = p.iniciales;
+      $('#perfil-foto').src = p.foto;
+      $('#perfil-codigo').textContent = p.codigo || '';
+      $('#perfil-codigo').hidden = !p.codigo;
       $('#perfil-nombre').textContent = p.nombre;
-      $('#perfil-puesto').textContent = p.puesto_largo === p.puesto ? p.puesto : `${p.puesto} · ${p.puesto_largo}`;
-      $('#perfil-esp').textContent = p.especialidad;
-      $('#perfil-jefe').textContent = jefe ? `${jefe.nombre} (${jefe.puesto})` : '—';
+      $('#perfil-puesto').textContent = p.puesto;
+      $('#perfil-area').textContent = p.area;
+      $('#perfil-jefe').textContent = jefe ? `${jefe.nombre}${jefe.codigo ? ` (${jefe.codigo})` : ''}` : '—';
       const a = $('#perfil-correo'); a.textContent = p.correo; a.href = `mailto:${p.correo}`;
       $('#perfil-copiar').dataset.copiar = p.correo;
       $('#perfil-tel').textContent = p.telefono || 'Pendiente';
+      $('#perfil-firma').href = `firma.html?p=${encodeURIComponent(p.id)}`;
       if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
     };
-    $$('.i-ver').forEach((b) => b.addEventListener('click', () => abrir(b.dataset.persona)));
+    $$('.i-abre').forEach((b) => b.addEventListener('click', () => abrir(b.dataset.persona)));
     $('.i-cerrar', dlg).addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => { if(e.target === dlg) dlg.close(); });
   }
@@ -74,11 +77,14 @@
   /* ---------- generador de firma
      HTML «de correo»: tablas y estilos en línea, Arial (las tipografías web no viajan por correo) e imágenes PNG
      con esquinas ya redondeadas (Outlook no respeta border-radius). La placa es oscura para que el logo, que
-     tiene letras claras, se vea igual con el correo en modo claro u oscuro. */
+     tiene letras claras, se vea igual con el correo en modo claro u oscuro.
+     Parte de la firma que ya usaba el CEO (logo, raya vertical, nombre, «puesto | 2ConnecX», teléfono, correo) y
+     la ordena: etiquetas T/E/W en lugar de emojis (cada programa los dibuja distinto), web y LinkedIn, y el lema.
+     Las imágenes tienen que estar publicadas en internet: Zoho, Gmail y Outlook las descargan de esa dirección. */
   const form = $('#firma-form');
   if(form){
     const BASE = /2connecx\.com$/.test(location.hostname) ? 'https://www.2connecx.com/firma/' : new URL('../firma/', location.href).href;
-    const WA = '+52 55 8330 3525', WA_URL = 'https://wa.me/525583303525';
+    const WA = '+52 55 8330 3525', WA_URL = 'https://wa.me/525583303525', LINKEDIN = 'https://www.linkedin.com/company/2connecx/';
     const campos = { persona: $('#f-persona'), nombre: $('#f-nombre'), puesto: $('#f-puesto'), correo: $('#f-correo'), telefono: $('#f-telefono'), wa: $('#f-wa') };
     const vista = $('#firma-vista');
     const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -86,39 +92,43 @@
     const datos = () => ({ nombre: campos.nombre.value.trim() || 'Tu nombre', puesto: campos.puesto.value.trim(), correo: campos.correo.value.trim(), telefono: campos.telefono.value.trim(), wa: campos.wa.checked });
 
     function html(d){
-      const fila = (contenido) => `<tr><td style="padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:#4A5A72;">${contenido}</td></tr>`;
+      const F = 'font-family:Arial,Helvetica,sans-serif;';
       const enlace = (href, txt, color = '#0B1426', peso = 'normal') => `<a href="${esc(href)}" style="color:${color};text-decoration:none;font-weight:${peso};">${esc(txt)}</a>`;
+      const fila = (et, contenido) => `<tr><td style="padding:0 10px 0 0;${F}font-size:11px;line-height:20px;font-weight:bold;color:#0B8BAE;vertical-align:top;">${et}</td><td style="padding:0;${F}font-size:13px;line-height:20px;color:#0B1426;">${contenido}</td></tr>`;
       const contacto = [
-        d.correo && fila(enlace('mailto:' + d.correo, d.correo)),
-        d.telefono && fila(`Tel. ${enlace(telUrl(d.telefono), d.telefono)}`),
-        d.wa && fila(`WhatsApp ${enlace(WA_URL, WA)}`),
-        fila(enlace('https://www.2connecx.com', '2connecx.com', '#0B8BAE', 'bold')),
+        d.telefono && fila('T', enlace(telUrl(d.telefono), d.telefono)),
+        d.wa && fila('WA', enlace(WA_URL, WA)),
+        d.correo && fila('E', enlace('mailto:' + d.correo, d.correo)),
+        fila('W', `${enlace('https://www.2connecx.com', '2connecx.com', '#0B8BAE', 'bold')}<span style="color:#9AA8BC;">&nbsp;&nbsp;|&nbsp;&nbsp;</span>${enlace(LINKEDIN, 'LinkedIn', '#0A66C2', 'bold')}`),
       ].filter(Boolean).join('');
       return `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;">
 <tr>
-<td style="padding:0 18px 0 0;vertical-align:middle;"><a href="https://www.2connecx.com" style="text-decoration:none;"><img src="${BASE}2connecx-placa.png" width="88" height="88" alt="2ConnecX" style="display:block;border:0;outline:none;width:88px;height:88px;"></a></td>
-<td style="padding:2px 0 2px 18px;vertical-align:middle;border-left:2px solid #27C4E5;">
+<td style="padding:0 20px 0 0;vertical-align:middle;"><a href="https://www.2connecx.com" style="text-decoration:none;"><img src="${BASE}2connecx-placa.png" width="88" height="88" alt="2ConnecX" style="display:block;border:0;outline:none;width:88px;height:88px;"></a></td>
+<td style="padding:2px 0 2px 20px;vertical-align:middle;border-left:3px solid #27C4E5;">
 <table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;">
-<tr><td style="padding:0;font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:22px;font-weight:bold;color:#0B1426;">${esc(d.nombre)}</td></tr>
-${d.puesto ? `<tr><td style="padding:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#2B55E6;">${esc(d.puesto)}</td></tr>` : ''}
-<tr><td style="padding:0 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:#4A5A72;">2ConnecX · Connecting people. Empowering business.</td></tr>
+<tr><td colspan="2" style="padding:0;${F}font-size:18px;line-height:23px;font-weight:bold;color:#0B1426;">${esc(d.nombre)}</td></tr>
+<tr><td colspan="2" style="padding:0 0 9px;${F}font-size:13px;line-height:19px;color:#2B55E6;font-weight:bold;">${d.puesto ? `${esc(d.puesto)}<span style="color:#9AA8BC;font-weight:normal;">&nbsp;&nbsp;|&nbsp;&nbsp;</span>` : ''}2ConnecX</td></tr>
 ${contacto}
+<tr><td colspan="2" style="padding:8px 0 0;${F}font-size:11px;line-height:16px;letter-spacing:1px;text-transform:uppercase;color:#7A889D;">Connecting people. Empowering business.</td></tr>
 </table>
 </td>
 </tr>
 </table>`;
     }
-    const texto = (d) => [d.nombre, [d.puesto, '2ConnecX'].filter(Boolean).join(' · '), d.correo, d.telefono && `Tel. ${d.telefono}`, d.wa && `WhatsApp ${WA}`, '2connecx.com'].filter(Boolean).join('\n');
+    const texto = (d) => [d.nombre, [d.puesto, '2ConnecX'].filter(Boolean).join(' | '), d.telefono && `T ${d.telefono}`, d.wa && `WA ${WA}`, d.correo && `E ${d.correo}`, 'W 2connecx.com'].filter(Boolean).join('\n');
 
     const pintar = () => { vista.innerHTML = html(datos()); };
     campos.persona.addEventListener('change', () => {
       const p = porId[campos.persona.value];
-      campos.nombre.value = p ? p.nombre : ''; campos.puesto.value = p ? p.puesto : ''; campos.correo.value = p ? p.correo : ''; campos.telefono.value = p && p.telefono ? p.telefono : '';
+      campos.nombre.value = p ? p.firma_nombre : ''; campos.puesto.value = p ? p.puesto_en : ''; campos.correo.value = p ? p.correo : '';
+      campos.telefono.value = p ? p.telefono_firma || '' : '';
+      campos.wa.checked = !campos.telefono.value;   // sin teléfono propio, va el WhatsApp de la empresa
       pintar();
     });
     form.addEventListener('input', pintar);
-    // arranca con la primera persona para que la vista previa no salga vacía
-    campos.persona.value = EQUIPO[0] ? EQUIPO[0].id : ''; campos.persona.dispatchEvent(new Event('change'));
+    // arranca con la persona del enlace (firma.html?p=esandoval) o con la primera, para que la vista previa no salga vacía
+    const pedida = new URLSearchParams(location.search).get('p');
+    campos.persona.value = porId[pedida] ? pedida : (EQUIPO[0] ? EQUIPO[0].id : ''); campos.persona.dispatchEvent(new Event('change'));
 
     const avisar = (m) => { estado.textContent = m; clearTimeout(avisar.t); avisar.t = setTimeout(() => { estado.textContent = ''; }, 4000); };
     $('#firma-copiar').addEventListener('click', async () => {

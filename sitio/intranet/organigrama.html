@@ -10,9 +10,9 @@
 <link rel="icon" href="../marca/logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500..800&family=Manrope:wght@400;500;600;700&family=Rajdhani:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="../css/sitio.css?v=v3-4">
-<link rel="stylesheet" href="../css/vivo.css?v=v3-4">
-<link rel="stylesheet" href="intranet.css?v=i2">
+<link rel="stylesheet" href="../css/sitio.css?v=20261215">
+<link rel="stylesheet" href="../css/vivo.css?v=20261215">
+<link rel="stylesheet" href="intranet.css?v=i3">
 <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('2connecx-theme')==='light')document.documentElement.dataset.theme='light';}catch(e){}</script>
 </head>
 <body data-page="intranet" data-seccion="organigrama">
@@ -40,66 +40,92 @@
   <div class="lienzo">
     <p class="etiqueta"><span>Organigrama</span></p>
     <h1 class="i-titulo">Quién es <span class="i-grad">quién.</span></h1>
-    <p class="bajada">Toca a cualquier persona para ver su perfil y copiar su correo.</p>
-    <div class="i-org" aria-label="Organigrama de 2ConnecX">
-      <div class="i-nivel i-nivel--1"><article class="i-persona" id="cchan" tabindex="-1">
-  <span class="i-avatar " aria-hidden="true"><span class="respira"><i></i><i></i><i></i></span><b>CC</b></span>
-  <h3>Christopher Chan</h3>
-  <p class="i-puesto">CEO</p>
-  <p class="i-esp">Dirección general</p>
-  <button class="i-ver" type="button" data-persona="cchan" aria-haspopup="dialog">Ver perfil</button>
-  <dl class="i-datos" hidden><dt>Puesto</dt><dd>Director general</dd><dt>Reporta a</dt><dd>—</dd><dt>Correo</dt><dd>cchan@2connecx.com</dd></dl>
-</article></div>
-      <div class="i-enlace" aria-hidden="true"><i></i></div>
-      <div class="i-nivel i-nivel--2"><article class="i-persona" id="esandoval" tabindex="-1">
-  <span class="i-avatar " aria-hidden="true"><span class="respira"><i></i><i></i><i></i></span><b>ES</b></span>
-  <h3>Enrique Sandoval</h3>
-  <p class="i-puesto">CTO</p>
-  <p class="i-esp">Liderazgo técnico · Virtualización</p>
-  <button class="i-ver" type="button" data-persona="esandoval" aria-haspopup="dialog">Ver perfil</button>
-  <dl class="i-datos" hidden><dt>Puesto</dt><dd>Director de tecnología</dd><dt>Reporta a</dt><dd>Christopher Chan</dd><dt>Correo</dt><dd>esandoval@2connecx.com</dd></dl>
-</article></div>
-      <div class="i-enlace i-enlace--reparte" aria-hidden="true"><i></i><span class="i-rama"><b></b><b></b></span></div>
-      <div class="i-nivel i-nivel--3" style="--n:3"><article class="i-persona" id="mvaldes" tabindex="-1">
-  <span class="i-avatar " aria-hidden="true"><span class="respira"><i></i><i></i><i></i></span><b>MV</b></span>
-  <h3>Maurice Valdés</h3>
-  <p class="i-puesto">Especialista OpenShift</p>
-  <p class="i-esp">OpenShift</p>
-  <button class="i-ver" type="button" data-persona="mvaldes" aria-haspopup="dialog">Ver perfil</button>
-  <dl class="i-datos" hidden><dt>Puesto</dt><dd>Especialista OpenShift</dd><dt>Reporta a</dt><dd>Enrique Sandoval</dd><dt>Correo</dt><dd>mvaldes@2connecx.com</dd></dl>
-</article><article class="i-persona" id="grosales" tabindex="-1">
-  <span class="i-avatar " aria-hidden="true"><span class="respira"><i></i><i></i><i></i></span><b>GR</b></span>
-  <h3>Gabriel Rosales</h3>
-  <p class="i-puesto">Especialista OpenShift</p>
-  <p class="i-esp">OpenShift</p>
-  <button class="i-ver" type="button" data-persona="grosales" aria-haspopup="dialog">Ver perfil</button>
-  <dl class="i-datos" hidden><dt>Puesto</dt><dd>Especialista OpenShift</dd><dt>Reporta a</dt><dd>Enrique Sandoval</dd><dt>Correo</dt><dd>grosales@2connecx.com</dd></dl>
-</article><article class="i-persona" id="erosales" tabindex="-1">
-  <span class="i-avatar " aria-hidden="true"><span class="respira"><i></i><i></i><i></i></span><b>ER</b></span>
-  <h3>Eduardo Rosales</h3>
-  <p class="i-puesto">Especialista en respaldos y almacenamiento</p>
-  <p class="i-esp">Respaldos y almacenamiento</p>
-  <button class="i-ver" type="button" data-persona="erosales" aria-haspopup="dialog">Ver perfil</button>
-  <dl class="i-datos" hidden><dt>Puesto</dt><dd>Especialista en respaldos y almacenamiento</dd><dt>Reporta a</dt><dd>Enrique Sandoval</dd><dt>Correo</dt><dd>erosales@2connecx.com</dd></dl>
-</article></div>
+    <p class="bajada">Dirección y equipo de tecnología. Toca un nombre para ver su perfil o escríbele directo a su correo.</p>
+    <div class="i-org">
+      <h2 class="oculto">Dirección</h2>
+      <div class="i-dir i-dir--ceo i-c-oro" id="cchan" tabindex="-1"><i class="i-pulso" aria-hidden="true"></i>
+  <img class="i-foto " src="fotos/cchan.webp" width="88" height="88" alt="" loading="lazy" decoding="async">
+  <div class="i-dir__txt">
+    <p class="i-codigo">CEO</p>
+    <h3><button class="i-abre" type="button" data-persona="cchan" aria-haspopup="dialog">Christopher Chan</button></h3>
+    <p class="i-cargo">Director general</p>
+    <a class="i-correo" href="mailto:cchan@2connecx.com">cchan<wbr>@2connecx.com</a>
+  </div>
+</div>
+      <ul class="i-org__dirs" role="list"><li class="i-dir i-c-cian" id="esandoval" tabindex="-1"><i class="i-pulso" aria-hidden="true"></i>
+  <img class="i-foto " src="fotos/esandoval.webp" width="88" height="88" alt="" loading="lazy" decoding="async">
+  <div class="i-dir__txt">
+    <p class="i-codigo">CIO</p>
+    <h3><button class="i-abre" type="button" data-persona="esandoval" aria-haspopup="dialog">Enrique Sandoval</button></h3>
+    <p class="i-cargo">Director de tecnología e información</p>
+    <a class="i-correo" href="mailto:esandoval@2connecx.com">esandoval<wbr>@2connecx.com</a>
+  </div>
+</li><li class="i-dir i-c-coral" id="amontes" tabindex="-1">
+  <img class="i-foto " src="fotos/amontes.webp" width="88" height="88" alt="" loading="lazy" decoding="async">
+  <div class="i-dir__txt">
+    <p class="i-codigo">CCO</p>
+    <h3><button class="i-abre" type="button" data-persona="amontes" aria-haspopup="dialog">Alejandro Montes</button></h3>
+    <p class="i-cargo">Director comercial</p>
+    <a class="i-correo" href="mailto:amontes@2connecx.com">amontes<wbr>@2connecx.com</a>
+  </div>
+</li><li class="i-dir i-c-violeta" id="kcastellanos" tabindex="-1">
+  <img class="i-foto " src="fotos/kcastellanos.webp" width="88" height="88" alt="" loading="lazy" decoding="async">
+  <div class="i-dir__txt">
+    <p class="i-codigo">CMO</p>
+    <h3><button class="i-abre" type="button" data-persona="kcastellanos" aria-haspopup="dialog">Karen Castellanos</button></h3>
+    <p class="i-cargo">Directora de marketing</p>
+    <a class="i-correo" href="mailto:kcastellanos@2connecx.com">kcastellanos<wbr>@2connecx.com</a>
+  </div>
+</li><li class="i-dir i-c-menta" id="lrincon" tabindex="-1">
+  <img class="i-foto " src="fotos/lrincon.webp" width="88" height="88" alt="" loading="lazy" decoding="async">
+  <div class="i-dir__txt">
+    <p class="i-codigo">PPL</p>
+    <h3><button class="i-abre" type="button" data-persona="lrincon" aria-haspopup="dialog">Laura Rincón</button></h3>
+    <p class="i-cargo">Líder de personas, cultura y voluntariado</p>
+    <a class="i-correo" href="mailto:lrincon@2connecx.com">lrincon<wbr>@2connecx.com</a>
+  </div>
+</li></ul>
+      <h2 class="oculto i-org__sub">Equipo del CIO<small>Reportan a Enrique Sandoval</small></h2>
+      <div class="i-org__grupos"><section class="i-grupo i-c-oro i-grupo--directo" aria-labelledby="g-directo"><h3 class="i-grupo__titulo" id="g-directo">Reporte directo del CIO</h3><ul class="i-grupo__gente" role="list"><li class="i-miembro i-c-oro" id="tiger" tabindex="-1">
+  <img class="i-foto i-foto--grande" src="fotos/tiger.webp" width="88" height="88" alt="" loading="lazy" decoding="async">
+  <h4><button class="i-abre" type="button" data-persona="tiger" aria-haspopup="dialog">Tiger</button></h4>
+  <p class="i-cargo">Becario</p>
+  <a class="i-correo" href="mailto:tiger@it.2connecx.com">tiger<wbr>@it.2connecx.com</a>
+</li></ul></section><section class="i-grupo i-c-cian i-grupo--operaciones" aria-labelledby="g-operaciones"><h3 class="i-grupo__titulo" id="g-operaciones">Operaciones de TI</h3><ul class="i-grupo__gente" role="list"><li class="i-miembro i-c-cian" id="erosales" tabindex="-1">
+  <img class="i-foto i-foto--grande" src="fotos/erosales.webp" width="88" height="88" alt="" loading="lazy" decoding="async">
+  <h4><button class="i-abre" type="button" data-persona="erosales" aria-haspopup="dialog">Eduardo Rosales</button></h4>
+  <p class="i-cargo">Especialista de almacenamiento y respaldos</p>
+  <a class="i-correo" href="mailto:erosales@2connecx.com">erosales<wbr>@2connecx.com</a>
+</li></ul></section><section class="i-grupo i-c-violeta i-grupo--arquitectura" aria-labelledby="g-arquitectura"><h3 class="i-grupo__titulo" id="g-arquitectura">Arquitectura y plataformas<small>Contenedores</small></h3><ul class="i-grupo__gente" role="list"><li class="i-miembro i-c-violeta" id="grosales" tabindex="-1">
+  <img class="i-foto i-foto--grande" src="fotos/grosales.webp" width="88" height="88" alt="" loading="lazy" decoding="async">
+  <h4><button class="i-abre" type="button" data-persona="grosales" aria-haspopup="dialog">Gabriel Rosales</button></h4>
+  <p class="i-cargo">Especialista OpenShift</p>
+  <a class="i-correo" href="mailto:grosales@2connecx.com">grosales<wbr>@2connecx.com</a>
+</li><li class="i-miembro i-c-violeta" id="svaldes" tabindex="-1">
+  <img class="i-foto i-foto--grande" src="fotos/svaldes.webp" width="88" height="88" alt="" loading="lazy" decoding="async">
+  <h4><button class="i-abre" type="button" data-persona="svaldes" aria-haspopup="dialog">Santiago Valdés</button></h4>
+  <p class="i-cargo">Especialista OpenShift</p>
+  <a class="i-correo" href="mailto:svaldes@2connecx.com">svaldes<wbr>@2connecx.com</a>
+</li></ul></section></div>
     </div>
-    <p class="i-nota">Correos con el formato oficial (inicial + apellido). Siguen en proceso de alta: si uno rebota, usa WhatsApp. Los teléfonos se agregan en cuanto los tengamos.</p>
+    <p class="i-nota">Los teléfonos se agregan al perfil en cuanto la intranet tenga candado: mientras sea una vista previa abierta no se publican.</p>
   </div>
 </section>
 <dialog class="i-perfil" id="perfil" aria-labelledby="perfil-nombre">
   <button class="i-cerrar" type="button" aria-label="Cerrar">×</button>
-  <div class="i-perfil__cabeza"><span class="i-avatar" aria-hidden="true"><span class="respira"><i></i><i></i><i></i></span><b id="perfil-ini"></b></span><div><h2 id="perfil-nombre"></h2><p class="i-puesto" id="perfil-puesto"></p></div></div>
+  <div class="i-perfil__cabeza"><img class="i-foto" id="perfil-foto" src="fotos/cchan.webp" width="88" height="88" alt=""><div><p class="i-codigo" id="perfil-codigo"></p><h2 id="perfil-nombre"></h2><p class="i-cargo" id="perfil-puesto"></p></div></div>
   <dl class="i-perfil__datos">
-    <dt>Especialidad</dt><dd id="perfil-esp"></dd>
+    <dt>Área</dt><dd id="perfil-area"></dd>
     <dt>Reporta a</dt><dd id="perfil-jefe"></dd>
     <dt>Correo</dt><dd><a id="perfil-correo" href="#"></a> <button class="i-copiar" type="button" data-copiar="" id="perfil-copiar">Copiar</button></dd>
     <dt>Teléfono</dt><dd id="perfil-tel">Pendiente</dd>
   </dl>
+  <a class="boton boton--linea i-perfil__firma" id="perfil-firma" href="firma.html"><span>Ver su firma de correo</span></a>
 </dialog>
 </main>
 <footer class="i-pie"><div class="lienzo"><span>Intranet 2ConnecX · uso interno</span><span>Actualizada 15/12/2026</span></div></footer>
-<script src="js/equipo.js?v=i2"></script>
-<script src="intranet.js?v=i2"></script>
-<script src="../js/aurora.js?v=v3-4"></script>
+<script src="js/equipo.js?v=i3"></script>
+<script src="intranet.js?v=i3"></script>
+<script src="../js/red.js?v=20261215"></script>
 </body>
 </html>

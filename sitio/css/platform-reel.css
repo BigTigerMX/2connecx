@@ -1,10 +1,22 @@
+/* Carrusel de plataformas: cada tarjeta es un átomo. La palabra al centro es el núcleo y los electrones
+   (uno de cada color de la marca) recorren tres órbitas. Todo el movimiento es transform: no recalcula nada.
+   - Sin JavaScript: se desplaza con el dedo o la barra, como una lista horizontal normal.
+   - Con JavaScript (platform-reel.js): avanza solo, se arrastra con el mouse o el dedo, y sin barra visible.
+   - «Reducir movimiento»: no avanza solo y los electrones se quedan quietos. */
 .platform-reel {
-  --reel-gap: 14px;
+  --reel-gap: 16px;
   --reel-inset: max(18px, calc((100% - var(--ancho)) / 2));
+  --e1: var(--cian);
+  --e2: var(--menta);
+  --e3: #a38afb;
+  --e4: #f2b544;
+  position: relative;
   border-block: 1px solid var(--borde);
-  background: var(--fondo-2);
-  padding-block: 14px 18px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--fondo-2) 70%, transparent), color-mix(in srgb, var(--fondo-2) 92%, transparent));
+  padding-block: 22px 26px;
 }
+:root[data-theme="light"] .platform-reel { --e3: #6a4fd6; --e4: #c27c0e; }
+
 .platform-reel__bar {
   display: flex;
   min-height: 44px;
@@ -12,163 +24,270 @@
   justify-content: space-between;
   gap: 12px;
   margin-inline: var(--reel-inset);
-  margin-bottom: 10px;
+  margin-bottom: 14px;
 }
 .platform-reel__bar h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   margin: 0;
-  font: 700 clamp(.86rem, 1.35vw, 1.02rem)/1.15 var(--f-marca);
-  letter-spacing: .13em;
+  font: 700 clamp(.8rem, 1.2vw, .95rem)/1.2 var(--f-marca);
+  letter-spacing: .22em;
   text-transform: uppercase;
   color: var(--suave);
 }
-.platform-reel__controls:not([hidden]) {
-  display: flex;
+.platform-reel__bar h2::before {
+  content: '';
   flex: none;
-  gap: 4px;
+  width: 30px;
+  height: 1px;
+  background: var(--cian);
 }
+.platform-reel__controls:not([hidden]) { display: flex; flex: none; gap: 8px; }
 .platform-reel__controls button {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--borde);
-  border-radius: 10px;
-  background: var(--fondo-3);
+  padding: 0;
+  border: 1px solid var(--borde-2);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--fondo-3) 80%, transparent);
   color: var(--texto);
-  font: 700 1.13rem/1 var(--f-texto);
+  cursor: pointer;
+  transition: border-color .3s, color .3s, transform .3s cubic-bezier(.2, .9, .3, 1.3);
 }
-.platform-reel__controls button:hover {
-  border-color: var(--cian);
-  color: var(--cian);
-}
+.platform-reel__controls button:hover { border-color: var(--cian); color: var(--cian); transform: translateY(-2px); }
+.platform-reel__controls button:active { transform: scale(.94); }
 .platform-reel__controls button:focus-visible,
-.platform-reel__view:focus-visible {
-  outline: 2px solid var(--cian);
-  outline-offset: -2px;
-}
+.platform-reel__view:focus-visible { outline: 2px solid var(--cian); outline-offset: 3px; }
 .platform-reel__toggle[aria-pressed="true"] .platform-reel__play,
-.platform-reel__toggle[aria-pressed="false"] .platform-reel__pause {
-  display: none;
-}
+.platform-reel__toggle[aria-pressed="false"] .platform-reel__pause { display: none; }
+
+/* sin JS: lista horizontal que se desplaza de forma nativa */
 .platform-reel__view {
   overflow-x: auto;
   overscroll-behavior-inline: contain;
-  scroll-behavior: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--borde-2) transparent;
-  padding-bottom: 4px;
+  scrollbar-width: none;
+  padding-block: 8px 10px;
 }
+.platform-reel__view::-webkit-scrollbar { display: none; }
 .platform-reel__track {
   display: flex;
-  width: max-content;
-  padding-inline-start: 7px;
-}
-.platform-reel__group:not([hidden]) {
-  display: flex;
-  justify-content: space-around;
-  flex: none;
-  min-width: 100vw;
   gap: var(--reel-gap);
-  margin: 0;
-  padding: 0 7px;
-  list-style: none;
+  width: max-content;
+  padding-inline: var(--reel-inset);
 }
-.platform-orbit {
-  --orbit-color: var(--cian);
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  width: clamp(248px, 23vw, 306px);
-  min-height: 148px;
+.platform-reel__group {
+  display: flex;
   flex: none;
-  overflow: hidden;
-  border: 1px solid var(--borde);
-  border-radius: 16px;
-  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--orbit-color) 9%, transparent), transparent 68%), var(--fondo-3);
-}
-.platform-orbit:nth-child(3n + 2) { --orbit-color: var(--menta); }
-.platform-orbit:nth-child(3n) {
-  --orbit-color: color-mix(in srgb, var(--indigo) 57%, var(--cian));
-}
-.platform-orbit h3 {
-  position: relative;
-  z-index: 1;
-  max-width: 95%;
-  margin: 0;
-  padding: 4px 11px;
-  border-radius: 8px;
-  background: var(--fondo-3);
-  color: var(--texto);
-  text-align: center;
-  font: 700 clamp(1.08rem, 1.65vw, 1.4rem)/1.05 var(--f-marca);
-  letter-spacing: .055em;
-}
-.platform-orbit__rings {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-.platform-orbit__rings i {
-  grid-area: 1 / 1;
-  width: 62%;
-  height: 48%;
-  border: 1px solid color-mix(in srgb, var(--orbit-color) 35%, transparent);
-  border-radius: 50%;
-  transform: rotate(-22deg);
-}
-.platform-orbit__rings i:nth-child(2) { transform: rotate(22deg); }
-.platform-orbit__rings i:nth-child(3) {
-  width: 43%;
-  height: 66%;
-  border-color: color-mix(in srgb, var(--indigo) 38%, transparent);
-  transform: rotate(-56deg);
-}
-.platform-orbit__rings i::after {
-  position: absolute;
-  top: 47%;
-  left: 0;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--orbit-color);
-  box-shadow: 0 0 9px var(--orbit-color);
-  content: "";
-}
-.platform-orbit__labels {
-  position: absolute;
-  inset: 13px 12px;
-  display: grid;
-  grid-template: 1fr 1fr / 1fr 1fr;
-  align-items: start;
-  gap: 4px;
+  gap: var(--reel-gap);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+/* con JS: el riel se mueve con transform; los bordes se desvanecen para que las tarjetas entren y salgan suaves */
+.platform-reel--js .platform-reel__view {
+  overflow: hidden;
+  padding-block: 10px 30px;     /* aire para que la sombra de la tarjeta activa no se corte */
+  margin-bottom: -20px;
+  touch-action: pan-y;
+  cursor: grab;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.platform-reel--js .platform-reel__view.arrastrando { cursor: grabbing; }
+.platform-reel--js .platform-reel__view.arrastrando .platform-orbit { pointer-events: none; }
+.platform-reel--js .platform-reel__track { padding-inline: 0; will-change: transform; }
+
+/* ---------------------------------------------------------------- tarjeta */
+.platform-orbit {
+  --orbit-color: var(--e1);
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: clamp(254px, 21vw, 292px);
+  padding: 8px 14px 18px;
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--orbit-color) 13%, transparent), transparent 62%),
+    color-mix(in srgb, var(--fondo-3) 86%, transparent);
+  user-select: none;
+  -webkit-user-select: none;
+  transition: border-color .45s, transform .45s cubic-bezier(.2, .9, .3, 1.2), box-shadow .45s;
+}
+.platform-orbit:nth-child(3n + 2) { --orbit-color: var(--e2); }
+.platform-orbit:nth-child(3n) { --orbit-color: var(--e3); }
+.platform-orbit:is(:hover, .activa) {
+  border-color: color-mix(in srgb, var(--orbit-color) 60%, var(--borde));
+  transform: translateY(-5px);
+  box-shadow: 0 22px 46px -30px var(--orbit-color);
+}
+
+/* ---------------------------------------------------------------- átomo */
+.atomo {
+  position: relative;
+  width: 100%;
+  height: 150px;
+}
+.atomo__orbitas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 240px;
+  height: 140px;
+  margin: -70px 0 0 -120px;
+  overflow: visible;
+  transition: transform .6s cubic-bezier(.2, .9, .3, 1.2);
+}
+.atomo__orbitas ellipse {
+  fill: none;
+  stroke: color-mix(in srgb, var(--orbit-color) 40%, transparent);
+  stroke-width: 1;
+  transition: stroke .45s;
+}
+.platform-orbit:is(:hover, .activa) .atomo__orbitas { transform: scale(1.07); }
+.platform-orbit:is(:hover, .activa) .atomo__orbitas ellipse { stroke: color-mix(in srgb, var(--orbit-color) 72%, transparent); }
+
+/* núcleo: un brillo que respira detrás de la palabra */
+.atomo__nucleo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--orbit-color) 36%, transparent), transparent 68%);
+  animation: atomo-respira 4.8s ease-in-out infinite alternate;
+}
+.platform-orbit.activa .atomo::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border: 1.5px solid var(--orbit-color);
+  border-radius: 50%;
+  animation: atomo-onda 1.1s cubic-bezier(.2, .7, .3, 1) both;
   pointer-events: none;
 }
+
+/* Electrones. Cada órbita es un círculo aplastado (scaleY) y girado (--rot). El electrón gira con su brazo (<i>)
+   y a la vez se des-gira y des-aplasta (contra), así recorre la elipse y sigue siendo un punto redondo. */
+.atomo__orbita {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform: rotate(var(--rot)) scaleY(var(--sy));
+}
+.atomo__orbita i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: atomo-gira var(--dur) linear infinite;
+  animation-delay: var(--fase, 0s);
+  animation-direction: var(--sentido, normal);
+}
+.atomo__orbita b {
+  position: absolute;
+  left: var(--rx);
+  top: 0;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 24%, transparent), 0 0 14px 2px var(--c);
+  animation: atomo-contra var(--dur) linear infinite;
+  animation-delay: var(--fase, 0s);
+  animation-direction: var(--sentido, normal);
+}
+.atomo__orbita b.atomo__e2 { left: calc(-1 * var(--rx)); --c: var(--e4); }
+.atomo__orbita--1 { --rot: -20deg; --sy: .3365; --isy: 2.9714; --rx: 104px; --dur: 6.6s; --c: var(--e1); }
+.atomo__orbita--2 { --rot: 20deg; --sy: .3365; --isy: 2.9714; --rx: 104px; --dur: 8.8s; --c: var(--e2); --sentido: reverse; }
+.atomo__orbita--3 { --rot: 90deg; --sy: .5152; --isy: 1.9412; --rx: 66px; --dur: 5.4s; --c: var(--e3); }
+/* cada tarjeta arranca en otra fase: si no, los ocho átomos se moverían como uno solo */
+.platform-orbit:nth-child(8n + 2) .atomo { --fase: -2.3s; }
+.platform-orbit:nth-child(8n + 3) .atomo { --fase: -4.1s; }
+.platform-orbit:nth-child(8n + 4) .atomo { --fase: -1.2s; }
+.platform-orbit:nth-child(8n + 5) .atomo { --fase: -5.6s; }
+.platform-orbit:nth-child(8n + 6) .atomo { --fase: -3.3s; }
+.platform-orbit:nth-child(8n + 7) .atomo { --fase: -6.2s; }
+.platform-orbit:nth-child(8n) .atomo { --fase: -0.7s; }
+
+@keyframes atomo-gira { to { transform: rotate(360deg); } }
+@keyframes atomo-contra {
+  from { transform: rotate(0deg) scaleY(var(--isy)); }
+  to { transform: rotate(-360deg) scaleY(var(--isy)); }
+}
+@keyframes atomo-respira { from { transform: scale(.82); opacity: .55; } to { transform: scale(1.12); opacity: 1; } }
+@keyframes atomo-onda { from { transform: scale(.4); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
+
+/* la palabra va encima del átomo: los electrones pasan por detrás y eso le da profundidad */
+.platform-orbit h3 {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 83px;
+  max-width: 86%;
+  margin: 0;
+  padding: 6px 13px;
+  border: 1px solid color-mix(in srgb, var(--orbit-color) 35%, var(--borde));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--fondo-3) 92%, transparent);
+  color: var(--texto);
+  text-align: center;
+  font: 700 clamp(1.02rem, 1.4vw, 1.22rem)/1.05 var(--f-marca);
+  letter-spacing: .06em;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  transition: color .45s, border-color .45s;
+}
+.platform-orbit:is(:hover, .activa) h3 { color: var(--orbit-color); border-color: color-mix(in srgb, var(--orbit-color) 70%, transparent); }
+:root[data-theme="light"] .platform-orbit:is(:hover, .activa) h3 { color: var(--texto); }
+
+.platform-orbit__labels {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
 .platform-orbit__labels li {
-  justify-self: start;
-  padding: 4px 7px;
+  padding: 5px 10px;
   border: 1px solid var(--borde-2);
   border-radius: 99px;
-  background: var(--fondo-2);
-  color: var(--texto);
+  background: color-mix(in srgb, var(--fondo-2) 85%, transparent);
+  color: var(--suave);
   font: 600 .76rem/1.15 var(--f-texto);
   white-space: nowrap;
+  transition: color .45s, border-color .45s;
 }
-.platform-orbit__labels li:nth-child(2),
-.platform-orbit__labels li:nth-child(4) {
-  justify-self: end;
+.platform-orbit:is(:hover, .activa) .platform-orbit__labels li { color: var(--texto); border-color: color-mix(in srgb, var(--orbit-color) 45%, var(--borde-2)); }
+
+/* fuera de pantalla los electrones se detienen (lo pone platform-reel.js) */
+.platform-reel.en-pausa .atomo__orbita i,
+.platform-reel.en-pausa .atomo__orbita b,
+.platform-reel.en-pausa .atomo__nucleo { animation-play-state: paused; }
+.ligero .atomo__nucleo { animation: none; }
+
+@media (max-width: 600px) {
+  .platform-reel { --reel-gap: 12px; padding-block: 18px 20px; }
+  .platform-reel__bar h2::before { width: 18px; }
+  .platform-reel__controls button { width: 40px; height: 40px; }
 }
-.platform-orbit__labels li:nth-child(n + 3),
-.platform-orbit__labels li:nth-child(2):last-child {
-  align-self: end;
-}
-.platform-orbit__labels li:nth-child(2):last-child { grid-area: 2 / 2; }
-.platform-orbit__labels li:nth-child(3):last-child {
-  grid-column: 1 / -1;
-  justify-self: center;
+@media (prefers-reduced-motion: reduce) {
+  .atomo__orbita i, .atomo__orbita b, .atomo__nucleo { animation: none; }
+  .atomo__orbita b { transform: scaleY(var(--isy)); }
+  .platform-orbit, .atomo__orbitas { transition: none; }
 }

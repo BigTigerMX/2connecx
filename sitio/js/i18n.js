@@ -543,6 +543,7 @@
     "en": "Photography: NASA (public domain). Images of Earth taken from the International Space Station.",
     "es": "Fotografía: NASA (dominio público). Imágenes de la Tierra tomadas desde la Estación Espacial Internacional."
   },
+  "footerValues": {"en": "Our values", "es": "Nuestros valores"},
   "stackKicker": {
     "en": "PLATFORMS WE WORK WITH",
     "es": "PLATAFORMAS CON LAS QUE TRABAJAMOS"

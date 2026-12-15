@@ -246,3 +246,11 @@ body[data-page="technology"] .detalle, body[data-page="technology"] .rejilla li{
 .hero-social-pair>.boton{justify-content:center}
 @media(min-width:1360px){.barra__linkedin{display:inline-flex}.barra__acciones>.boton{padding-inline:14px;letter-spacing:.06em;font-size:.85rem;white-space:nowrap}.barra__nav a{padding-inline:8px}}
 @media(max-width:600px){.hero-social-pair{width:100%;gap:10px}.hero-social-pair>.boton{flex:1;min-width:0;padding-inline:12px;font-size:.85rem;letter-spacing:.06em}}
+
+/* Cabeceras de servicio: el título se mide contra SU columna, no contra la ventana. Con dos columnas iguales una
+   sola palabra larga («Implementations», «Implementaciones») quedaba más ancha que su mitad y se encimaba sobre
+   la descripción. 9cqi deja la palabra más larga (16 letras) al ~90 % de su columna. */
+.svc__cabeza > div:first-child, .subsvc__cabeza > div:first-child{ container-type:inline-size; }
+.svc__titulo{ font-size:min(4rem, 9cqi); }
+.subsvc__titulo{ font-size:min(2.9rem, 8cqi); }
+@media(max-width:600px){ .svc__titulo{ font-size:min(2.05rem, 9cqi); } }

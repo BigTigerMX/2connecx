@@ -40,49 +40,90 @@ body[data-page="intranet"] main{ flex:1; }
 .i-lista a:hover{ background:color-mix(in srgb, var(--azul) 10%, transparent); }
 .i-lista .ico{ width:30px; height:30px; flex:none; }
 
-/* ---------- avatar con círculo que respira */
-.i-avatar{ position:relative; isolation:isolate; display:grid; place-items:center; width:84px; height:84px; flex:none; border-radius:50%;
-  background:radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--cian) 45%, #0d2036), #0a1729 70%); border:1.5px solid color-mix(in srgb, var(--cian) 55%, transparent); }
-.i-avatar b{ position:relative; z-index:1; font:700 1.5rem var(--f-titulo); color:#fff; letter-spacing:-.02em; }
-.i-avatar .respira{ inset:-18%; }
-.i-avatar--chico{ width:46px; height:46px; }
-.i-avatar--chico b{ font-size:.9rem; }
-.i-avatar--chico .respira{ display:none; }
-[data-theme="light"] .i-avatar{ background:radial-gradient(circle at 32% 26%, #ffffff, color-mix(in srgb, var(--cian) 22%, #e8f0fa) 80%); }
-[data-theme="light"] .i-avatar b{ color:var(--texto); }
+/* ---------- colores por persona y por grupo (los del organigrama del cliente) */
+.i-c-oro{ --c:var(--oro, #F2B544); } .i-c-cian{ --c:var(--cian); } .i-c-coral{ --c:#FF8A65; } .i-c-violeta{ --c:#A38AFB; } .i-c-menta{ --c:var(--menta); }
+[data-theme="light"] .i-c-oro{ --c:#B7791F; } [data-theme="light"] .i-c-coral{ --c:#D2593A; } [data-theme="light"] .i-c-violeta{ --c:#6A4FD6; }
+.oculto{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; }
 
-/* ---------- organigrama: niveles unidos por líneas por donde viajan pulsos (sólo transform) */
-.i-org{ margin-top:44px; display:grid; justify-items:center; }
-.i-nivel{ display:grid; gap:22px; width:100%; justify-items:center; }
-.i-nivel--3{ grid-template-columns:repeat(var(--n, 3), minmax(0, 1fr)); max-width:1000px; }
-.i-persona{ position:relative; width:min(100%, 300px); display:grid; justify-items:center; text-align:center; gap:6px; padding:26px 20px 22px; border-radius:var(--radio-2);
-  border:1px solid var(--borde); background:color-mix(in srgb, var(--fondo-2) 92%, transparent); scroll-margin-top:140px; }
-.i-persona:target, .i-persona:focus{ outline:none; border-color:var(--cian); box-shadow:0 0 0 4px color-mix(in srgb, var(--cian) 20%, transparent); }
-.i-persona .i-avatar{ margin-bottom:12px; }
-.i-persona h3{ font-size:1.12rem; letter-spacing:-.01em; }
-.i-puesto{ margin:0; font:700 .95rem var(--f-marca); letter-spacing:.12em; text-transform:uppercase; color:var(--cian); }
-.i-esp{ margin:0; color:var(--suave); font-size:.92rem; }
-.i-ver{ margin-top:10px; padding:8px 16px; min-height:40px; border-radius:999px; border:1px solid var(--borde-2); background:transparent; color:var(--texto); font:700 .82rem var(--f-marca); letter-spacing:.14em; text-transform:uppercase; }
-.i-ver:hover{ border-color:var(--cian); }
-.i-nivel--1 .i-avatar{ width:100px; height:100px; }
-.i-nivel--1 .i-persona{ border-color:color-mix(in srgb, var(--cian) 40%, transparent); }
-.i-enlace{ position:relative; width:2px; height:56px; background:linear-gradient(var(--cian), var(--menta)); opacity:.75; overflow:visible; }
-.i-enlace > i{ position:absolute; left:-4px; top:0; width:10px; height:10px; border-radius:50%; background:var(--menta); box-shadow:0 0 12px var(--menta); animation:i-baja 2.4s var(--suave-in) infinite; }
-@keyframes i-baja{ 0%{ transform:translateY(-4px); opacity:0; } 15%{ opacity:1; } 85%{ opacity:1; } 100%{ transform:translateY(50px); opacity:0; } }
-/* el último enlace se reparte: barra horizontal hacia los tres especialistas */
-.i-enlace--reparte{ height:34px; }
-.i-rama{ position:absolute; top:100%; left:50%; width:min(66.6vw, 666px); height:26px; transform:translateX(-50%); border:2px solid color-mix(in srgb, var(--cian) 70%, transparent); border-bottom:0; border-radius:14px 14px 0 0; }
-.i-rama::after{ content:''; position:absolute; left:50%; top:-2px; width:2px; height:26px; margin-left:-1px; background:color-mix(in srgb, var(--cian) 70%, transparent); }
-.i-rama b{ position:absolute; top:-6px; left:50%; width:10px; height:10px; margin-left:-5px; border-radius:50%; background:var(--menta); box-shadow:0 0 12px var(--menta); animation:i-izq 2.4s var(--suave-in) infinite 1.2s; }
-.i-rama b + b{ animation-name:i-der; }
-@keyframes i-izq{ 0%{ transform:translateX(0); opacity:0; } 15%,80%{ opacity:1; } 100%{ transform:translateX(min(-33.3vw, -333px)); opacity:0; } }
-@keyframes i-der{ 0%{ transform:translateX(0); opacity:0; } 15%,80%{ opacity:1; } 100%{ transform:translateX(max(33.3vw, 333px)); opacity:0; } }
-.i-nivel--3{ margin-top:26px; }
-@media (max-width: 760px){
-  .i-nivel--3{ grid-template-columns:1fr; }
-  .i-rama{ display:none; }
-  .i-enlace--reparte{ height:56px; }
-  .i-nivel--3{ margin-top:0; }
+/* ---------- foto con anillo del color de su área */
+.i-foto{ width:88px; height:88px; flex:none; border-radius:50%; object-fit:cover; background:var(--fondo-3);
+  border:2px solid var(--c, var(--cian)); box-shadow:0 0 0 4px color-mix(in srgb, var(--c, var(--cian)) 16%, transparent), 0 12px 30px -14px var(--c, var(--cian)); }
+.i-foto--chica{ width:46px; height:46px; border-width:1.5px; box-shadow:none; }
+.i-foto--grande{ width:104px; height:104px; }
+
+/* ---------- organigrama
+   Directores y grupos usan la misma retícula de 4 columnas: así las líneas caen derecho. --g es el espacio entre
+   columnas y --l el largo de cada línea. Las líneas son bordes de 2 px; lo único que se mueve son los pulsos. */
+.i-org{ --g:18px; --l:30px; --linea:color-mix(in srgb, var(--cian) 50%, transparent); margin-top:44px; }
+.i-dir{ position:relative; display:flex; align-items:center; gap:16px; padding:18px 18px 18px 20px; border-radius:var(--radio-2);
+  border:1px solid color-mix(in srgb, var(--c) 30%, var(--borde)); background:color-mix(in srgb, var(--fondo-2) 92%, transparent);
+  box-shadow:inset 3px 0 0 var(--c); scroll-margin-top:140px; transition:transform .4s var(--sale), border-color .3s ease, box-shadow .3s ease; }
+.i-dir:hover, .i-dir:focus-within, .i-dir:target{ transform:translateY(-3px); border-color:color-mix(in srgb, var(--c) 65%, var(--borde)); box-shadow:inset 3px 0 0 var(--c), 0 18px 40px -26px var(--c); }
+.i-dir .i-foto{ width:68px; height:68px; }
+.i-dir__txt{ min-width:0; }
+.i-codigo{ margin:0 0 3px; font:700 .78rem var(--f-marca); letter-spacing:.22em; color:var(--c, var(--cian)); }
+.i-dir h3{ margin:0; font-size:1.08rem; letter-spacing:-.01em; line-height:1.2; }
+.i-cargo{ margin:3px 0 0; color:var(--suave); font-size:.86rem; line-height:1.35; }
+.i-correo{ position:relative; z-index:2; display:inline-block; margin-top:7px; color:var(--cian); font-size:.8rem; text-decoration:none; overflow-wrap:normal; }
+.i-correo:hover{ text-decoration:underline; }
+/* el nombre es el botón que abre el perfil; su ::after cubre toda la tarjeta para que se pueda tocar donde sea */
+.i-abre{ padding:0; margin:0; border:0; background:none; color:inherit; font:inherit; letter-spacing:inherit; text-align:inherit; cursor:pointer; }
+.i-abre::after{ content:''; position:absolute; inset:0; z-index:1; border-radius:var(--radio-2); }
+.i-abre:focus-visible{ outline:none; }
+.i-abre:focus-visible::after{ outline:2px solid var(--c, var(--cian)); outline-offset:3px; }
+
+.i-dir--ceo{ width:min(100%, 470px); margin-inline:auto; padding:22px 26px; }
+.i-dir--ceo .i-foto{ width:92px; height:92px; }
+.i-dir--ceo h3{ font-size:1.45rem; }
+.i-dir--ceo::after{ content:''; position:absolute; left:50%; top:100%; width:2px; height:var(--l); margin-left:-1px; background:linear-gradient(var(--c), var(--linea)); }
+
+.i-org__dirs{ position:relative; list-style:none; margin:var(--l) 0 0; padding:var(--l) 0 0; display:grid; gap:var(--g); grid-template-columns:repeat(4, minmax(0, 1fr)); }
+.i-org__dirs::before{ content:''; position:absolute; top:0; height:2px; left:calc((100% - 3 * var(--g)) / 8); right:calc((100% - 3 * var(--g)) / 8); background:var(--linea); }
+.i-org__dirs > .i-dir::after{ content:''; position:absolute; left:50%; bottom:100%; width:2px; height:var(--l); margin-left:-1px; background:var(--linea); }
+.i-org__dirs > .i-dir:first-child::before{ content:''; position:absolute; left:50%; top:100%; width:2px; height:var(--l); margin-left:-1px; background:linear-gradient(var(--c), var(--linea)); }
+
+.i-org__grupos{ position:relative; display:grid; gap:var(--g); grid-template-columns:repeat(4, minmax(0, 1fr)); margin-top:var(--l); padding-top:var(--l); }
+.i-org__grupos::before{ content:''; position:absolute; top:0; height:2px; left:calc((100% - 3 * var(--g)) / 8); right:calc((100% - 3 * var(--g)) / 4 + var(--g) / 2); background:var(--linea); }
+.i-grupo{ position:relative; display:flex; flex-direction:column; align-items:center; gap:14px; }
+.i-grupo::before{ content:''; position:absolute; left:50%; bottom:100%; width:2px; height:var(--l); margin-left:-1px; background:var(--linea); }
+.i-grupo--arquitectura{ grid-column:span 2; }
+.i-grupo__titulo{ position:relative; margin:0; padding:12px 20px; min-width:min(100%, 250px); border-radius:14px; text-align:center;
+  border:1px solid color-mix(in srgb, var(--c) 45%, var(--borde)); background:color-mix(in srgb, var(--fondo-2) 92%, transparent);
+  color:var(--c); font:700 .98rem/1.25 var(--f-texto); letter-spacing:0; }
+.i-grupo__titulo small{ display:block; margin-top:2px; color:var(--suave); font-weight:600; font-size:.8rem; }
+.i-grupo__titulo::after{ content:''; position:absolute; left:50%; top:100%; width:2px; height:28px; margin-left:-1px; background:color-mix(in srgb, var(--c) 55%, transparent); }
+.i-grupo--arquitectura .i-grupo__titulo::after{ height:14px; }
+.i-grupo__gente{ position:relative; width:100%; list-style:none; margin:0; padding:14px 0 0; display:grid; gap:var(--g); grid-template-columns:minmax(0, 1fr); }
+.i-grupo--arquitectura .i-grupo__gente{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+.i-grupo--arquitectura .i-grupo__gente::before{ content:''; position:absolute; top:0; height:14px; left:calc((100% - var(--g)) / 4); right:calc((100% - var(--g)) / 4);
+  border:2px solid color-mix(in srgb, var(--c) 55%, transparent); border-bottom:0; border-radius:10px 10px 0 0; }
+.i-miembro{ position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; padding:24px 16px 20px; text-align:center; border-radius:var(--radio-2);
+  border:1px solid var(--borde); background:color-mix(in srgb, var(--fondo-2) 92%, transparent); scroll-margin-top:140px; transition:transform .4s var(--sale), border-color .3s ease, box-shadow .3s ease; }
+.i-miembro::before{ content:''; position:absolute; top:-1px; left:50%; width:40px; height:3px; margin-left:-20px; border-radius:0 0 3px 3px; background:var(--c); }
+.i-miembro:hover, .i-miembro:focus-within, .i-miembro:target{ transform:translateY(-3px); border-color:color-mix(in srgb, var(--c) 60%, var(--borde)); box-shadow:0 18px 40px -26px var(--c); }
+.i-miembro .i-foto{ margin-bottom:12px; }
+.i-miembro h4{ margin:0; font-size:1.12rem; letter-spacing:-.01em; }
+
+/* pulsos que bajan por las líneas del CEO y del CIO */
+.i-org .i-pulso{ position:absolute; z-index:3; left:50%; top:100%; width:9px; height:9px; margin:-4px 0 0 -4.5px; border-radius:50%; background:var(--menta); box-shadow:0 0 12px var(--menta); pointer-events:none; animation:i-pulso 2.6s var(--suave-in) infinite; }
+@keyframes i-pulso{ 0%{ transform:translateY(0); opacity:0; } 15%, 80%{ opacity:1; } 100%{ transform:translateY(30px); opacity:0; } }
+
+@media (max-width: 1020px){
+  .i-org__dirs{ grid-template-columns:repeat(2, minmax(0, 1fr)); padding-top:0; }
+  .i-org__dirs::before, .i-org__dirs > .i-dir::after, .i-org__dirs > .i-dir:first-child::before, .i-dir--ceo::after, .i-org__grupos::before, .i-grupo::before, .i-org .i-pulso{ display:none; }
+  .i-org__sub{ position:static; width:auto; height:auto; clip:auto; clip-path:none; margin:44px 0 0; font-size:1.05rem; letter-spacing:-.01em; }
+  .i-org__sub small{ display:block; color:var(--suave); font:500 .88rem var(--f-texto); margin-top:4px; }
+  .i-org__grupos{ grid-template-columns:repeat(2, minmax(0, 1fr)); margin-top:18px; padding-top:0; }
+  .i-grupo--arquitectura{ grid-column:1 / -1; }
+}
+@media (max-width: 620px){
+  .i-org__dirs, .i-org__grupos{ grid-template-columns:minmax(0, 1fr); }
+  .i-grupo--arquitectura{ grid-column:auto; }
+  .i-dir--ceo{ padding:18px 20px; }
+  .i-dir--ceo .i-foto{ width:76px; height:76px; }
+  .i-dir--ceo h3{ font-size:1.22rem; }
+  .i-foto--grande{ width:88px; height:88px; }
+  .i-miembro{ padding:20px 12px 16px; }
 }
 
 /* ---------- perfil (diálogo) */
@@ -90,6 +131,8 @@ body[data-page="intranet"] main{ flex:1; }
 .i-perfil::backdrop{ background:rgba(3,6,13,.7); }
 .i-perfil__cabeza{ display:flex; align-items:center; gap:18px; margin-bottom:20px; }
 .i-perfil__cabeza h2{ font-size:1.3rem; }
+.i-perfil__cabeza .i-foto{ --c:var(--cian); }
+.i-perfil__firma{ margin-top:22px; }
 .i-perfil__datos{ display:grid; grid-template-columns:auto 1fr; gap:10px 16px; margin:0; }
 .i-perfil__datos dt{ color:var(--suave); font-size:.88rem; }
 .i-perfil__datos dd{ margin:0; word-break:break-word; }
@@ -168,8 +211,8 @@ body[data-page="intranet"] main{ flex:1; }
 
 /* entradas cortas, como en el sitio */
 @media (prefers-reduced-motion: no-preference){
-  .js .i-acceso, .js .i-persona{ animation:i-entra .5s var(--sale) both; animation-delay:var(--d, 0ms); }
+  .js .i-acceso, .js .i-dir, .js .i-miembro{ animation:i-entra .5s var(--sale) both; animation-delay:var(--d, 0ms); }
 }
 @keyframes i-entra{ from{ opacity:0; transform:translateY(14px); } }
-@media (prefers-reduced-motion: reduce){ .i-enlace > i, .i-rama b{ animation:none; display:none; } }
-.ligero .i-enlace > i, .ligero .i-rama b{ animation:none; display:none; }
+@media (prefers-reduced-motion: reduce){ .i-org .i-pulso{ animation:none; display:none; } }
+.ligero .i-org .i-pulso{ animation:none; display:none; }
