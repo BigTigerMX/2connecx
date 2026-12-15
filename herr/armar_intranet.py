@@ -13,16 +13,18 @@ SITIO = RAIZ / 'sitio'
 DEST = SITIO / 'intranet'
 ICO = json.loads((Path(__file__).parent / 'iconos-intranet.json').read_text())
 SPRITE = (Path(__file__).parent / 'sprite.html').read_text()
-V = 'i1'
+V = 'i2'
 WA = 'https://wa.me/525583303525'
 
 # Datos del equipo. Correos: formato que pidió el cliente (inicial + apellido), provisionales hasta que existan.
 # Teléfonos: pendientes (están en el grupo de WhatsApp; no se inventan).
+# Liderazgo técnico va con Enrique, no con el CEO: lo corrigió el cliente el 14-dic-2026
+# (en el PDF del kickoff venía en Christopher).
 EQUIPO = [
     dict(id='cchan', nombre='Christopher Chan', iniciales='CC', puesto='CEO', puesto_largo='Director general',
-         especialidad='Liderazgo técnico', nivel=1, reporta=None),
+         especialidad='Dirección general', nivel=1, reporta=None),
     dict(id='esandoval', nombre='Enrique Sandoval', iniciales='ES', puesto='CTO', puesto_largo='Director de tecnología',
-         especialidad='Virtualización', nivel=2, reporta='cchan'),
+         especialidad='Liderazgo técnico · Virtualización', nivel=2, reporta='cchan'),
     dict(id='mvaldes', nombre='Maurice Valdés', iniciales='MV', puesto='Especialista OpenShift', puesto_largo='Especialista OpenShift',
          especialidad='OpenShift', nivel=3, reporta='esandoval'),
     dict(id='grosales', nombre='Gabriel Rosales', iniciales='GR', puesto='Especialista OpenShift', puesto_largo='Especialista OpenShift',

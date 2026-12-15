@@ -6,7 +6,7 @@ window.EQUIPO = [
   "iniciales": "CC",
   "puesto": "CEO",
   "puesto_largo": "Director general",
-  "especialidad": "Liderazgo técnico",
+  "especialidad": "Dirección general",
   "reporta": null,
   "correo": "cchan@2connecx.com",
   "telefono": null
@@ -17,7 +17,7 @@ window.EQUIPO = [
   "iniciales": "ES",
   "puesto": "CTO",
   "puesto_largo": "Director de tecnología",
-  "especialidad": "Virtualización",
+  "especialidad": "Liderazgo técnico · Virtualización",
   "reporta": "cchan",
   "correo": "esandoval@2connecx.com",
   "telefono": null
