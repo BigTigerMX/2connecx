@@ -19,7 +19,7 @@
       const dt = a - previo; previo = a; n++; if(dt > peor) peor = dt; if(dt > 34) lentos++;
       if(a - ventana >= 1000){
         const info = W.auroraInfo || {};
-        caja.textContent = `fps ${Math.round(n * 1000 / (a - ventana))}  peor ${Math.round(peor)} ms  tropiezos ${lentos}\nfondo: ${info.estado || '—'}\ntarjeta: ${info.motor || '—'}\nmodo ligero: ${R.classList.contains('ligero') ? 'sí' : 'no'}  dpr ${W.devicePixelRatio}  ${W.innerWidth}×${W.innerHeight}`;
+        caja.textContent = `fps ${Math.round(n * 1000 / (a - ventana))}  peor ${Math.round(peor)} ms  tropiezos ${lentos}\nfondo: ${info.estado || '—'}\ntarjeta: ${info.motor || '—'}\nmodo ligero: ${R.classList.contains('ligero') ? 'sí' : 'no'}  dpr ${W.devicePixelRatio}  ${W.innerWidth}×${W.innerHeight}\nmovimiento: ${quieto ? 'REDUCIDO — lo pide el sistema (Windows: Efectos de animación apagados)' : 'normal'}`;
         n = 0; peor = 0; lentos = 0; ventana = a;
       }
       requestAnimationFrame(tic);
