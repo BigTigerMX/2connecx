@@ -13,14 +13,15 @@ SITIO = RAIZ / 'sitio'
 DEST = SITIO / 'intranet'
 ICO = json.loads((Path(__file__).parent / 'iconos-intranet.json').read_text())
 SPRITE = (Path(__file__).parent / 'sprite.html').read_text()
-V = 'i3'
+V = 'i4'
 WA = 'https://wa.me/525583303525'
 
 # Datos del equipo: organigrama que mandó el cliente el 15-dic-2026 (versión en inglés y en español).
 # - Puestos en español tal como vienen en su versión «Equipo CIO»; los que no venían, traducidos de la inglesa.
 # - puesto_en va en la firma de correo (él firma en inglés: «CEO & Founder»).
 # - Correos: SÓLO los que existen. Se revisaron en la consola de Zoho Mail (organización it.2connecx.com) el
-#   15-dic-2026: Eduardo y Gabriel tienen buzón; cchan@2connecx.com es el de Christopher (lo usa en su firma).
+#   15-dic-2026: Eduardo, Gabriel y Maurice tienen buzón; cchan@2connecx.com es el de Christopher (lo usa en su firma).
+#   Janeth Sanchez (jsanchez@) también tiene buzón, pero no está en el organigrama: falta saber su puesto.
 #   tiger@it.2connecx.com es un alias del buzón de Christopher, no un buzón aparte. Quien no tiene buzón todavía
 #   queda con correo=None y la página dice «Correo en alta»: no se inventan direcciones.
 # - Teléfonos: NO van en el organigrama mientras la vista previa no tenga candado (sería publicarlos).
@@ -43,8 +44,9 @@ EQUIPO = [
          puesto_en='Storage & Backup Specialist', nivel=3, reporta='esandoval', grupo='operaciones', correo='erosales@it.2connecx.com'),
     dict(id='grosales', nombre='Gabriel Rosales', puesto='Especialista OpenShift',
          puesto_en='OpenShift Specialist', nivel=3, reporta='esandoval', grupo='arquitectura', correo='grosales@it.2connecx.com'),
-    dict(id='svaldes', nombre='Santiago Valdés', puesto='Especialista OpenShift',
-         puesto_en='OpenShift Specialist', nivel=3, reporta='esandoval', grupo='arquitectura'),
+    # En la imagen del cliente decía «Santiago Valdés»: era Maurice (lo aclaró el 15-dic-2026). Buzón en Zoho: mvales@.
+    dict(id='mvaldes', nombre='Maurice Valdés', puesto='Especialista OpenShift',
+         puesto_en='OpenShift Specialist', nivel=3, reporta='esandoval', grupo='arquitectura', correo='mvales@it.2connecx.com'),
 ]
 GRUPOS = [('directo', 'Reporte directo del CIO', '', 'oro'), ('operaciones', 'Operaciones de TI', '', 'cian'),
           ('arquitectura', 'Arquitectura y plataformas', 'Contenedores', 'violeta')]
