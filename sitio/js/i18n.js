@@ -1098,7 +1098,8 @@
   "reelBack": {"en": "Back", "es": "Volver"},
   "reelManage": {"en": "We manage", "es": "Administramos"},
   "reelMigrate": {"en": "We migrate", "es": "Migramos"},
-  "reelImplement": {"en": "We implement", "es": "Implementamos"}
+  "reelImplement": {"en": "We implement", "es": "Implementamos"},
+  "brandsTitle": {"en": "Brands we work with", "es": "Marcas con las que trabajamos"}
 };
   const root = document.documentElement;
   const valid = (v) => (v === 'es' ? 'es' : 'en');
