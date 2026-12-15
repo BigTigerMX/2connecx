@@ -19,14 +19,16 @@ WA = 'https://wa.me/525583303525'
 # Datos del equipo: organigrama que mandó el cliente el 15-dic-2026 (versión en inglés y en español).
 # - Puestos en español tal como vienen en su versión «Equipo CIO»; los que no venían, traducidos de la inglesa.
 # - puesto_en va en la firma de correo (él firma en inglés: «CEO & Founder»).
-# - Correos: cchan@ está confirmado (lo usa en su firma). El resto sigue el formato que pidió (inicial + apellido);
-#   el de Tiger viene de la captura de Zoho. Confirmar la lista antes de mandar correos.
+# - Correos: SÓLO los que existen. Se revisaron en la consola de Zoho Mail (organización it.2connecx.com) el
+#   15-dic-2026: Eduardo y Gabriel tienen buzón; cchan@2connecx.com es el de Christopher (lo usa en su firma).
+#   tiger@it.2connecx.com es un alias del buzón de Christopher, no un buzón aparte. Quien no tiene buzón todavía
+#   queda con correo=None y la página dice «Correo en alta»: no se inventan direcciones.
 # - Teléfonos: NO van en el organigrama mientras la vista previa no tenga candado (sería publicarlos).
 #   telefono_firma sólo es el valor inicial del generador de firma: el de Christopher ya es público en la suya.
 # - Fotos: recortadas de la imagen del cliente (sitio/intranet/fotos/).
 EQUIPO = [
     dict(id='cchan', nombre='Christopher Chan', firma_nombre='Christopher Chan Soto', codigo='CEO', puesto='Director general',
-         puesto_en='CEO & Founder', nivel=1, reporta=None, color='oro', telefono_firma='+52 723 118 2610'),
+         puesto_en='CEO & Founder', nivel=1, reporta=None, color='oro', telefono_firma='+52 723 118 2610', correo='cchan@2connecx.com'),
     dict(id='esandoval', nombre='Enrique Sandoval', codigo='CIO', puesto='Director de tecnología e información',
          puesto_en='Chief Information Officer', nivel=2, reporta='cchan', color='cian'),
     dict(id='amontes', nombre='Alejandro Montes', codigo='CCO', puesto='Director comercial',
@@ -36,11 +38,11 @@ EQUIPO = [
     dict(id='lrincon', nombre='Laura Rincón', codigo='PPL', puesto='Líder de personas, cultura y voluntariado',
          puesto_en='People, Culture & Volunteering Lead', nivel=2, reporta='cchan', color='menta'),
     dict(id='tiger', nombre='Tiger', puesto='Becario', puesto_en='Intern', nivel=3, reporta='esandoval',
-         grupo='directo', correo='tiger@it.2connecx.com'),
+         grupo='directo', correo=None),
     dict(id='erosales', nombre='Eduardo Rosales', puesto='Especialista de almacenamiento y respaldos',
-         puesto_en='Storage & Backup Specialist', nivel=3, reporta='esandoval', grupo='operaciones'),
+         puesto_en='Storage & Backup Specialist', nivel=3, reporta='esandoval', grupo='operaciones', correo='erosales@it.2connecx.com'),
     dict(id='grosales', nombre='Gabriel Rosales', puesto='Especialista OpenShift',
-         puesto_en='OpenShift Specialist', nivel=3, reporta='esandoval', grupo='arquitectura'),
+         puesto_en='OpenShift Specialist', nivel=3, reporta='esandoval', grupo='arquitectura', correo='grosales@it.2connecx.com'),
     dict(id='svaldes', nombre='Santiago Valdés', puesto='Especialista OpenShift',
          puesto_en='OpenShift Specialist', nivel=3, reporta='esandoval', grupo='arquitectura'),
 ]
@@ -50,7 +52,7 @@ COLOR_GRUPO = {g: c for g, _, _, c in GRUPOS}
 for p in EQUIPO:
     p.setdefault('codigo', None)
     p.setdefault('grupo', None)
-    p.setdefault('correo', f"{p['id']}@2connecx.com")
+    p.setdefault('correo', None)
     p.setdefault('firma_nombre', p['nombre'])
     p.setdefault('telefono_firma', '')
     p.setdefault('color', COLOR_GRUPO.get(p['grupo'], 'cian'))
@@ -172,6 +174,8 @@ def inicio():
 # grupos. Directores y grupos comparten la retícula de 4 columnas: la línea que baja del CIO cae justo en su primer
 # grupo y el último grupo (dos personas) ocupa dos columnas.
 def correo(p):
+    if not p['correo']:
+        return '<span class="i-correo i-correo--pend">Correo en alta</span>'
     # si no cabe, que se corte en la arroba y no a media palabra («...2connecx.co / m»)
     return f'<a class="i-correo" href="mailto:{p["correo"]}">{p["correo"].replace("@", "<wbr>@")}</a>'
 

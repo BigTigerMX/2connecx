@@ -50,8 +50,9 @@
       $('#perfil-puesto').textContent = p.puesto;
       $('#perfil-area').textContent = p.area;
       $('#perfil-jefe').textContent = jefe ? `${jefe.nombre}${jefe.codigo ? ` (${jefe.codigo})` : ''}` : '—';
-      const a = $('#perfil-correo'); a.textContent = p.correo; a.href = `mailto:${p.correo}`;
-      $('#perfil-copiar').dataset.copiar = p.correo;
+      const a = $('#perfil-correo'); a.textContent = p.correo || 'En alta'; a.hidden = false;
+      if(p.correo) a.href = `mailto:${p.correo}`; else a.removeAttribute('href');
+      $('#perfil-copiar').dataset.copiar = p.correo || ''; $('#perfil-copiar').hidden = !p.correo;
       $('#perfil-tel').textContent = p.telefono || 'Pendiente';
       $('#perfil-firma').href = `firma.html?p=${encodeURIComponent(p.id)}`;
       if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
