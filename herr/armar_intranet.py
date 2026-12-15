@@ -13,7 +13,7 @@ SITIO = RAIZ / 'sitio'
 DEST = SITIO / 'intranet'
 ICO = json.loads((Path(__file__).parent / 'iconos-intranet.json').read_text())
 SPRITE = (Path(__file__).parent / 'sprite.html').read_text()
-V = 'i4'
+V = 'i5'
 WA = 'https://wa.me/525583303525'
 
 # Datos del equipo: organigrama que mandó el cliente el 15-dic-2026 (versión en inglés y en español).
@@ -315,13 +315,15 @@ def plantillas():
 
 
 # ------------------------------------------------------------------ firma de correo
-def firma():
+def firma(publica=False):
+    # publica=True: /firma/index.html, el generador abierto al público SIN datos del equipo (se llena a mano o con
+    # ?nombre=&puesto=&correo=&telefono= en la liga). La intranet ya no se publica en la vista previa.
     opciones = ''.join(f'<option value="{p["id"]}">{esc(p["nombre"])} · {esc(p["codigo"] or p["puesto"])}</option>' for p in EQUIPO)
     # Zoho primero: es el correo de la empresa. Pasos de la ayuda oficial de Zoho Mail (Configuración → Firmas →
     # Insertar HTML → Asociar dirección); la ruta de administrador es la de la captura que mandó el cliente.
     guias = [
         ('zoho', 'Zoho Mail', ['Entra a <b>mail.zoho.com</b> y da clic en el engrane <b>⚙ Configuración</b>, arriba a la derecha.', 'Abre <b>Firmas</b> (Signatures) y da clic en <b>+</b> para agregar una nueva. Ponle nombre, por ejemplo «2ConnecX».', 'Arriba, da clic en <b>Copiar HTML</b>. En el editor de Zoho abre <b>Insertar HTML</b> (icono <b>&lt;/&gt;</b> o en el menú <b>…</b> de la barra), pega con <b>Ctrl+V</b> y da clic en <b>Insertar</b>.', 'En <b>Asociar dirección de correo</b> elige tu correo de 2ConnecX para que la firma salga sola en cada correo nuevo.', 'Guarda. Para que también salga al responder: en <b>Firmas</b>, activa <b>Agregar la firma a todas mis respuestas</b>.']),
-        ('zoho-admin', 'Zoho · administrador', ['Para poner la firma de todos desde una sola cuenta: entra a la <b>Consola de administración</b> de Zoho Mail (<b>mailadmin.zoho.com</b>).', 'Ve a <b>Usuarios</b> y elige a la persona.', 'Abre <b>Configuración del buzón</b> (Mailbox Settings) → <b>Firma</b> (Signature).', 'Aquí arriba elige a esa persona en <b>Persona</b>, da clic en <b>Copiar HTML</b> y en Zoho pégalo con <b>Insertar HTML</b>. Guarda.', 'Repite con cada persona. Ojo: si la firma la pone el administrador, la persona ya no la puede editar desde su correo.']),
+        ('zoho-admin', 'Zoho · administrador', ['Para poner la firma de todos desde una sola cuenta: entra a la <b>Consola de administración</b> de Zoho Mail (<b>mailadmin.zoho.com</b>).', 'Ve a <b>Usuarios</b> y elige a la persona.', 'Abre <b>Configuración del buzón</b> (Mailbox Settings) → <b>Firma</b> (Signature).', ('Aquí arriba llena los datos de esa persona' if publica else 'Aquí arriba elige a esa persona en <b>Persona</b>') + ', da clic en <b>Copiar HTML</b> y en Zoho pégalo con <b>Insertar HTML</b>. Guarda.', 'Repite con cada persona. Ojo: si la firma la pone el administrador, la persona ya no la puede editar desde su correo.']),
         ('gmail', 'Gmail', ['Abre Gmail en la computadora → engrane ⚙ → <b>Ver toda la configuración</b>.', 'En la pestaña <b>General</b>, baja a <b>Firma</b> → <b>Crear nueva</b> y ponle nombre (por ejemplo, «2ConnecX»).', 'En el cuadro de la firma pega con <b>Ctrl+V</b> (Mac: ⌘+V). Se ve igual que la vista previa.', 'Abajo, en <b>Valores predeterminados de firma</b>, elígela para correos nuevos y para respuestas.', 'Baja hasta el final y da clic en <b>Guardar cambios</b>.']),
         ('outlook', 'Outlook web y nuevo Outlook', ['Engrane ⚙ arriba a la derecha → <b>Cuentas</b> → <b>Firmas</b> (en algunas versiones: Correo → Redactar y responder).', 'Da clic en <b>+ Nueva firma</b>, ponle nombre y pega con <b>Ctrl+V</b>.', 'En <b>Seleccionar firmas predeterminadas</b> elígela para mensajes nuevos y para respuestas.', 'Da clic en <b>Guardar</b>.']),
         ('outlook-win', 'Outlook clásico (Windows)', ['<b>Archivo</b> → <b>Opciones</b> → <b>Correo</b> → botón <b>Firmas…</b>', 'Da clic en <b>Nueva</b>, ponle nombre y pega en el cuadro de edición con <b>Ctrl+V</b>.', 'A la derecha, en <b>Mensajes nuevos</b> y <b>Respuestas o reenvíos</b>, elige la firma.', 'Da clic en <b>Aceptar</b> dos veces.']),
@@ -335,10 +337,10 @@ def firma():
   <div class="lienzo">
     <p class="etiqueta"><span>Firma de correo</span></p>
     <h1 class="i-titulo">Tu firma, <span class="i-grad">en un minuto.</span></h1>
-    <p class="bajada">Elige tu nombre, revisa tus datos, copia la firma y pégala en tu correo con el paso a paso de abajo. En Zoho Mail se pega con «Insertar HTML».</p>
+    <p class="bajada">{'Escribe tus datos' if publica else 'Elige tu nombre, revisa tus datos'}, copia la firma y pégala en tu correo con el paso a paso de abajo. En Zoho Mail se pega con «Insertar HTML».</p>
     <div class="i-firma">
       <form class="i-caja i-form" id="firma-form" autocomplete="off">
-        <label>Persona<select id="f-persona"><option value="">Otra persona…</option>{opciones}</select></label>
+        {'' if publica else f'<label>Persona<select id="f-persona"><option value="">Otra persona…</option>{opciones}</select></label>'}
         <label>Nombre<input id="f-nombre" type="text" required></label>
         <label>Puesto<input id="f-puesto" type="text"></label>
         <label>Correo<input id="f-correo" type="email"></label>
@@ -364,7 +366,37 @@ def firma():
     </div>
   </div>
 </section>'''
-    pagina('firma.html', 'Firma de correo', 'Generador de firma de correo de 2ConnecX y guía para configurarla.', cuerpo)
+    if not publica:
+        pagina('firma.html', 'Firma de correo', 'Generador de firma de correo de 2ConnecX y guía para configurarla.', cuerpo)
+        return
+    destino = SITIO / 'firma'
+    # misma hoja y mismo script que la intranet, copiados aquí: la carpeta intranet/ no se publica
+    (destino / 'firma.css').write_text((DEST / 'intranet.css').read_text())
+    (destino / 'firma.js').write_text((DEST / 'intranet.js').read_text())
+    html = (cabeza('Firma de correo', 'Generador de firma de correo de 2ConnecX y guía para configurarla.')
+            .replace('href="intranet.css?v=', 'href="firma.css?v=').replace(' | Intranet 2ConnecX', ' | 2ConnecX') + f'''
+<body data-page="intranet" data-seccion="firma">
+<div class="fondo-vivo" aria-hidden="true"><canvas></canvas></div>
+{SPRITE}
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="barra solida">
+  <div class="lienzo barra__fila">
+    <a class="barra__logo" href="../index.html" aria-label="2ConnecX"><img src="../marca/logo.webp" width="263" height="96" alt="2ConnecX"></a>
+    <span class="i-sello">Firma de correo</span>
+    <div class="barra__acciones">
+      <button class="pildora" type="button" id="tema" aria-label="Cambiar a modo claro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="contenido" style="padding-top:78px">
+{cuerpo}
+</main>
+<footer class="i-pie"><div class="lienzo"><span>2ConnecX · Connecting people. Empowering business.</span><a href="../index.html">2connecx.com</a></div></footer>
+<script src="firma.js?v={V}"></script>
+<script src="../js/red.js?v=20261215"></script>
+</body>
+</html>''')
+    (destino / 'index.html').write_text(html)
 
 
 # ------------------------------------------------------------------ entrar (diseño de la pantalla de acceso)
@@ -402,5 +434,5 @@ def datos_js():
 
 if __name__ == '__main__':
     DEST.mkdir(exist_ok=True)
-    datos_js(); inicio(); organigrama(); plantillas(); firma(); entrar()
+    datos_js(); inicio(); organigrama(); plantillas(); firma(); firma(publica=True); entrar()
     print('intranet lista:', sorted(x.name for x in DEST.glob('*.html')))
