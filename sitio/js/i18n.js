@@ -370,8 +370,8 @@
     "es": "Migraciones"
   },
   "service1Description": {
-    "en": "Take the next step for your infrastructure. We migrate physical and virtual environments to the platform your business needs, whether at your current site or in the cloud.",
-    "es": "Da el siguiente paso con tu infraestructura. Migramos entornos físicos y virtuales hacia la plataforma que tu negocio necesita, ya sea en tu sitio actual o hacia la nube."
+    "en": "Take the next step for your infrastructure. We migrate the compute layer to the platform your business needs, on site or in the cloud, and we upgrade or migrate your Oracle databases.",
+    "es": "Da el siguiente paso con tu infraestructura. Migramos la capa de cómputo a la plataforma que tu negocio necesita, en tu sitio o en la nube, y actualizamos o migramos tus bases de datos Oracle."
   },
   "service1Scope": {
     "en": "Migration capabilities",
@@ -630,8 +630,8 @@
     "es": "Oracle · Linux · OpenShift"
   },
   "orbitTags1": {
-    "en": "P2V · V2V · Cloud",
-    "es": "P2V · V2V · Nube"
+    "en": "Compute · Oracle DB",
+    "es": "Cómputo · Oracle DB"
   },
   "orbitTags2": {
     "en": "Infrastructure · Video · Voice",
@@ -964,6 +964,114 @@
   "aiLink": {
     "en": "Explore AI <span aria-hidden=\"true\">↗</span>",
     "es": "Explorar IA <span aria-hidden=\"true\">↗</span>"
+  },
+  "migSubNav": {
+    "en": "In this section",
+    "es": "En esta sección"
+  },
+  "migComputeTitle": {
+    "en": "Compute layer",
+    "es": "Capa de cómputo"
+  },
+  "migComputeShort": {
+    "en": "Compute layer",
+    "es": "Capa de cómputo"
+  },
+  "migComputeText": {
+    "en": "From physical servers to virtual servers and the cloud. We move your workloads to the platform your business needs, at your current site or in the cloud.",
+    "es": "De servidores físicos a servidores virtuales y a la nube. Llevamos tus cargas de trabajo a la plataforma que tu negocio necesita, en tu sitio actual o en la nube."
+  },
+  "migComputeScope": {
+    "en": "Compute migration capabilities",
+    "es": "Alcance de la migración de cómputo"
+  },
+  "service1Item6": {
+    "en": "Migration to containers (Kubernetes · OpenShift)",
+    "es": "Migración a contenedores (Kubernetes · OpenShift)"
+  },
+  "migDbTitle": {
+    "en": "Oracle database migration",
+    "es": "Migración de bases de datos Oracle"
+  },
+  "migDbShort": {
+    "en": "Oracle databases",
+    "es": "Bases de datos Oracle"
+  },
+  "migDbText": {
+    "en": "We upgrade your Oracle databases to recent, supported versions, or migrate them to other technologies such as PostgreSQL, with a plan designed to minimize the impact on your operation.",
+    "es": "Actualizamos tus bases de datos Oracle a versiones recientes y con soporte, o las migramos a tecnologías distintas como PostgreSQL, con un plan pensado para minimizar el impacto en tu operación."
+  },
+  "dbFlowKicker": {
+    "en": "TWO PATHS",
+    "es": "DOS CAMINOS"
+  },
+  "dbFlowTitle": {
+    "en": "Upgrade it or move it: your business decides the path.",
+    "es": "Actualizarla o migrarla: el camino lo decide tu negocio."
+  },
+  "dbFlowSummary": {
+    "en": "Every project starts by assessing your current database and the applications that use it. From there, we upgrade it to a recent Oracle release or migrate it to PostgreSQL.",
+    "es": "Todo proyecto empieza evaluando tu base de datos actual y los aplicativos que la usan. De ahí la actualizamos a una versión reciente de Oracle o la migramos a PostgreSQL."
+  },
+  "dbSource": {
+    "en": "Oracle database",
+    "es": "Base de datos Oracle"
+  },
+  "dbSourceDetail": {
+    "en": "Your current version",
+    "es": "Tu versión actual"
+  },
+  "dbAssess": {
+    "en": "Assessment",
+    "es": "Evaluación"
+  },
+  "dbAssessDetail": {
+    "en": "Compatibility · Testing",
+    "es": "Compatibilidad · Pruebas"
+  },
+  "dbOracle": {
+    "en": "Recent Oracle",
+    "es": "Oracle reciente"
+  },
+  "dbOracleDetail": {
+    "en": "Supported version",
+    "es": "Versión con soporte"
+  },
+  "dbPg": {
+    "en": "PostgreSQL",
+    "es": "PostgreSQL"
+  },
+  "dbPgDetail": {
+    "en": "Open source",
+    "es": "Código abierto"
+  },
+  "dbPathAssess": {
+    "en": "ASSESS",
+    "es": "EVALUAR"
+  },
+  "dbPathUpgrade": {
+    "en": "UPGRADE",
+    "es": "ACTUALIZAR"
+  },
+  "dbPathMigrate": {
+    "en": "MIGRATE",
+    "es": "MIGRAR"
+  },
+  "dbScope": {
+    "en": "Database migration capabilities",
+    "es": "Alcance de la migración de bases de datos"
+  },
+  "dbItemPg": {
+    "en": "Migration from Oracle to PostgreSQL",
+    "es": "Migración de Oracle a PostgreSQL"
+  },
+  "dbItemApps": {
+    "en": "Compatibility assessment of the database code and the applications that use it",
+    "es": "Evaluación de compatibilidad del código de la base de datos y de los aplicativos que la usan"
+  },
+  "dbItemBackup": {
+    "en": "Backups, recovery tests and a rollback plan before the cutover",
+    "es": "Respaldos, pruebas de recuperación y plan de reversión antes del cambio"
   }
 };
   const root = document.documentElement;

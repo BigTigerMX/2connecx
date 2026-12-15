@@ -354,7 +354,7 @@ html:not(.js) .rueda__circulo{ display:none; }
    con paquetes que viajan. Horizontal en compu; en celular se apila. */
 .flujo-mig{margin:10px 0 50px;padding:32px;border-radius:var(--radio-2);border:1px solid var(--borde-2);background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--cian) 8%,transparent),transparent 55%),var(--fondo-2)}
 .migration-map-kicker{display:block;color:var(--cian);font:700 .75rem var(--f-marca);letter-spacing:.2em;margin-bottom:12px}
-.flujo-mig h3{max-width:670px;margin-bottom:14px}
+.flujo-mig :is(h3,h4){max-width:670px;margin-bottom:14px}
 .migration-map-summary{max-width:66ch;color:var(--suave);font-size:.94rem;line-height:1.7;margin-bottom:18px}
 .mig-sprite{position:absolute;width:0;height:0;overflow:hidden}
 .mig-mapa{display:block;width:100%;height:auto;overflow:visible}
@@ -428,3 +428,20 @@ body.sin-barra .subnav{ top:0; }
 @keyframes ciclo-gira{to{transform:rotate(360deg)}}
 @media(max-width:900px){.ciclo__cuerpo{grid-template-columns:1fr;gap:28px}.ciclo__dibujo{max-width:340px;margin:0 auto;width:100%}}
 @media(prefers-reduced-motion:reduce){.ciclo__anillo,.ciclo__giro{animation:none}.ciclo__nodo circle,.ciclo__etapas li{transition:none}}
+
+/* Migraciones en dos subsecciones (02.1 cómputo, 02.2 bases de datos Oracle) */
+.sub-indice{display:flex;flex-wrap:wrap;gap:10px;margin:-14px 0 54px}
+.sub-indice a{display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:8px 18px 8px 14px;border-radius:999px;border:1px solid var(--borde-2);background:var(--fondo-2);color:var(--texto);font-weight:600;text-decoration:none;transition:border-color .3s,transform .3s}
+.sub-indice a:hover{border-color:var(--cian);transform:translateY(-2px)}
+.sub-indice b{font:700 .78rem var(--f-marca);letter-spacing:.14em;color:var(--cian)}
+.subsvc{scroll-margin-top:96px}
+.subsvc + .subsvc{margin-top:84px;padding-top:70px;border-top:1px solid var(--borde)}
+.subsvc__cabeza{display:grid;gap:16px;margin-bottom:34px}
+@media (min-width:940px){.subsvc__cabeza{grid-template-columns:1fr 1fr;align-items:end;gap:20px}}
+.subsvc__cabeza .bajada{margin:0}
+.subsvc__num{display:flex;align-items:center;gap:14px;font:700 .9rem var(--f-marca);letter-spacing:.24em;color:var(--cian)}
+.subsvc__num::before{content:'';width:34px;height:1px;background:currentColor}
+.subsvc__titulo{font-size:clamp(1.9rem,3.6vw,2.9rem);letter-spacing:-.03em;margin-top:12px}
+.rejilla--3,.rejilla--2{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+@media (min-width:1000px){.rejilla--3{grid-template-columns:repeat(3,1fr)}.rejilla--2{grid-template-columns:repeat(2,1fr)}}
+.subsvc .nota{margin-top:22px}

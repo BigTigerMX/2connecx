@@ -55,8 +55,8 @@ def cabeza(titulo, desc):
 <link rel="icon" href="../marca/logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500..800&family=Manrope:wght@400;500;600;700&family=Rajdhani:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="../css/sitio.css?v=v3-3">
-<link rel="stylesheet" href="../css/vivo.css?v=v3-3">
+<link rel="stylesheet" href="../css/sitio.css?v=v3-4">
+<link rel="stylesheet" href="../css/vivo.css?v=v3-4">
 <link rel="stylesheet" href="intranet.css?v={V}">
 <script>document.documentElement.classList.add('js');try{{if(localStorage.getItem('2connecx-theme')==='light')document.documentElement.dataset.theme='light';}}catch(e){{}}</script>
 </head>'''
@@ -84,7 +84,7 @@ def pie():
     return f'''<footer class="i-pie"><div class="lienzo"><span>Intranet 2ConnecX · uso interno</span><span>Actualizada {date.today().strftime('%d/%m/%Y')}</span></div></footer>
 <script src="js/equipo.js?v={V}"></script>
 <script src="intranet.js?v={V}"></script>
-<script src="../js/aurora.js?v=v3-3"></script>
+<script src="../js/aurora.js?v=v3-4"></script>
 </body>
 </html>'''
 
@@ -324,7 +324,7 @@ def entrar():
   </form>
 </main>
 <script src="intranet.js?v={V}"></script>
-<script src="../js/aurora.js?v=v3-3"></script>
+<script src="../js/aurora.js?v=v3-4"></script>
 </body>
 </html>'''
     (DEST / 'entrar.html').write_text(html)
