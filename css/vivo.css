@@ -254,3 +254,9 @@ body[data-page="technology"] .detalle, body[data-page="technology"] .rejilla li{
 .svc__titulo{ font-size:min(4rem, 9cqi); }
 .subsvc__titulo{ font-size:min(2.9rem, 8cqi); }
 @media(max-width:600px){ .svc__titulo{ font-size:min(2.05rem, 9cqi); } }
+
+/* Doble hélice de ADN (js/adn.js): vive dentro del círculo de la rueda de valores, a la izquierda, donde no hay texto.
+   Gira y baja con el mismo avance de scroll que la rueda; el valor activo se enciende a media altura. */
+.adn{ position:absolute; z-index:0; top:7svh; height:86svh; left:calc(min(34vw, 480px) * .42 - 75px); width:150px; pointer-events:none; }
+html:not(.js) .adn{ display:none; }
+@media (max-width: 860px){ .adn{ left:auto; right:8px; top:6svh; height:44svh; width:96px; } }
