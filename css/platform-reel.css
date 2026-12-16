@@ -256,3 +256,10 @@ html:not(.js) .platform-orbit__ver, html:not(.js) .platform-orbit__volver { disp
   .atomo__orbita b { transform: scaleY(var(--isy)); }
   .platform-reel--js .platform-orbit__giro, .atomo__orbitas { transition: none; }
 }
+
+/* Al voltear: los electrones y las plataformas tienen su propia capa de animación y el navegador no los esconde
+   con backface-visibility de la cara (se veían encima del texto del reverso). Se apagan mientras la tarjeta gira y
+   vuelven a aparecer ya que regresó de frente. */
+.platform-reel--js .platform-orbit .atomo, .platform-reel--js .platform-orbit .platform-orbit__labels { transition: opacity .3s ease .35s, visibility 0s linear .35s; }
+.platform-reel--js .platform-orbit.volteada .atomo, .platform-reel--js .platform-orbit.volteada .platform-orbit__labels { opacity: 0; visibility: hidden; transition: opacity .18s ease, visibility 0s linear .18s; }
+.platform-reel--js .atomo__orbita b, .platform-reel--js .platform-orbit__labels li { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
