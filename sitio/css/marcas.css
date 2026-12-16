@@ -37,3 +37,23 @@
   .marca--redhat span { font-size: .9rem; }
 }
 @media (prefers-reduced-motion: reduce) { .marca, .marca::after { transition: none; } }
+
+/* Ocho marcas (pedido del 16-dic): cuatro por fila en escritorio, dos en celular. Las que no son sólo texto llevan
+   su símbolo y el nombre escrito, como Red Hat. */
+.marcas__lista { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.marca span { font: 700 1.12rem/1 var(--f-titulo); letter-spacing: -.02em; white-space: nowrap; }
+.marca--microsoft svg, .marca--google svg, .marca--suse svg, .marca--broadcom svg, .marca--nutanix svg { height: 26px; }
+.marca--microsoft:hover rect:nth-child(1) { fill: #F25022; }
+.marca--microsoft:hover rect:nth-child(2) { fill: #7FBA00; }
+.marca--microsoft:hover rect:nth-child(3) { fill: #00A4EF; }
+.marca--microsoft:hover rect:nth-child(4) { fill: #FFB900; }
+.marca--microsoft rect { transition: fill .35s ease; }
+/* con ocho marcas el título va arriba (en español es largo y le robaba ancho a los logos) */
+.marcas__fila { flex-direction: column; align-items: flex-start; gap: 18px; }
+.marcas__lista { width: 100%; }
+.marca svg { flex: none; }
+@media (max-width: 600px) {
+  .marcas__lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .marca span { font-size: .92rem; }
+  .marca--microsoft svg, .marca--google svg, .marca--suse svg, .marca--broadcom svg, .marca--nutanix svg { height: 21px; }
+}

@@ -1099,7 +1099,8 @@
   "reelManage": {"en": "We manage", "es": "Administramos"},
   "reelMigrate": {"en": "We migrate", "es": "Migramos"},
   "reelImplement": {"en": "We implement", "es": "Implementamos"},
-  "brandsTitle": {"en": "Brands we work with", "es": "Marcas con las que trabajamos"}
+  "brandsTitle": {"en": "Brands we work with", "es": "Marcas con las que trabajamos"},
+  "reelMiddleware": {"en": "Middleware", "es": "Middleware"}
 };
   const root = document.documentElement;
   const valid = (v) => (v === 'es' ? 'es' : 'en');
