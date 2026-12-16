@@ -57,3 +57,13 @@
   .marca span { font-size: .92rem; }
   .marca--microsoft svg, .marca--google svg, .marca--suse svg, .marca--broadcom svg, .marca--nutanix svg { height: 21px; }
 }
+
+/* diez marcas (se agregaron Dell y HP): cinco por fila en escritorio, dos en celular */
+.marcas__lista { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.marca--dell svg, .marca--hp svg { height: 38px; }
+@media (max-width: 1180px) and (min-width: 601px) { .marca { padding: 0 8px; } .marca span { font-size: 1rem; } }
+@media (max-width: 900px) { .marcas__lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .marcas__lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .marca--dell svg, .marca--hp svg { height: 30px; }
+}
