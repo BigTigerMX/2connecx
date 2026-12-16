@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Reel 2ConnecX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Manrope:wght@500;600;700&family=Rajdhani:wght@600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>html,body{margin:0;background:#050A14}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+/* Reel vertical de 2ConnecX (1080×1920, 30 cps, 16 s). Fondos 3D renderizados en Blender (r3d/). Todo se calcula a partir del tiempo t: dibujar(t) pinta el
+   cuadro exacto, así que el render cuadro por cuadro sale idéntico siempre. Textos tomados del sitio (versión en
+   español); fotos de la NASA (dominio público) que el sitio ya usa; el planeta lo renderizó Blender. */
+const C = document.getElementById('c'), g = C.getContext('2d');
+const W = 1080, H = 1920, X = 84, ANCHO = W - X * 2;
+const COL = { fondo: '#050A14', fondo2: '#0A1322', texto: '#E9EFF8', suave: '#97A8C0', tenue: '#62738C', azul: '#3D6BFF', cian: '#27C4E5', menta: '#39DDB2', oro: '#F2B544' };
+const F = { titulo: "'Unbounded', sans-serif", texto: "'Manrope', sans-serif", marca: "'Rajdhani', sans-serif", mono: "'JetBrains Mono', monospace" };
+
+/* ---------- utilidades */
+const c01 = (x) => Math.max(0, Math.min(1, x));
+const tramo = (t, a, b) => c01((t - a) / (b - a));
+const expo = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const cubica = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const atras = (x) => { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+function azar(n) { let s = n * 9301 + 49297; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
+
+function cargar(src) { return new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = src; }); }
+const IMG = {};
+const bl = new Map();   // cuadros de Blender ya cargados (se sueltan los viejos para no llenar la memoria)
+async function cuadro(prefijo, n) {
+  const k = `${prefijo}_${String(n).padStart(4, '0')}`;
+  if (!bl.has(k)) {
+    bl.set(k, await cargar(`r3d/${k}.png`).catch(() => null));
+    if (bl.size > 12) bl.delete(bl.keys().next().value);
+  }
+  return bl.get(k);
+}
+// Blender sólo renderizó los cuadros impares (1, 3, 5…): para el cuadro f se mezclan el impar de antes y el de después
+async function secuencia(prefijo, f, ultimo) {
+  f = Math.max(1, Math.min(ultimo, f));
+  const a = f % 2 ? f : f - 1, b = Math.min(ultimo % 2 ? ultimo : ultimo - 1, a + 2), x = f % 2 ? 0 : 0.5;
+  return [await cuadro(prefijo, a), await cuadro(prefijo, b), b === a ? 0 : x];
+}
+function dibujaMezcla([A, B, x], dx, dy, w, h, alfa = 1) {
+  if (!A) return;
+  g.globalAlpha = alfa; g.drawImage(A, dx, dy, w, h);
+  if (B && x > 0) { g.globalAlpha = alfa * x; g.drawImage(B, dx, dy, w, h); }
+  g.globalAlpha = 1;
+}
+const estrellas = (() => { const r = azar(23), a = []; for (let i = 0; i < 260; i++) a.push({ x: r() * W, y: r() * H, s: 0.4 + r() * 1.5, f: r() * 6.28, b: Math.pow(r(), 2.5) }); return a; })();
+function cielo(t, alfa, hastaY = H) {
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (const e of estrellas) { if (e.y > hastaY) continue; g.globalAlpha = alfa * (0.25 + 0.75 * e.b) * (0.75 + 0.25 * Math.sin(t * 2.4 + e.f)); g.fillStyle = '#DDE8FF'; g.beginPath(); g.arc(e.x, e.y, e.s, 0, 6.283); g.fill(); }
+  g.restore();
+}
+
+function cubrir(img, cx, cy, escala, alfa = 1) {        // dibuja la foto llenando el lienzo (como object-fit: cover)
+  const k = Math.max(W / img.width, H / img.height) * escala, w = img.width * k, h = img.height * k;
+  g.globalAlpha = alfa; g.drawImage(img, cx - w / 2, cy - h / 2, w, h); g.globalAlpha = 1;
+}
+function tamanoQueCabe(txt, fuente, peso, max, ancho) {
+  g.font = `${peso} 100px ${fuente}`; const w = g.measureText(txt).width;
+  return Math.min(max, Math.floor(100 * ancho / w));
+}
+function degradado(x, w) {
+  const gr = g.createLinearGradient(x, 0, x + w, 0);
+  gr.addColorStop(0, COL.azul); gr.addColorStop(0.55, COL.cian); gr.addColorStop(1, COL.menta); return gr;
+}
+// línea de texto que se destapa con máscara: sube desde abajo de su caja (e = 0..1) y sale hacia arriba (s = 0..1)
+function linea(txt, x, y, tam, { fuente = F.titulo, peso = 800, color = COL.texto, grad = false, e = 1, s = 0, alto = 1.18, espacio = 0, alinear = 'left' } = {}) {
+  if (e <= 0 || s >= 1) return 0;
+  g.save();
+  g.font = `${peso} ${tam}px ${fuente}`; g.letterSpacing = `${espacio}px`; g.textAlign = alinear; g.textBaseline = 'alphabetic';
+  const w = g.measureText(txt).width, x0 = alinear === 'center' ? x - w / 2 : x;
+  g.beginPath(); g.rect(x0 - 20, y - tam * 1.02, w + 40, tam * alto + 6); g.clip();
+  const dy = (1 - expo(e)) * tam * 1.15 - expo(s) * tam * 1.2;
+  g.fillStyle = grad ? degradado(x0, w) : color;
+  g.fillText(txt, x, y + dy);
+  g.restore();
+  return w;
+}
+// texto que se «decodifica» letra por letra
+function decodifica(txt, x, y, tam, p, { color = COL.cian, espacio = 10, fuente = F.marca, peso = 600, alinear = 'left' } = {}) {
+  if (p <= 0) return;
+  const glifos = '01<>/\\#+*=', n = Math.floor(p * txt.length * 1.0001), r = azar(Math.floor(p * 60) + 3);
+  let out = '';
+  for (let i = 0; i < txt.length; i++) out += i < n || txt[i] === ' ' ? txt[i] : (i < n + 6 ? glifos[Math.floor(r() * glifos.length)] : ' ');
+  g.save(); g.font = `${peso} ${tam}px ${fuente}`; g.letterSpacing = `${espacio}px`; g.textAlign = alinear; g.fillStyle = color;
+  g.fillText(out, x, y); g.restore();
+}
+function parrafo(txt, x, y, tam, anchoMax, { color = COL.suave, peso = 500, fuente = F.texto, interlinea = 1.45, e = 1 } = {}) {
+  g.save(); g.font = `${peso} ${tam}px ${fuente}`; g.letterSpacing = '0px';
+  const palabras = txt.split(' '), lineas = []; let l = '';
+  for (const p of palabras) {
+    if (p === '\n') { lineas.push(l); l = ''; continue; }
+    const prueba = l ? l + ' ' + p : p; if (g.measureText(prueba).width > anchoMax && l) { lineas.push(l); l = p; } else l = prueba;
+  }
+  lineas.push(l); g.restore();
+  lineas.forEach((ln, i) => linea(ln, x, y + i * tam * interlinea, tam, { fuente, peso, color, e: tramo(e, i * 0.12, 0.88 + i * 0.12), alto: 1.4 }));
+  return lineas.length;
+}
+function etiqueta(txt, x, y, p) {     // «—— QUÉ HACEMOS», como las etiquetas del sitio
+  const e = expo(p);
+  g.fillStyle = COL.cian; g.fillRect(x, y - 11, 46 * e, 3);
+  decodifica(txt, x + 64, y, 30, tramo(p, 0.15, 1));
+}
+
+/* ---------- capas que se repiten */
+const nodos = (() => { const r = azar(11), a = []; for (let i = 0; i < 46; i++) a.push({ x: r() * W, y: r() * H, f: r() * 6.28, v: 0.4 + r() }); return a; })();
+const aristas = (() => { const a = []; nodos.forEach((n, i) => nodos.forEach((m, j) => { if (j > i && Math.hypot(n.x - m.x, n.y - m.y) < 300) a.push([i, j]); })); return a; })();
+function red(t, alfa) {               // red de nodos con pulsos que viajan por las aristas (el fondo «red viva» del sitio)
+  if (alfa <= 0) return;
+  g.save(); g.lineWidth = 1;
+  for (const [i, j] of aristas) { const a = nodos[i], b = nodos[j]; g.strokeStyle = rgba('#96B4E1', 0.07 * alfa); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+  aristas.forEach(([i, j], k) => {
+    if (k % 4) return;
+    const a = nodos[i], b = nodos[j], u = ((t * 0.55 + k * 0.137) % 1);
+    const x = a.x + (b.x - a.x) * u, y = a.y + (b.y - a.y) * u, gr = g.createRadialGradient(x, y, 0, x, y, 14);
+    const c = k % 12 === 0 ? COL.oro : k % 8 === 0 ? COL.menta : COL.cian;
+    gr.addColorStop(0, rgba(c, 0.9 * alfa * Math.sin(Math.PI * u))); gr.addColorStop(1, rgba(c, 0));
+    g.fillStyle = gr; g.fillRect(x - 14, y - 14, 28, 28);
+  });
+  for (const n of nodos) { g.fillStyle = rgba('#A9BCD8', (0.25 + 0.2 * Math.sin(t * 2 + n.f)) * alfa); g.beginPath(); g.arc(n.x, n.y, 2.2, 0, 6.283); g.fill(); }
+  g.restore();
+}
+function rejilla(alfa) {
+  if (alfa <= 0) return;
+  g.fillStyle = rgba('#96B4E1', 0.06 * alfa);
+  for (let y = 18; y < H; y += 40) for (let x = 20; x < W; x += 40) g.fillRect(x, y, 2, 2);
+}
+function velo(a1, a2, a3) {
+  const gr = g.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, rgba(COL.fondo, a1)); gr.addColorStop(0.5, rgba(COL.fondo, a2)); gr.addColorStop(1, rgba(COL.fondo, a3));
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+}
+let grano;
+function acabado(t) {                  // viñeta + grano de película: lo que quita el aspecto «plano» de lo digital
+  const v = g.createRadialGradient(W / 2, H * 0.46, H * 0.25, W / 2, H * 0.5, H * 0.75);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.55)');
+  g.fillStyle = v; g.fillRect(0, 0, W, H);
+  const r = azar(Math.floor(t * 30) + 1), ox = Math.floor(r() * 256), oy = Math.floor(r() * 256);
+  g.save(); g.globalAlpha = 0.06; g.globalCompositeOperation = 'overlay';
+  g.translate(-ox, -oy); g.fillStyle = g.createPattern(grano, 'repeat'); g.fillRect(0, 0, W + 256, H + 256); g.restore();
+}
+function haz(t, a, b) {               // barrido de luz horizontal para pasar de una escena a otra
+  const p = tramo(t, a, b); if (p <= 0 || p >= 1) return;
+  const y = cubica(p) * (H + 400) - 200, gr = g.createLinearGradient(0, y - 160, 0, y + 160);
+  gr.addColorStop(0, rgba(COL.cian, 0)); gr.addColorStop(0.5, rgba(COL.cian, 0.22)); gr.addColorStop(1, rgba(COL.cian, 0));
+  g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.fillRect(0, y - 160, W, 320);
+  g.fillStyle = rgba('#FFFFFF', 0.55); g.fillRect(0, y - 1, W, 2); g.restore();
+}
+
+/* ---------- átomo de plataformas (el motivo del carrusel del sitio) */
+const CHIPS = ['Nube', 'Bases de datos', 'Virtualización', 'Contenedores', 'Infraestructura', 'Colaboración', 'UNIX', 'Linux'];
+function atomo(t, cx, cy, e, sal) {
+  if (e <= 0 || sal >= 1) return;
+  const k = (0.7 + 0.3 * atras(c01(e))) * (1 - 0.25 * cubica(sal)), alfa = c01(e * 1.4) * (1 - cubica(sal));
+  g.save(); g.translate(cx, cy); g.scale(k, k); g.globalAlpha = alfa;
+  // núcleo
+  const n = g.createRadialGradient(-14, -16, 4, 0, 0, 70);
+  n.addColorStop(0, '#E9FBFF'); n.addColorStop(0.25, COL.cian); n.addColorStop(0.7, COL.azul); n.addColorStop(1, rgba(COL.azul, 0));
+  g.fillStyle = n; g.beginPath(); g.arc(0, 0, 70, 0, 6.283); g.fill();
+  const halo = g.createRadialGradient(0, 0, 40, 0, 0, 260); halo.addColorStop(0, rgba(COL.cian, 0.22)); halo.addColorStop(1, rgba(COL.cian, 0));
+  g.fillStyle = halo; g.beginPath(); g.arc(0, 0, 260, 0, 6.283); g.fill();
+  // órbitas decorativas con electrones
+  [[-0.95, 250, 92, COL.menta, 1.3], [0.62, 270, 84, COL.oro, -1.05], [-0.25, 400, 150, COL.cian, 0.55]].forEach(([rot, rx, ry, c, vel], i) => {
+    g.save(); g.rotate(rot); g.strokeStyle = rgba('#96B4E1', 0.28); g.lineWidth = 1.5; g.setLineDash(i === 2 ? [] : [3, 7]);
+    g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 6.283); g.stroke(); g.setLineDash([]);
+    if (i < 2) { const a = t * vel * 2 + i; const ex = Math.cos(a) * rx, ey = Math.sin(a) * ry, eg = g.createRadialGradient(ex, ey, 0, ex, ey, 24);
+      eg.addColorStop(0, '#FFFFFF'); eg.addColorStop(0.25, c); eg.addColorStop(1, rgba(c, 0)); g.fillStyle = eg; g.beginPath(); g.arc(ex, ey, 24, 0, 6.283); g.fill(); }
+    g.restore();
+  });
+  // plataformas en órbita, con profundidad: las de atrás más chicas y apagadas
+  const rx = 400, ry = 150, rot = -0.25, lista = CHIPS.map((txt, i) => {
+    const a = (i / CHIPS.length) * 6.283 + t * 0.42, x0 = Math.cos(a) * rx, y0 = Math.sin(a) * ry;
+    return { txt, x: x0 * Math.cos(rot) - y0 * Math.sin(rot), y: x0 * Math.sin(rot) + y0 * Math.cos(rot), z: Math.sin(a) };
+  }).sort((p, q) => p.z - q.z);
+  g.font = `600 36px ${F.texto}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const c of lista) {
+    const s = 0.8 + 0.2 * (c.z + 1) / 2, w = g.measureText(c.txt).width + 52, h = 70, a = 0.45 + 0.55 * (c.z + 1) / 2;
+    g.save(); g.translate(c.x, c.y); g.scale(s, s); g.globalAlpha = alfa * a;
+    g.fillStyle = 'rgba(10,19,34,0.92)'; g.strokeStyle = c.z > 0.2 ? rgba(COL.cian, 0.75) : 'rgba(150,180,225,0.3)'; g.lineWidth = 1.5;
+    g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 35); g.fill(); g.stroke();
+    g.fillStyle = COL.texto; g.fillText(c.txt, 0, 2); g.restore();
+  }
+  g.restore();
+}
+
+/* ---------- diagrama: personas y negocios unidos por 2ConnecX */
+function bezier(t, a, c, b) { const u = 1 - t; return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]; }
+function nodo(x, y, col, e, t, etiq, activa) {
+  if (e <= 0) return;
+  const k = atras(c01(e)), halo = g.createRadialGradient(x, y, 0, x, y, 90 * k);
+  halo.addColorStop(0, rgba(col, 0.5)); halo.addColorStop(1, rgba(col, 0));
+  g.save(); g.globalAlpha = c01(e * 2);
+  g.fillStyle = halo; g.beginPath(); g.arc(x, y, 90 * k, 0, 6.283); g.fill();
+  g.translate(x, y); g.rotate(t * 0.8); g.strokeStyle = rgba(col, 0.8); g.lineWidth = 2; g.setLineDash([6, 8]);
+  g.beginPath(); g.arc(0, 0, 46 * k, 0, 6.283); g.stroke(); g.setLineDash([]); g.rotate(-t * 0.8);
+  const n = g.createRadialGradient(-5, -6, 2, 0, 0, 20 * k); n.addColorStop(0, '#FFFFFF'); n.addColorStop(0.4, col); n.addColorStop(1, rgba(col, 0.2));
+  g.fillStyle = n; g.beginPath(); g.arc(0, 0, 20 * k, 0, 6.283); g.fill();
+  g.font = `600 30px ${F.marca}`; g.letterSpacing = '7px'; g.textAlign = 'center'; g.fillStyle = activa ? col : COL.suave;
+  g.fillText(etiq, 4, 100);
+  g.restore();
+}
+function conexion(t, alfa) {
+  if (alfa <= 0) return;
+  const A = [250, 1440], B = [830, 1440], Cc = [540, 1340];
+  g.save(); g.globalAlpha = alfa;
+  const d = expo(tramo(t, 1.7, 2.6));
+  if (d > 0) {                                   // la línea se dibuja de un nodo al otro
+    g.strokeStyle = degradado(A[0], B[0] - A[0]); g.lineWidth = 3; g.beginPath();
+    for (let i = 0; i <= 60 * d; i++) { const [x, y] = bezier(i / 60, A, Cc, B); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke();
+    if (d >= 1) for (let k = 0; k < 3; k++) {    // paquetes que viajan de ida y vuelta
+      const u = ((t * 0.45 + k / 3) % 1), v = k % 2 ? 1 - u : u, [x, y] = bezier(v, A, Cc, B), c = k === 1 ? COL.oro : COL.menta;
+      const gr = g.createRadialGradient(x, y, 0, x, y, 22); gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(0.3, c); gr.addColorStop(1, rgba(c, 0));
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, 22, 0, 6.283); g.fill();
+    }
+  }
+  g.restore();
+  const enS2 = t > 3.3;
+  nodo(A[0], A[1], COL.cian, tramo(t, 1.15, 1.75) * alfa, t, 'PERSONAS', !enS2);
+  nodo(B[0], B[1], COL.menta, tramo(t, 1.4, 2.0) * alfa, t, 'NEGOCIOS', enS2);
+  const e = tramo(t, 2.4, 3.0);                   // la marca en medio de la conexión
+  if (e > 0) {
+    const [x, y] = bezier(0.5, A, Cc, B), k = atras(e), w = 210 * k, h = w * IMG.nucleo.height / IMG.nucleo.width;
+    g.save(); g.globalAlpha = alfa * c01(e * 2);
+    g.fillStyle = 'rgba(5,10,20,0.92)'; g.strokeStyle = rgba(COL.cian, 0.6); g.lineWidth = 2;
+    g.beginPath(); g.roundRect(x - w / 2 - 22, y - h / 2 - 14, w + 44, h + 28, (h + 28) / 2); g.fill(); g.stroke();
+    g.drawImage(IMG.nucleo, x - w / 2, y - h / 2, w, h);
+    g.restore();
+  }
+}
+
+/* ---------- escenas */
+const DUR = 16;
+async function dibujar(t) {
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none';
+  g.fillStyle = COL.fondo; g.fillRect(0, 0, W, H);
+
+  // ===== 1 y 2 · Conectamos personas. Potenciamos negocios. (0 – 6.2 s) — foto: la Tierra de noche desde la estación espacial
+  if (t < 6.4) {
+    const a = tramo(t, 0, 0.7) * (1 - tramo(t, 5.9, 6.4));
+    // acercamiento lento sobre el cuadro fijo de Blender; los arcos animados van encima con la misma transformación
+    const k = 0.8 * (1.0 + t * 0.014), w = 1350 * k, h = 2400 * k, ox = W / 2 - w / 2, oy = H / 2 - h / 2 + 190 - t * 6;
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);       // el cuadro de Blender baja: arriba queda espacio negro, no azul
+    g.globalAlpha = a; g.drawImage(IMG.orbita, ox, oy, w, h); g.globalAlpha = 1;
+    const arcos = await secuencia('orbita_arcos', Math.floor(t * 30) + 1, 180);
+    g.save(); g.globalCompositeOperation = 'lighter';
+    dibujaMezcla(arcos, ox, oy, w, h, a);
+    g.filter = 'blur(9px)'; dibujaMezcla(arcos, ox, oy, w, h, a * 0.75);
+    g.restore();
+    cielo(t, a * 0.7, 700);
+    velo(0.1, 0.18, 0.78);
+    decodifica('TECNOLOGÍA · PERSONAS · NEGOCIOS', X, 300, 30, tramo(t, 0.25, 1.15) * (1 - tramo(t, 5.7, 6.0)));
+    const tam = tamanoQueCabe('Potenciamos', F.titulo, 800, 150, ANCHO);
+    const y1 = 455, y2 = y1 + tam * 1.1;
+    linea('Conectamos', X, y1, tam, { e: tramo(t, 0.6, 1.4), s: tramo(t, 2.95, 3.5) });
+    linea('personas.', X, y2, tam, { e: tramo(t, 0.8, 1.6), s: tramo(t, 3.05, 3.6), grad: true });
+    linea('Potenciamos', X, y1, tam, { e: tramo(t, 3.3, 4.1), s: tramo(t, 5.65, 6.15) });
+    linea('negocios.', X, y2, tam, { e: tramo(t, 3.5, 4.3), s: tramo(t, 5.75, 6.25), grad: true });
+    // subrayado que corre bajo la palabra en degradado
+    const sub = expo(tramo(t, 1.4, 2.2)) * (1 - tramo(t, 2.9, 3.2)) + expo(tramo(t, 4.2, 5.0)) * (1 - tramo(t, 5.6, 5.9));
+    if (sub > 0) { g.fillStyle = degradado(X, 520); g.fillRect(X, y2 + 34, 520 * sub, 5); }
+    if (t > 4.3) parrafo('Conectamos empresas y seres humanos a través de la tecnología.', X, y2 + 115, 40, 860, { e: tramo(t, 4.4, 5.2) * (1 - tramo(t, 5.7, 6.0)) });
+    conexion(t, 1 - tramo(t, 5.6, 6.0));
+  }
+
+  // ===== 3 · Administramos, migramos, implementamos (6.0 – 9.8 s) — foto: pasillo de servidores
+  if (t > 5.9 && t < 10.0) {
+    const a = tramo(t, 5.9, 6.6) * (1 - tramo(t, 9.5, 10.0));
+    dibujaMezcla(await secuencia('pasillo', Math.floor((t - 6.0) * 30) + 1, 108), 0, 0, W, H, a);
+    { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, rgba(COL.fondo, 0.9)); gr.addColorStop(0.4, rgba(COL.fondo, 0.6)); gr.addColorStop(0.55, rgba(COL.fondo, 0.22)); gr.addColorStop(0.75, rgba(COL.fondo, 0.15)); gr.addColorStop(1, rgba(COL.fondo, 0.6)); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+    etiqueta('QUÉ HACEMOS', X, 380, tramo(t, 6.1, 6.9) * (1 - tramo(t, 9.3, 9.6)));
+    const tam = tamanoQueCabe('Implementamos', F.titulo, 800, 120, ANCHO);
+    const P = [['Administramos', 6.2, 7.45], ['Migramos', 7.45, 8.7], ['Implementamos', 8.7, 9.75]];
+    P.forEach(([txt, a0, a1], i) => {
+      const en = tramo(t, a0, a0 + 0.55), sal = tramo(t, a1 - 0.3, a1 + 0.15);
+      if (en <= 0 || sal >= 1) return;
+      g.save(); g.font = `500 28px ${F.mono}`; g.fillStyle = COL.tenue; g.globalAlpha = c01(en * 2) * (1 - sal);
+      g.fillText(`0${i + 1} / 03`, X, 470); g.restore();
+      linea(txt, X, 600, tam, { e: en, s: sal, grad: i === 1 });
+    });
+    parrafo('las plataformas de las que \n depende tu negocio.', X, 700, 46, 912, { color: COL.texto, peso: 600, e: tramo(t, 6.5, 7.3) * (1 - tramo(t, 9.4, 9.7)) });
+    atomo(t, W / 2, 1250, tramo(t, 6.3, 7.3), tramo(t, 9.35, 9.85));
+  }
+
+  // ===== 4 · Un mundo más conectado (9.6 – 13.0 s) — planeta renderizado en Blender
+  if (t > 9.55 && t < 13.2) {
+    const a = tramo(t, 9.55, 10.1) * (1 - tramo(t, 12.7, 13.2));
+    g.fillStyle = `rgba(0,0,0,${a})`; g.fillRect(0, 0, W, H);
+    cielo(t, a);
+    const sq = await secuencia('globo', Math.floor((t - 9.6) * 30) + 1, 96);
+    if (sq[0]) {
+      const k = (0.9 + 0.1 * expo(tramo(t, 9.6, 10.6))) * (1 - 0.35 * cubica(tramo(t, 12.6, 13.2))), s = 1060 * k, cx = W / 2, cy = 1090;
+      g.save(); g.globalCompositeOperation = 'lighter';
+      dibujaMezcla(sq, cx - s / 2, cy - s / 2, s, s, a);
+      g.filter = 'blur(26px)'; dibujaMezcla(sq, cx - s / 2, cy - s / 2, s, s, a * 0.45);     // resplandor de la atmósfera
+      g.restore();
+    }
+    const tam = tamanoQueCabe('Un mundo más conectado', F.titulo, 800, 80, ANCHO);
+    linea('Un mundo más conectado', X, 380, tam, { e: tramo(t, 9.85, 10.65), s: tramo(t, 12.55, 13.0) });
+    linea('crea más oportunidades.', X, 380 + tam * 1.18, tam, { e: tramo(t, 10.05, 10.85), s: tramo(t, 12.65, 13.1), grad: true });
+  }
+
+  // ===== 5 · Cierre con la marca (12.8 – 16 s)
+  if (t > 12.75) {
+    const a = tramo(t, 12.75, 13.3);
+    cielo(t, a * 0.8);
+    const glow = g.createRadialGradient(W / 2, 800, 20, W / 2, 800, 620);
+    glow.addColorStop(0, rgba(COL.cian, 0.2 * a)); glow.addColorStop(0.5, rgba(COL.azul, 0.08 * a)); glow.addColorStop(1, rgba(COL.azul, 0));
+    g.fillStyle = glow; g.fillRect(0, 0, W, H);
+    const e = tramo(t, 12.9, 13.9), k = 0.82 + 0.18 * atras(e), w = 780 * k, h = w * IMG.emblema.height / IMG.emblema.width;
+    if (e > 0) {
+      g.save(); g.globalAlpha = c01(e * 2.5);
+      g.drawImage(IMG.emblema, W / 2 - w / 2, 800 - h / 2, w, h);
+      const pulso = 0.35 + 0.25 * Math.sin((t - 13) * 3.2);
+      g.filter = 'blur(26px)'; g.globalCompositeOperation = 'lighter'; g.globalAlpha = c01(e * 2) * pulso;
+      g.drawImage(IMG.emblema, W / 2 - w / 2, 800 - h / 2, w, h);
+      g.restore();
+    }
+    linea('Hablemos de tu siguiente', W / 2, 1200, 50, { peso: 700, e: tramo(t, 13.5, 14.2), alinear: 'center' });
+    linea('paso tecnológico.', W / 2, 1262, 50, { peso: 700, e: tramo(t, 13.65, 14.35), alinear: 'center', grad: true });
+    // botón como el del sitio
+    const b = expo(tramo(t, 14.1, 14.9));
+    if (b > 0) {
+      const bw = 640 * (0.6 + 0.4 * b), bh = 100, bx = W / 2 - bw / 2, by = 1350;
+      g.save(); g.globalAlpha = c01(b * 1.5);
+      const gr = g.createLinearGradient(bx, 0, bx + bw, 0); gr.addColorStop(0, COL.azul); gr.addColorStop(0.55, COL.cian); gr.addColorStop(1, COL.menta);
+      g.shadowColor = rgba(COL.cian, 0.55); g.shadowBlur = 40; g.fillStyle = gr; g.beginPath(); g.roundRect(bx, by, bw, bh, 50); g.fill();
+      g.shadowBlur = 0; g.fillStyle = '#FFFFFF'; g.font = `700 34px ${F.marca}`; g.letterSpacing = '5px'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('HABLEMOS POR WHATSAPP ↗', W / 2, by + bh / 2 + 2);
+      g.restore();
+    }
+    decodifica('+52 55 8330 3525', W / 2, 1540, 36, tramo(t, 14.5, 15.2), { color: COL.texto, espacio: 5, alinear: 'center' });
+    decodifica('2CONNECX.COM', W / 2, 1600, 32, tramo(t, 14.7, 15.4), { color: COL.cian, espacio: 12, alinear: 'center' });
+  }
+
+  haz(t, 5.75, 6.45);
+  haz(t, 12.55, 13.25);
+  acabado(t);
+  // entra desde negro
+  const negro = 1 - tramo(t, 0, 0.45);
+  if (negro > 0) { g.fillStyle = `rgba(0,0,0,${negro})`; g.fillRect(0, 0, W, H); }
+  g.restore();
+}
+
+(async () => {
+  [IMG.orbita, IMG.emblema, IMG.nucleo] = await Promise.all(['r3d/orbita.png', 'emblema.png', 'nucleo.png'].map(cargar));
+  grano = document.createElement('canvas'); grano.width = grano.height = 256;
+  const gg = grano.getContext('2d'), d = gg.createImageData(256, 256), r = azar(5);
+  for (let i = 0; i < d.data.length; i += 4) { const v = r() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  gg.putImageData(d, 0, 0);
+  await Promise.all(['800 100px Unbounded', '700 100px Unbounded', '500 40px Manrope', '600 40px Manrope', '600 30px Rajdhani', '700 30px Rajdhani', '500 28px "JetBrains Mono"'].map((f) => document.fonts.load(f)));
+  await document.fonts.ready;
+  window.DUR = DUR; window.dibujar = dibujar; window.listo = true;
+  const q = new URLSearchParams(location.search).get('t'); if (q) dibujar(+q);
+})();
+</script>
+</body>
+</html>
