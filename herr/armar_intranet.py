@@ -103,8 +103,9 @@ def barra(actual):
       <button class="barra__menu" type="button" id="menu" aria-controls="nav" aria-expanded="false" aria-label="Abrir menú"><span></span><span></span><span></span></button>
     </div>
   </div>
-</header>
-<p class="i-demo" role="note"><b>Vista previa</b> · Todavía sin candado: en producción sólo entra quien inicia sesión con su correo y contraseña.</p>'''
+</header>'''
+# Ya no lleva el aviso de «vista previa sin candado»: la intranet salió de la vista pública (15-dic) y en el repo de
+# Cris vive detrás de la contraseña de Cloudflare, que es a donde la copia su GPT tal cual.
 
 
 def pie():
@@ -229,7 +230,6 @@ def organigrama():
       <h2 class="oculto i-org__sub">Equipo del CIO<small>Reportan a Enrique Sandoval</small></h2>
       <div class="i-org__grupos">{grupos}</div>
     </div>
-    <p class="i-nota">Los teléfonos se agregan al perfil en cuanto la intranet tenga candado: mientras sea una vista previa abierta no se publican.</p>
   </div>
 </section>
 <dialog class="i-perfil" id="perfil" aria-labelledby="perfil-nombre">
