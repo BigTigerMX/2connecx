@@ -1,0 +1,17 @@
+# Cabeceras de seguridad para Cloudflare Pages (las genera herr/parche_seguridad.py; no editar a mano).
+# Si el repo ya tiene un _headers (por ejemplo para la contraseña de la intranet), se combinan: no se reemplaza.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-8XoWhlkt9FbQMMWivVBWziALzmGLCbEX7jNAOQRZoxw=' 'sha256-m1WYZ1m2KxNF5KpKoU2eCu67QHAgbGey9UZnaEkcx2s='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://www.2connecx.com https://2connecx.com; media-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  X-Permitted-Cross-Domain-Policies: none
+# Sin Cross-Origin-Resource-Policy: las firmas de correo cargan el logo desde este sitio dentro de Outlook y otros
+# clientes web, y con «same-origin» el navegador se los bloquearía.
+
+/intranet/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Cache-Control: no-store

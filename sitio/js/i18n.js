@@ -372,8 +372,8 @@
     "es": "Migraciones"
   },
   "service1Description": {
-    "en": "Take the next step for your infrastructure. We migrate the compute layer to the platform your business needs, on site or in the cloud, and we upgrade or migrate your Oracle databases.",
-    "es": "Da el siguiente paso con tu infraestructura. Migramos la capa de cómputo a la plataforma que tu negocio necesita, en tu sitio o en la nube, y actualizamos o migramos tus bases de datos Oracle."
+    "en": "Take the next step for your infrastructure. We migrate your compute layer and operating systems to the platform your business needs, on site or in the cloud, and we upgrade or migrate your Oracle databases.",
+    "es": "Da el siguiente paso con tu infraestructura. Migramos tu capa de cómputo y tus sistemas operativos a la plataforma que tu negocio necesita, en tu sitio o en la nube, y actualizamos o migramos tus bases de datos Oracle."
   },
   "service1Scope": {
     "en": "Migration capabilities",
@@ -647,8 +647,8 @@
     "es": "Oracle · Linux · OpenShift"
   },
   "orbitTags1": {
-    "en": "Compute · Oracle DB",
-    "es": "Cómputo · Oracle DB"
+    "en": "Compute · OS · Oracle DB",
+    "es": "Cómputo · SO · Oracle DB"
   },
   "orbitTags2": {
     "en": "Infrastructure · Video · Voice",
@@ -1100,7 +1100,55 @@
   "reelMigrate": {"en": "We migrate", "es": "Migramos"},
   "reelImplement": {"en": "We implement", "es": "Implementamos"},
   "brandsTitle": {"en": "Brands we work with", "es": "Marcas con las que trabajamos"},
-  "reelMiddleware": {"en": "Middleware", "es": "Middleware"}
+  "reelMiddleware": {"en": "Middleware", "es": "Middleware"},
+  "migOsTitle": {
+    "en": "Operating system migration",
+    "es": "Migración de sistemas operativos"
+  },
+  "migOsShort": {
+    "en": "Operating systems",
+    "es": "Sistemas operativos"
+  },
+  "migOsText": {
+    "en": "We move your Solaris servers to Oracle Linux. We assess your applications first, test the migration and plan the cutover so your operation keeps running.",
+    "es": "Llevamos tus servidores Solaris a Oracle Linux. Primero evaluamos tus aplicativos, probamos la migración y planeamos el cambio para que tu operación siga corriendo."
+  },
+  "osFlowKicker": {
+    "en": "ONE CLEAR PATH",
+    "es": "UN CAMINO CLARO"
+  },
+  "osFlowTitle": {
+    "en": "From UNIX to a supported Linux.",
+    "es": "De UNIX a un Linux con soporte."
+  },
+  "osFlowSummary": {
+    "en": "Each migration starts by assessing the server and the applications that run on it. Only then do we move it to Oracle Linux.",
+    "es": "Cada migración empieza evaluando el servidor y los aplicativos que corren en él. Sólo entonces lo pasamos a Oracle Linux."
+  },
+  "osSource": {
+    "en": "Solaris",
+    "es": "Solaris"
+  },
+  "osSourceDetail": {
+    "en": "Your current server",
+    "es": "Tu servidor actual"
+  },
+  "osTarget": {
+    "en": "Oracle Linux",
+    "es": "Oracle Linux"
+  },
+  "osTargetDetail": {
+    "en": "Supported platform",
+    "es": "Plataforma con soporte"
+  },
+  "osScope": {
+    "en": "Operating system migration capabilities",
+    "es": "Alcance de la migración de sistemas operativos"
+  },
+  "osItemApps": {
+    "en": "Compatibility assessment of the applications that run on the server",
+    "es": "Evaluación de compatibilidad de los aplicativos que corren en el servidor"
+  }
 };
   const root = document.documentElement;
   const valid = (v) => (v === 'es' ? 'es' : 'en');
