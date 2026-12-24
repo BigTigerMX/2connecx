@@ -5,7 +5,8 @@ body[data-page="intranet"] main{ flex:1; }
 .i-sello{ font:700 .78rem var(--f-marca); letter-spacing:.22em; text-transform:uppercase; color:var(--menta); padding:6px 10px; border:1px solid color-mix(in srgb, var(--menta) 40%, transparent); border-radius:999px; }
 .barra__nav a[aria-current="page"]{ color:var(--texto); }
 .barra__nav a[aria-current="page"]::after{ transform:scaleX(1); }
-.i-nav-sitio{ opacity:.75; }
+.i-nav-sitio{ opacity:.9; }
+:root[data-theme="light"] .i-sello{ color:#097457; }
 .i-salir{ text-decoration:none; }
 .i-demo{ margin:80px 0 0; padding:10px 16px; text-align:center; font-size:.88rem; color:var(--texto); background:color-mix(in srgb, var(--azul) 18%, var(--fondo)); border-bottom:1px solid color-mix(in srgb, var(--azul) 40%, transparent); }
 .i-demo b{ color:var(--cian); }

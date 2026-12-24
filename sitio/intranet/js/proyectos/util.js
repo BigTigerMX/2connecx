@@ -20,7 +20,7 @@ export const crudo = (s) => new Html(s);
 const clave = (n) => (n.nodeType === 1 ? n.getAttribute('data-k') : null);
 export function pintar(raiz, html){
   const t = document.createElement('template');
-  t.innerHTML = String(html);
+  t.innerHTML = trozo(html);
   const foco = document.activeElement, dentro = foco && raiz.contains(foco);
   const sel = dentro && 'selectionStart' in foco && foco.type !== 'checkbox' ? safeSel(foco) : null;
   hijos(raiz, t.content);

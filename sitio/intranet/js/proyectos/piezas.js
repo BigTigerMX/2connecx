@@ -8,6 +8,10 @@ export const iniciales = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((
 export const avatar = (p, clase = '') => !p ? h`<span class="px-av px-av--nadie ${clase}" title="Sin responsable">${ico('persona')}</span>`
   : p.foto ? h`<img class="px-av ${clase}" src="${p.foto}" alt="${p.nombre}" title="${p.nombre}" width="28" height="28" decoding="async" draggable="false">`
     : h`<span class="px-av ${clase}" style="--c:var(--c-${p.color})" role="img" aria-label="${p.nombre}" title="${p.nombre}">${iniciales(p.nombre)}</span>`;
+/* el mismo retrato cuando el nombre va escrito junto: así el lector de pantalla no lo dice dos veces */
+export const retrato = (p, clase = '') => !p ? h`<span class="px-av px-av--nadie ${clase}" aria-hidden="true">${ico('persona')}</span>`
+  : p.foto ? h`<img class="px-av ${clase}" src="${p.foto}" alt="" width="28" height="28" decoding="async" draggable="false">`
+    : h`<span class="px-av ${clase}" style="--c:var(--c-${p.color})" aria-hidden="true">${iniciales(p.nombre)}</span>`;
 
 /* Estado: una órbita que se va cerrando. El electrón marca hasta dónde llegó; al terminar se llena. Se lee por la forma,
    sin depender del color (y es el mismo átomo de la portada del sitio). */

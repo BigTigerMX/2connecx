@@ -3,7 +3,7 @@
 import { h, ico, $, $$, pintar, avisar, recolocarAvisos, sinAcentos } from './util.js';
 import { TIPOS, PRIORIDADES, COLORES, ENLACES, CATEGORIAS, hoy, masDias, diasEntre, corta, sugerirClave, nuevoId, plural, aMinutos, deMinutos, ahora, deDia } from './modelo.js';
 import { S, proy, proyectos, tarea, tareasDe, claveT, personas, persona, epicasDe, etiquetasDe, activo, futuros, usaSprints, crearTarea, crearProyecto, borrarProyecto, sprint, iniciarSprint, cerrarSprint, enSprint, sumaPuntos, hecha, cambiar, registrarTiempo, tiempoDe, indexar } from './estado.js';
-import { avatar, tipoIco, insignia, iniciales } from './piezas.js';
+import { retrato, tipoIco, insignia, iniciales } from './piezas.js';
 import { leerCsv, entender } from './csv.js';
 import { sinAcentos as N } from './util.js';
 
@@ -128,7 +128,7 @@ export function dlgCerrarSprint(s){
 
 /* ---------- personas */
 export function dlgQuien(obligado = false){
-  const d = modal('¿Quién eres?', h`<div class="px-mo__c"><p class="px-suave">Para firmar lo que hagas y enseñarte tus tareas. Se recuerda en este navegador.</p><div class="px-gente">${personas().map((p) => h`<button type="button" data-soy="${p.id}" aria-pressed="${p.id === S.yo}">${avatar(p, 'px-av--g')}<b>${p.nombre}</b><small>${p.puesto || p.correo || ''}</small></button>`)}<button type="button" id="px-no-estoy"><span class="px-av px-av--g px-av--nadie">${ico('mas')}</span><b>No estoy en la lista</b><small>Agregarme</small></button></div></div>`, { ancho: 720, fijo: obligado });
+  const d = modal('¿Quién eres?', h`<div class="px-mo__c"><p class="px-suave">Para firmar lo que hagas y enseñarte tus tareas. Se recuerda en este navegador.</p><div class="px-gente">${personas().map((p) => h`<button type="button" data-soy="${p.id}" aria-pressed="${p.id === S.yo}">${retrato(p, 'px-av--g')}<b>${p.nombre}</b><small>${p.puesto || p.correo || ''}</small></button>`)}<button type="button" id="px-no-estoy"><span class="px-av px-av--g px-av--nadie">${ico('mas')}</span><b>No estoy en la lista</b><small>Agregarme</small></button></div></div>`, { ancho: 720, fijo: obligado });
   const soy = (id) => { S.yo = id; S.alElegirme?.(); cerrarModal(); };
   d.onclick = (e) => { const b = e.target.closest('[data-soy]'); if(b) soy(b.dataset.soy); else if(e.target.closest('#px-no-estoy')) dlgPersona(null, soy); };
 }
@@ -144,7 +144,7 @@ export function dlgPersona(p, luego){
 }
 export function dlgPersonas(){
   const n = (id) => [...S.alm.mem.tareas.values()].filter((t) => t.asignado === id && proy(t.proyecto) && !hecha(t)).length;
-  const d = modal('Personas', h`<div class="px-mo__c"><p class="px-suave">Sale del organigrama. Quien no esté ahí se agrega aquí; quien ya no participe se puede ocultar y sus tareas conservan su nombre.</p><ul class="px-pers">${personas(true).map((p) => h`<li class="${p.baja ? 'es-baja' : ''}">${avatar(p)}<span><b>${p.nombre}</b><small>${p.correo || p.puesto || ''}</small></span><small class="px-suave">${n(p.id) ? plural(n(p.id), 'abierta', 'abiertas') : ''}</small>${p.propia ? h`<button type="button" class="px-bi" data-ed="${p.id}" aria-label="Editar a ${p.nombre}">${ico('lapiz')}</button>` : ''}<button type="button" class="px-b px-b--chico" data-baja="${p.id}"><span>${p.baja ? 'Mostrar' : 'Ocultar'}</span></button></li>`)}</ul></div><footer class="px-mo__p"><button type="button" class="px-b" id="px-soy">${ico('persona')}<span>Cambiar quién soy</span></button><span class="px-hueco"></span><button type="button" class="px-b px-b--lleno" id="px-nueva">${ico('mas')}<span>Agregar persona</span></button></footer>`, { ancho: 580 });
+  const d = modal('Personas', h`<div class="px-mo__c"><p class="px-suave">Sale del organigrama. Quien no esté ahí se agrega aquí; quien ya no participe se puede ocultar y sus tareas conservan su nombre.</p><ul class="px-pers">${personas(true).map((p) => h`<li class="${p.baja ? 'es-baja' : ''}">${retrato(p)}<span><b>${p.nombre}</b><small>${p.correo || p.puesto || ''}</small></span><small class="px-suave">${n(p.id) ? plural(n(p.id), 'abierta', 'abiertas') : ''}</small>${p.propia ? h`<button type="button" class="px-bi" data-ed="${p.id}" aria-label="Editar a ${p.nombre}">${ico('lapiz')}</button>` : ''}<button type="button" class="px-b px-b--chico" data-baja="${p.id}"><span>${p.baja ? 'Mostrar' : 'Ocultar'}</span></button></li>`)}</ul></div><footer class="px-mo__p"><button type="button" class="px-b" id="px-soy">${ico('persona')}<span>Cambiar quién soy</span></button><span class="px-hueco"></span><button type="button" class="px-b px-b--lleno" id="px-nueva">${ico('mas')}<span>Agregar persona</span></button></footer>`, { ancho: 580 });
   d.onclick = (e) => {
     const b = e.target.closest('[data-baja]'), ed = e.target.closest('[data-ed]');
     if(b){ const p = persona(b.dataset.baja); if(S.alm.mem.personas.has(p.id)) S.alm.parchar('personas', p.id, { baja: p.baja ? null : true }); else S.alm.poner('personas', { id: p.id, baja: true }); dlgPersonas(); }

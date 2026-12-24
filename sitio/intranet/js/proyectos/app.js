@@ -8,7 +8,7 @@ import { escucharGraficas, limpiarGraficas, cerrarGlobo } from './graficas.js';
 import { tocarCasilla } from './texto.js';
 import { hacerCsv } from './csv.js';
 import { S, guardarUi, leerUi, indexar, filtroVacio, proy, proyectos, tarea, tareasDe, hijosDe, claveT, hecha, colDe, sprint, activo, futuros, epicasDe, etiquetasDe, usaSprints, persona, personas, primerNombre, buscable, bloqueadaPor, cambiar, cambiarConAviso, crearTarea, borrarTarea, ordenPara, crearSprint, enSprint, comentar, comDe } from './estado.js';
-import { avatar, anillo, tipoIco, prioIco, insignia, vacio, boton } from './piezas.js';
+import { avatar, retrato, anillo, tipoIco, prioIco, insignia, vacio, boton } from './piezas.js';
 import * as V from './vistas.js';
 import { ficha } from './ficha.js';
 import * as D from './dialogos.js';
@@ -67,9 +67,9 @@ function encabezado(){
   return h`<header class="px-enc1"><button type="button" class="px-bi px-solo-cel" data-a="cajon" aria-label="Proyectos y opciones" aria-expanded="${S.cajon}">${ico('menu')}</button>
     ${ti || !p ? h`<h1 class="px-enc__t" data-k="t">${ti ? 'Para ti' : 'Proyectos'}</h1>` : h`<h1 class="px-enc__t" data-k="t">${insignia(p, 'px-insignia--g')}<span>${p.nombre}</span></h1><button type="button" class="px-bi px-solo-esc" data-k="aj" data-a="ajustes-proyecto" data-id="${p.id}" aria-label="Ajustes del proyecto" title="Ajustes del proyecto">${ico('ajustes')}</button>`}
     <span class="px-hueco"></span>
-    <div class="px-busca${S.buscando ? ' es-abierta' : ''}"><label class="px-q">${ico('buscar')}<span class="px-oculto">Buscar en todos los proyectos</span><input id="px-buscar" type="search" placeholder="Buscar en todo" value="${S.buscar || ''}" data-i="buscar" autocomplete="off" aria-controls="px-resul" aria-expanded="${!!r}"></label>${r ? h`<div class="px-resul" id="px-resul">${r}</div>` : ''}</div>
+    <div class="px-busca${S.buscando ? ' es-abierta' : ''}"><label class="px-q">${ico('buscar')}<span class="px-oculto">Buscar en todos los proyectos</span><input id="px-buscar" type="search" placeholder="Buscar en todo" value="${S.buscar || ''}" data-i="buscar" autocomplete="off"></label>${r ? h`<div class="px-resul" id="px-resul" role="region" aria-label="Resultados de la búsqueda">${r}</div>` : ''}</div>
     <button type="button" class="px-bi px-solo-cel" data-a="buscar-cel" aria-label="Buscar">${ico('buscar')}</button>
-    <button type="button" class="px-b px-b--lleno px-crear" data-a="crear" ${proyectos().length ? '' : 'disabled'}>${ico('mas')}<span>Crear</span></button>
+    <button type="button" class="px-b px-b--lleno px-crear" data-a="crear" aria-label="Crear tarea" ${proyectos().length ? '' : 'disabled'}>${ico('mas')}<span>Crear</span></button>
     <button type="button" class="px-yo" data-a="menu-yo" aria-haspopup="menu" aria-label="${yo ? `Eres ${yo.nombre}` : 'Decir quién eres'}">${avatar(yo)}</button></header>
   ${ti || !p ? '' : h`<nav class="px-tabs" aria-label="Vistas de ${p.nombre}">${vistasDe(p).map(([v, n]) => h`<button type="button" data-a="vista" data-v="${v}" ${S.vista === v ? h`aria-current="page"` : ''}>${ico(ICONO[v])}<span>${n}</span></button>`)}</nav>`}`;
 }
@@ -111,7 +111,7 @@ const yoPrimero = () => personas().sort((a, b) => (b.id === S.yo) - (a.id === S.
 function opciones(campo, p, act){
   const X = {
     estado: () => p.columnas.map((c) => ({ v: c.id, t: c.n, i: anillo(p, c), act: act === c.id })),
-    asignado: () => [{ v: null, t: 'Nadie', i: avatar(null), act: !act }, ...yoPrimero().map((q) => ({ v: q.id, t: q.nombre, nota: q.id === S.yo ? 'Yo' : q.puesto, i: avatar(q), act: act === q.id }))],
+    asignado: () => [{ v: null, t: 'Nadie', i: retrato(null), act: !act }, ...yoPrimero().map((q) => ({ v: q.id, t: q.nombre, nota: q.id === S.yo ? 'Yo' : q.puesto, i: retrato(q), act: act === q.id }))],
     prioridad: () => Object.entries(PRIORIDADES).map(([k, x]) => ({ v: k, t: x.n, i: prioIco(k), act: act === k })),
     tipo: () => ['tarea', 'historia', 'error', 'epica'].map((k) => ({ v: k, t: TIPOS[k].n, i: tipoIco(k), act: act === k })),
     puntos: () => [null, 1, 2, 3, 5, 8, 13, 21].map((n) => ({ v: n, t: n == null ? 'Sin estimar' : String(n), act: (act ?? null) === n })),
@@ -276,7 +276,7 @@ function arroba(el){
   const q = sinAcentos(m[2]), l = personas().filter((p) => sinAcentos(p.nombre).split(' ').some((x) => x.startsWith(q))).slice(0, 6); if(!l.length){ c.hidden = true; return; }
   (el.closest('dialog') || $('.px')).appendChild(c); const r = el.getBoundingClientRect(); c.style.left = `${r.left}px`; c.style.top = `${Math.min(r.bottom + 4, innerHeight - 44 * l.length - 12)}px`; c.hidden = false; c._el = el; c._n = 0;
   c._poner = (p) => { const ini = el.selectionStart - m[2].length - 1; el.setRangeText(`@${p.nombre} `, ini, el.selectionStart, 'end'); c.hidden = true; el.focus(); el.dispatchEvent(new Event('input', { bubbles: true })); };
-  const dib = () => pintar(c, l.map((p, i) => h`<button type="button" class="px-menu__op${i === c._n ? ' es-act' : ''}" tabindex="-1">${avatar(p)}<span>${p.nombre}</span></button>`)); dib();
+  const dib = () => pintar(c, l.map((p, i) => h`<button type="button" class="px-menu__op${i === c._n ? ' es-act' : ''}" tabindex="-1">${retrato(p)}<span>${p.nombre}</span></button>`)); dib();
   c._ir = (d) => { c._n = (c._n + d + l.length) % l.length; dib(); }; c._si = () => c._poner(l[c._n]); c.onmousedown = (e) => { e.preventDefault(); const i = $$('button', c).indexOf(e.target.closest('button')); if(i >= 0) c._poner(l[i]); };
 }
 
