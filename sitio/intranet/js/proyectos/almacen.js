@@ -181,6 +181,8 @@ function motorServidor(url, recibir, estado, vaciar){
 /* ---------------------------------------------------------------- vista privada en claude.ai */
 function motorClaude(db, recibir, estado){
   const yo = nuevoId('v');
+  const copia = (d) => Object.fromEntries(Object.entries(structuredClone(d)).filter(([, v]) => v !== null));   // llega congelado, y un campo vacío llega como null
+  const limpio = (d) => JSON.parse(JSON.stringify(d));   // sin «undefined»: la base sólo acepta JSON
   const traducir = (e) => {
     const c = e?.code;
     if(c === 'quota_exceeded') return { fatal: true, message: 'La base de esta vista se llenó. Borra tareas viejas o pásalas a la intranet.' };
@@ -191,13 +193,18 @@ function motorClaude(db, recibir, estado){
   return {
     modo: 'claude', lote: 200,
     async iniciar(){
-      const listas = COLECCIONES.map((c) => new Promise((ok) => {
-        db.collection(c).onSnapshot((s) => {
-          recibir(s.docChanges().map((k) => (k.type === 'removed' ? { c, i: k.doc.id, x: 1 } : { c, i: k.doc.id, d: k.doc.data() })));
-          if(!s.metadata.fromCache) ok();
-        }, () => { estado('sin-conexion'); ok(); });
-      }));
-      await Promise.race([Promise.all(listas), dormir(10000).then(() => estado('sin-conexion'))]);
+      let faltan = COLECCIONES.length;
+      await Promise.race([dormir(10000), new Promise((ok) => {
+        for(const c of COLECCIONES){
+          let ya = false;
+          db.collection(c).onSnapshot((s) => {
+            recibir(s.docChanges().map((k) => (k.type === 'removed' ? { c, i: k.doc.id, x: 1 } : { c, i: k.doc.id, d: copia(k.doc.data()) })));
+            if(ya || s.metadata.fromCache) return;
+            ya = true; if(!--faltan){ estado('listo'); ok(); }
+          }, (e) => { estado(traducir(e).sesion ? 'sesion' : 'sin-conexion'); ok(); });
+        }
+      })]);
+      if(faltan) estado('sin-conexion');   // si contesta después, el último «listo» lo quita
     },
     async enviar(ops, mem){
       const por = new Map();
@@ -209,7 +216,7 @@ function motorClaude(db, recibir, estado){
           const [ruta, os] = l.shift(), ref = db.doc(ruta);
           for(const o of os){
             const listas = Object.fromEntries(Object.keys(o.a || {}).map((k) => [k, mem[o.c].get(o.i)?.[k] || o.a[k]]));
-            try { if(o.o === 'b') await ref.delete(); else if(o.o === 'p') await ref.set(o.d); else await ref.update({ ...o.d, ...listas }); }
+            try { if(o.o === 'b') await ref.delete(); else if(o.o === 'p') await ref.set(limpio(o.d)); else await ref.update(limpio({ ...o.d, ...listas })); }
             catch (e) { falla = traducir(e); break; }
           }
         }
