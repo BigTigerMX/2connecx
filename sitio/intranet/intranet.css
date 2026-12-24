@@ -1,7 +1,9 @@
 /* Intranet 2ConnecX — se apoya en sitio.css (tokens y componentes) y vivo.css (tipografías, fondo y círculos
    que respiran). Aquí sólo lo propio de la intranet. */
 body[data-page="intranet"]{ min-height:100svh; display:flex; flex-direction:column; }
-body[data-page="intranet"] main{ flex:1; }
+body[data-page="intranet"] main{ flex:1; padding-top:78px; }   /* la barra es fija: sin esto tapa el primer renglón */
+body[data-page="intranet"] main.i-entrar{ padding-top:40px; }
+@media (max-width: 1180px){ .barra__acciones{ margin-left:auto; } }
 .i-sello{ font:700 .78rem var(--f-marca); letter-spacing:.22em; text-transform:uppercase; color:var(--menta); padding:6px 10px; border:1px solid color-mix(in srgb, var(--menta) 40%, transparent); border-radius:999px; }
 .barra__nav a[aria-current="page"]{ color:var(--texto); }
 .barra__nav a[aria-current="page"]::after{ transform:scaleX(1); }

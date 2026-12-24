@@ -45,6 +45,8 @@ const fCorta = F({ day: 'numeric', month: 'short' }), fLarga = F({ day: 'numeric
 export const corta = (s) => { const d = deDia(s); return (d.getFullYear() === new Date().getFullYear() ? fCorta : fAnio).format(d).replace('.', ''); };
 export const larga = (s) => fLarga.format(deDia(s));
 export const conHora = (iso) => fHora.format(new Date(iso));
+const fMesC = new Intl.DateTimeFormat('es-MX', { month: 'short' });
+export const mesCorto = (s, anio = true) => { const d = deDia(s), t = fMesC.format(d).replace('.', ''); return `${t[0].toUpperCase()}${t.slice(1)}${anio ? ` ${d.getFullYear()}` : ''}`; };
 export const mesDe = (s) => { const t = fMes.format(deDia(s)); return t[0].toUpperCase() + t.slice(1); };
 export function hace(iso){
   const s = (Date.now() - new Date(iso)) / 1000;
