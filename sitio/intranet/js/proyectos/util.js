@@ -10,7 +10,8 @@ class Html { constructor(s){ this.s = s; } toString(){ return this.s; } }
 const MAPA = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (v) => String(v).replace(/[&<>"']/g, (c) => MAPA[c]);
 const trozo = (v) => v == null || v === false || v === true ? '' : v instanceof Html ? v.s : Array.isArray(v) ? v.map(trozo).join('') : esc(v);
-export const h = (t, ...v) => new Html(t.map((s, i) => s + (i < v.length ? trozo(v[i]) : '')).join(''));
+/* dentro de un atributo (aria-pressed="${si}") un sí/no se escribe; fuera, un sí/no no pinta nada (${hay && h`…`}) */
+export const h = (t, ...v) => new Html(t.map((s, i) => s + (i < v.length ? (typeof v[i] === 'boolean' && s.endsWith('="') ? String(v[i]) : trozo(v[i])) : '')).join(''));
 export const crudo = (s) => new Html(s);
 
 /* ---------- repintado
@@ -111,15 +112,15 @@ const TRAZOS = {
 /* tipo de tarea: un cuadrito de color con su dibujo. Se distinguen por la forma, no sólo por el color. */
 const TIPO = {
   epica: '<path d="M7 17V6.500h7.500l-1.800 2.700 1.800 2.700H7"/>',
-  historia: '<path d="M6.500 6.500c2-.6 4-.3 5.500.9 1.500-1.200 3.500-1.500 5.500-.9v10c-2-.5-4-.2-5.500 1-1.500-1.200-3.500-1.500-5.500-1zM12 7.400v10"/>',
+  historia: '<path d="M7 7.500h10v7h-5.500L8.500 17.500v-3H7z"/>',
   tarea: '<path d="M7 12.400l3.400 3.400L17 8.800"/>',
   error: '<path d="M9 10a3 3 0 016 0v4a3 3 0 01-6 0zM9.700 7.600L8.200 6M14.300 7.600L15.800 6M9 11H6.500M15 11h2.500M9 14.500l-2.200 1.300M15 14.500l2.200 1.300"/>',
   subtarea: '<path d="M8 6.500v7a2 2 0 002 2h2M14 13.300h3v4.400h-3zM8 9.500h6"/>',
 };
 export const sprite = () => crudo(`<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>${
-  Object.entries(TRAZOS).map(([k, d]) => `<symbol id="px-${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</symbol>`).join('')}${
-  Object.entries(TIPO).map(([k, d]) => `<symbol id="px-t-${k}" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor"/><g fill="none" stroke="var(--px-sobre)" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round">${d}</g></symbol>`).join('')}</defs></svg>`);
-export const ico = (n, clase = '') => h`<svg class="px-i ${clase}" aria-hidden="true" focusable="false"><use href="#px-${n}"/></svg>`;
+  Object.entries(TRAZOS).map(([k, d]) => `<symbol id="pxi-${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</symbol>`).join('')}${
+  Object.entries(TIPO).map(([k, d]) => `<symbol id="pxt-${k}" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor"/><g fill="none" stroke="var(--px-sobre)" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round">${d}</g></symbol>`).join('')}</defs></svg>`);
+export const ico = (n, clase = '') => h`<svg class="px-i ${clase}" aria-hidden="true" focusable="false"><use href="#pxi-${n}"/></svg>`;
 
 /* ---------- menú flotante: responsable, estado, prioridad, «Mover a…». En celular sale desde abajo. */
 let abierto = null;
@@ -177,9 +178,11 @@ function colocar(caja, ancla){
 }
 
 /* ---------- aviso corto abajo, con «Deshacer» cuando aplica */
+/* con una ventana abierta, todo lo de afuera queda inactivo: el aviso se muda adentro para que «Deshacer» se pueda picar */
+export const recolocarAvisos = () => { const c = $('#px-avisos'), casa = $$('dialog[open]').pop() || $('.px'); if(c && c.parentNode !== casa) casa.appendChild(c); return c; };
 let tAviso = 0;
 export function avisar(texto, { deshacer, malo } = {}){
-  const c = $('#px-avisos'); if(!c) return;
+  const c = recolocarAvisos(); if(!c) return;
   clearTimeout(tAviso);
   pintar(c, h`<div class="px-aviso${malo ? ' es-malo' : ''}">${ico(malo ? 'alerta' : 'listo')}<span>${texto}</span>${deshacer ? h`<button type="button" class="px-aviso__b">Deshacer</button>` : ''}</div>`);
   const b = $('.px-aviso__b', c);

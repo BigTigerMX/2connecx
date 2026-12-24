@@ -20,7 +20,8 @@ PAGINAS = [p for p in PAGINAS if p.exists()]
 
 
 def sin_csp(s):
-    return re.sub(r'\n?<meta http-equiv="Content-Security-Policy"[^>]*>', '', s)
+    # también se quita el de referrer: se vuelve a poner junto a la política y así correrlo dos veces no cambia nada
+    return re.sub(r'\n?<meta (http-equiv="Content-Security-Policy"|name="referrer")[^>]*>', '', s)
 
 
 huellas = set()

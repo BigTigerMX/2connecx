@@ -58,7 +58,7 @@ export function vencimiento(t, hecha){
   if(!t.vence) return null;
   const d = diasEntre(hoy(), t.vence);
   if(hecha) return { t: corta(t.vence), c: '' };
-  return d < 0 ? { t: d === -1 ? 'Venció ayer' : `Venció hace ${-d} días`, c: 'es-tarde' } : d === 0 ? { t: 'Vence hoy', c: 'es-hoy' } : d === 1 ? { t: 'Vence mañana', c: 'es-hoy' } : { t: corta(t.vence), c: '' };
+  return d < 0 ? { t: d === -1 ? 'Venció ayer' : `Venció hace ${-d} d`, c: 'es-tarde' } : d === 0 ? { t: 'Hoy', c: 'es-hoy' } : d === 1 ? { t: 'Mañana', c: 'es-hoy' } : { t: corta(t.vence), c: '' };
 }
 
 /* ---------- orden: cada tarea trae un número; para meterla entre dos se usa el punto medio, así mover una tarjeta

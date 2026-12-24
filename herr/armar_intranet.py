@@ -13,7 +13,7 @@ SITIO = RAIZ / 'sitio'
 DEST = SITIO / 'intranet'
 ICO = json.loads((Path(__file__).parent / 'iconos-intranet.json').read_text())
 SPRITE = (Path(__file__).parent / 'sprite.html').read_text()
-V = 'i5'
+V = 'i6'
 WA = 'https://wa.me/525583303525'
 
 # Datos del equipo: organigrama que mandó el cliente el 15-dic-2026 (versión en inglés y en español).
@@ -62,14 +62,14 @@ for p in EQUIPO:
     p['telefono'] = None
 POR_ID = {p['id']: p for p in EQUIPO}
 
-PAGINAS = [('index.html', 'Inicio'), ('organigrama.html', 'Organigrama'), ('plantillas.html', 'Plantillas'), ('firma.html', 'Firma de correo')]
+PAGINAS = [('index.html', 'Inicio'), ('proyectos.html', 'Proyectos'), ('organigrama.html', 'Organigrama'), ('plantillas.html', 'Plantillas'), ('firma.html', 'Firma de correo')]
 
 
 def esc(s):
     return (s or '').replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
 
 
-def cabeza(titulo, desc):
+def cabeza(titulo, desc, extra=''):
     return f'''<!doctype html>
 <html lang="es" data-theme="dark">
 <head>
@@ -84,7 +84,7 @@ def cabeza(titulo, desc):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500..800&family=Manrope:wght@400;500;600;700&family=Rajdhani:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="../css/sitio.css?v=20261215">
 <link rel="stylesheet" href="../css/vivo.css?v=20261215">
-<link rel="stylesheet" href="intranet.css?v={V}">
+<link rel="stylesheet" href="intranet.css?v={V}">{extra}
 <script>document.documentElement.classList.add('js');try{{if(localStorage.getItem('2connecx-theme')==='light')document.documentElement.dataset.theme='light';}}catch(e){{}}</script>
 </head>'''
 
@@ -131,19 +131,20 @@ def avatar(p, clase=''):
 # ------------------------------------------------------------------ inicio
 def inicio():
     accesos = [
+        ('proyectos.html', 'hoja', 'Proyectos', 'Las tareas del equipo: tablero, sprints, cronograma, calendario y reportes.'),
         ('organigrama.html', 'personas', 'Organigrama', 'Quién es quién en 2ConnecX: dirección, equipo del CIO y el correo de cada persona.'),
         ('plantillas.html', 'capas', 'Plantillas de presentación', 'PowerPoint en versión oscura y clara con el estilo de la marca, listas para usar.'),
         ('firma.html', 'mensaje', 'Firma de correo', 'Genera tu firma con tus datos, cópiala y sigue el paso a paso para tu correo.'),
         ('plantillas.html#marca', 'estrella', 'Recursos de marca', 'Logos, colores y tipografías oficiales para cualquier material.'),
     ]
-    tarjetas = ''.join(f'<a class="i-acceso luz" href="{h}" style="--d:{k * 70}ms">{ICO[ic]}<h2>{t}</h2><p>{d}</p><span class="i-flecha" aria-hidden="true">→</span></a>'
+    tarjetas = ''.join(f'<a class="i-acceso luz{" i-acceso--ancho" if h == "proyectos.html" else ""}" href="{h}" style="--d:{k * 70}ms">{ICO[ic]}<h2>{t}</h2><p>{d}</p><span class="i-flecha" aria-hidden="true">→</span></a>'
                        for k, (h, ic, t, d) in enumerate(accesos))
     equipo = ''.join(f'<a class="i-mini i-c-{p["color"]}" href="organigrama.html#{p["id"]}">{avatar(p, "i-foto--chica")}<span><b>{esc(p["nombre"])}</b><small>{esc(p["codigo"] + " · " if p["codigo"] else "")}{esc(p["puesto"])}</small></span></a>' for p in EQUIPO)
     cuerpo = f'''<section class="i-seccion i-hola">
   <div class="lienzo">
     <p class="etiqueta"><span>Intranet · 2ConnecX</span></p>
     <h1 class="i-titulo">Hola, <span class="i-grad">equipo.</span></h1>
-    <p class="bajada">Todo lo interno en un solo lugar: quién es quién, plantillas para presentar y tu firma de correo.</p>
+    <p class="bajada">Todo lo interno en un solo lugar: los proyectos del equipo, quién es quién, plantillas para presentar y tu firma de correo.</p>
     <div class="i-accesos">{tarjetas}</div>
   </div>
 </section>
@@ -169,7 +170,24 @@ def inicio():
     </div>
   </div>
 </section>'''
-    pagina('index.html', 'Inicio', 'Intranet de 2ConnecX: organigrama, plantillas de presentación y firma de correo.', cuerpo)
+    pagina('index.html', 'Inicio', 'Intranet de 2ConnecX: proyectos, organigrama, plantillas de presentación y firma de correo.', cuerpo)
+
+
+# ------------------------------------------------------------------ proyectos (tablero de tareas)
+# La herramienta vive en js/proyectos/ y proyectos.css; aquí sólo se arma la página. Sin fondo animado: es una pantalla
+# para trabajar todo el día. Los datos se guardan con functions/intranet/api/proyectos.js (Cloudflare D1).
+def proyectos():
+    html = (cabeza('Proyectos', 'Proyectos y tareas del equipo de 2ConnecX.', f'\n<link rel="stylesheet" href="proyectos.css?v={V}">') + f'''
+<body data-page="intranet" data-seccion="proyectos">
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+{barra('proyectos.html')}
+<main id="contenido"><div class="px"><noscript><p style="padding:40px">Proyectos necesita JavaScript para funcionar.</p></noscript></div></main>
+<script src="js/equipo.js?v={V}"></script>
+<script src="intranet.js?v={V}"></script>
+<script type="module" src="js/proyectos/app.js?v={V}"></script>
+</body>
+</html>''')
+    (DEST / 'proyectos.html').write_text(html)
 
 
 # ------------------------------------------------------------------ organigrama
@@ -434,5 +452,5 @@ def datos_js():
 
 if __name__ == '__main__':
     DEST.mkdir(exist_ok=True)
-    datos_js(); inicio(); organigrama(); plantillas(); firma(); firma(publica=True); entrar()
+    datos_js(); inicio(); proyectos(); organigrama(); plantillas(); firma(); firma(publica=True); entrar()
     print('intranet lista:', sorted(x.name for x in DEST.glob('*.html')))

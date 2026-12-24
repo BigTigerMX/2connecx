@@ -115,12 +115,14 @@ function cerrarPadre(id){
   indexar(); const m = tarea(id), p = m && proy(m.proyecto); if(!m || hecha(m)) return;
   const l = hijosDe(id); if(!l.length || !l.every(hecha)) return;
   const c = p.columnas.find((x) => x.cat === 'hecho'); if(!c) return;
-  cambiar(m, { estado: c.id }); avisar(`${claveT(m)} se cerró sola: ya terminaron sus subtareas`);
+  const antes = cambiar(m, { estado: c.id }); cerroSola = { nota: `${claveT(m)} se cerró sola: ya terminaron sus subtareas`, regresar: () => cambiar(m, antes, { sinReglas: true }) };
 }
+let cerroSola = null;
 /* igual que cambiar, pero avisa y deja deshacer */
 export function cambiarConAviso(t, parche, texto){
-  const antes = cambiar(t, parche);
-  if(antes) avisar(texto, { deshacer: () => cambiar(t, antes, { sinReglas: true }) });
+  cerroSola = null;
+  const antes = cambiar(t, parche), x = cerroSola;
+  if(antes) avisar(x ? `${texto} y ${x.nota}` : texto, { deshacer: () => { cambiar(t, antes, { sinReglas: true }); x?.regresar(); } });
   return antes;
 }
 

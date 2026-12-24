@@ -28,6 +28,8 @@ body[data-page="intranet"] main{ flex:1; }
 .i-acceso .ico{ width:48px; height:48px; }
 .i-acceso h2{ font-size:1.15rem; letter-spacing:-.01em; }
 .i-acceso p{ margin:0; color:var(--suave); font-size:.95rem; }
+.i-acceso--ancho{ grid-column:1 / -1; grid-template-columns:auto minmax(0, 1fr); column-gap:20px; row-gap:4px; align-items:center; padding-right:60px; }
+.i-acceso--ancho .ico{ grid-row:span 2; }
 .i-flecha{ position:absolute; top:24px; right:24px; color:var(--cian); font-size:1.2rem; transition:transform .3s ease; }
 .i-acceso:hover .i-flecha{ transform:translateX(4px); }
 .i-equipo{ display:grid; gap:14px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
