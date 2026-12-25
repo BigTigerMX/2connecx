@@ -82,7 +82,7 @@ select.px-campo{ appearance:none; padding-right:34px; background-image:linear-gr
 .px-busca{ position:relative; width:min(270px, 26vw); }
 .px-resul{ position:absolute; z-index:60; top:calc(100% + 6px); right:0; width:min(560px, 92vw); max-height:60vh; overflow:auto; padding:8px; border:1px solid var(--borde-2); border-radius:14px; background:var(--px-caja); box-shadow:var(--px-sombra); }
 .px-resul > .px-liga, .px-resul > .px-suave{ display:block; padding:10px !important; }
-.px .px-yo{ border-radius:50%; flex:none; }
+.px .px-yo{ border-radius:50%; flex:none; } .px .px-yo, .px .px-cara{ display:inline-grid; place-items:center; }   /* sin esto la foto queda sobre el renglón, unos píxeles arriba */
 .px .px-yo .px-av{ width:36px; height:36px; }
 .px-tabs{ display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; margin-bottom:-1px; }
 .px-tabs::-webkit-scrollbar{ display:none; }
