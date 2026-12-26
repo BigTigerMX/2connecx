@@ -1,7 +1,7 @@
 /* Proyectos 2ConnecX — ventanas: crear tarea, proyecto, sprint, personas, importar, tiempo, enlazar, atajos.
    Se pintan una vez al abrir (no se repintan con los cambios de los demás: nadie quiere perder lo que lleva escrito). */
 import { h, ico, $, $$, pintar, avisar, recolocarAvisos, sinAcentos } from './util.js';
-import { TIPOS, PRIORIDADES, COLORES, ENLACES, CATEGORIAS, hoy, masDias, diasEntre, corta, sugerirClave, nuevoId, plural, aMinutos, deMinutos, ahora, deDia } from './modelo.js';
+import { TIPOS, PRIORIDADES, COLORES, ENLACES, CATEGORIAS, hoy, masDias, diasEntre, corta, sugerirClave, nuevoId, plural, aMinutos, deMinutos, ahora, deDia, esDia } from './modelo.js';
 import { S, proy, proyectos, tarea, tareasDe, claveT, personas, persona, epicasDe, etiquetasDe, activo, futuros, usaSprints, crearTarea, crearProyecto, borrarProyecto, sprint, iniciarSprint, cerrarSprint, enSprint, sumaPuntos, hecha, cambiar, registrarTiempo, tiempoDe, indexar } from './estado.js';
 import { retrato, tipoIco, insignia, iniciales } from './piezas.js';
 import { leerCsv, entender } from './csv.js';
@@ -154,13 +154,19 @@ export function dlgPersonas(){
 
 /* ---------- tiempo y enlaces */
 export function dlgTiempo(t){
-  const d = modal(`Tiempo en ${claveT(t)}`, h`<form class="px-form" autocomplete="off"><div class="px-mo__c"><p class="px-suave">Llevan ${deMinutos(tiempoDe(t))}${t.estimado ? ` de ${deMinutos(t.estimado)} estimadas` : ''}. Escribe por ejemplo <b>1h 30m</b>, <b>45m</b> o <b>2d</b> (un día son 8 horas).</p><div class="px-form__2"><label>Trabajé<input name="min" class="px-campo" placeholder="1h 30m" autofocus></label><label>Estimación total<input name="est" class="px-campo" placeholder="Sin estimar" value="${t.estimado ? deMinutos(t.estimado) : ''}"></label></div><label>Nota <span class="px-suave">(opcional)</span><input name="nota" class="px-campo" maxlength="140" placeholder="Qué hiciste"></label></div>${pie('Guardar')}</form>`, { ancho: 460 });
+  const d = modal(`Tiempo en ${claveT(t)}`, h`<form class="px-form" autocomplete="off"><div class="px-mo__c"><p class="px-suave">Llevan ${deMinutos(tiempoDe(t))}${t.estimado ? ` de ${deMinutos(t.estimado)} estimadas` : ''}. Escribe por ejemplo <b>1h 30m</b>, <b>45m</b> o <b>2d</b> (un día son 8 horas).</p><div class="px-form__2"><label>Trabajé<input name="min" class="px-campo" placeholder="1h 30m" autofocus></label><label>Estimación total<input name="est" class="px-campo" placeholder="Sin estimar" value="${t.estimado ? deMinutos(t.estimado) : ''}"></label></div><div class="px-form__2"><label>Día<input name="dia" type="date" class="px-campo" value="${hoy()}" max="${hoy()}" required></label><label>Quién trabajó<select name="quien" class="px-campo">${personas().map((p) => op(p.id, S.yo, p.id === S.yo ? `${p.nombre} (yo)` : p.nombre))}</select></label></div><label>Nota <span class="px-suave">(opcional)</span><input name="nota" class="px-campo" maxlength="140" placeholder="Qué se hizo. Sale en el reporte del cliente"></label></div>${pie('Guardar')}</form>`, { ancho: 460 });
   alEnviar(d, async (x) => {
     const m = x.min.trim() ? aMinutos(x.min) : 0, est = x.est.trim() ? aMinutos(x.est) : null;
     if(m == null || x.est.trim() && est == null) return avisar('No entendí el tiempo. Prueba con 1h 30m.', { malo: true });
-    if(m) registrarTiempo(t, m, x.nota.trim()); if((est ?? null) !== (t.estimado ?? null)) cambiar(t, { estimado: est });
+    if(m && (!esDia(x.dia) || x.dia > hoy())) return avisar('Elige un día que ya haya pasado.', { malo: true });
+    if(m) registrarTiempo(t, m, x.nota.trim(), x.dia, x.quien || S.yo); if((est ?? null) !== (t.estimado ?? null)) cambiar(t, { estimado: est });
     cerrarModal(); if(m) avisar(`${deMinutos(m)} registradas en ${claveT(t)}`);
   });
+}
+/* cuántas horas al mes se acordaron con el cliente: contra eso se mide el reporte */
+export function dlgMeta(p){
+  const d = modal(`Horas al mes de ${p.nombre}`, h`<form class="px-form" autocomplete="off"><div class="px-mo__c"><label>Horas acordadas al mes<input name="meta" type="number" inputmode="numeric" min="0" max="5000" step="1" class="px-campo" placeholder="100" value="${p.metaHoras || ''}" autofocus></label><p class="px-suave">El reporte muestra cuántas llevan y cuántas faltan. Déjalo vacío si no hay un acuerdo.</p></div>${pie('Guardar')}</form>`, { ancho: 420 });
+  alEnviar(d, async (x) => { const n = Math.round(+x.meta || 0); S.alm.parchar('proyectos', p.id, { metaHoras: n > 0 ? n : null }); cerrarModal(); avisar(n > 0 ? `Meta de ${n} horas al mes` : 'Sin meta de horas'); });
 }
 export function dlgEnlazar(t){
   const d = modal(`Enlazar ${claveT(t)}`, h`<form class="px-form" autocomplete="off"><div class="px-mo__c"><label>Qué relación tiene<select name="rel" class="px-campo"><option value="bloquea">Bloquea a</option><option value="bloqueada">La bloquea</option><option value="relacionada">Está relacionada con</option><option value="duplica">Duplica a</option><option value="liga">Página web o documento</option></select></label>

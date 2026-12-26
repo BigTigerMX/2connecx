@@ -1,13 +1,13 @@
 /* Proyectos 2ConnecX — arranque, navegación y acciones. La pantalla se pinta completa desde el estado (S) y los clics
    llegan aquí por data-a (clic), data-c (cambio) y data-i (al escribir). */
 import { $, $$, h, ico, pintar, sprite, menu, cerrarMenu, hayMenu, avisar, recolocarAvisos, copiar, sinAcentos } from './util.js';
-import { TIPOS, PRIORIDADES, COLORES, hoy, masDias, diasEntre, corta, deDia, aDia, plural, porOrden, ahora, deMinutos } from './modelo.js';
+import { TIPOS, PRIORIDADES, COLORES, hoy, masDias, diasEntre, corta, deDia, aDia, plural, porOrden, ahora, deMinutos, masMeses, horasDelMes } from './modelo.js';
 import { crearAlmacen } from './almacen.js';
 import { arrastrable } from './arrastre.js';
 import { escucharGraficas, limpiarGraficas, cerrarGlobo } from './graficas.js';
 import { tocarCasilla } from './texto.js';
 import { hacerCsv } from './csv.js';
-import { S, guardarUi, leerUi, indexar, filtroVacio, proy, proyectos, tarea, tareasDe, hijosDe, claveT, hecha, colDe, sprint, activo, futuros, epicasDe, etiquetasDe, usaSprints, persona, personas, primerNombre, buscable, bloqueadaPor, cambiar, cambiarConAviso, crearTarea, borrarTarea, ordenPara, crearSprint, enSprint, comentar, comDe } from './estado.js';
+import { S, guardarUi, leerUi, indexar, filtroVacio, proy, proyectos, tarea, tareasDe, hijosDe, claveT, quitarTiempo, hecha, colDe, sprint, activo, futuros, epicasDe, etiquetasDe, usaSprints, persona, personas, primerNombre, buscable, bloqueadaPor, cambiar, cambiarConAviso, crearTarea, borrarTarea, ordenPara, crearSprint, enSprint, comentar, comDe } from './estado.js';
 import { avatar, retrato, anillo, tipoIco, prioIco, insignia, vacio, boton } from './piezas.js';
 import * as V from './vistas.js';
 import { ficha } from './ficha.js';
@@ -197,7 +197,9 @@ const ACC = {
   'editar-com': (el) => editarCom(el.dataset.id), 'cancelar-com': () => { S.editaCom = null; },
   'guardar-com': (el) => { const v = $('#px-com-ed').value.trim(); if(v) S.alm.parchar('comentarios', el.dataset.id, { texto: v, editado: ahora() }); S.editaCom = null; },
   'borrar-com': (el) => { const c = S.alm.mem.comentarios.get(el.dataset.id); S.alm.borrar('comentarios', c.id); avisar('Comentario borrado', { deshacer: () => S.alm.poner('comentarios', c) }); },
-  tiempo: (el) => D.dlgTiempo(tarea(el.dataset.id)), enlazar: (el) => D.dlgEnlazar(tarea(el.dataset.id)),
+  tiempo: (el) => D.dlgTiempo(tarea(el.dataset.id)),
+  'quitar-tiempo': (el) => { const t = tarea(el.dataset.id), antes = t.registros; quitarTiempo(t, +el.dataset.v); avisar('Registro quitado', { deshacer: () => S.alm.parchar('tareas', t.id, { registros: antes }) }); },
+  'meta-horas': () => D.dlgMeta(proy()), 'mes-horas': (el) => { S.rep.mes = masMeses(V.mesHoras(), +el.dataset.v); }, 'horas-csv': horasCsv, 'horas-pdf': horasPdf, enlazar: (el) => D.dlgEnlazar(tarea(el.dataset.id)),
   'quitar-enlace': (el) => { const t = tarea(el.dataset.de); S.alm.parchar('tareas', t.id, { enlaces: t.enlaces.filter((x) => !(x.t === el.dataset.t && x.a === el.dataset.v)) }); },
   'quitar-liga': (el) => { const t = tarea(el.dataset.id); S.alm.parchar('tareas', t.id, { ligas: t.ligas.filter((_, i) => i !== +el.dataset.v) }); },
 
@@ -240,6 +242,15 @@ async function accionTarea(t, v){
     indexar(); S.proy = p.id; avisar(`${viejo} ahora es ${claveT(tarea(t.id))} en ${p.nombre}`);
   }
   refrescar();
+}
+function horasCsv(){
+  const p = proy(), H = horasDelMes(tareasDe(), V.mesHoras());
+  bajar(`horas-${p.clave.toLowerCase()}-${H.mes}.csv`, hacerCsv([['Día', 'Clave', 'Tarea', 'Quién', 'Qué se hizo', 'Horas'], ...H.registros.map((r) => [r.dia, claveT(r.t), r.t.titulo, persona(r.q)?.nombre || '', r.nota, Math.round(r.min / 60 * 100) / 100]), ['', '', '', '', 'Total', Math.round(H.total / 60 * 100) / 100]]));
+}
+function horasPdf(){
+  $('#px-hoja')?.remove(); const d = document.createElement('article'), t = document.title; d.id = 'px-hoja'; document.body.append(d); pintar(d, V.hojaHoras());
+  const fin = () => { document.documentElement.classList.remove('es-hoja'); document.title = t; d.remove(); }, ir = () => { document.documentElement.classList.add('es-hoja'); document.title = `Horas ${proy().nombre} ${V.mesHoras()}`; window.addEventListener('afterprint', fin, { once: true }); window.print(); };
+  const img = $('img', d); img.complete ? ir() : (img.onload = img.onerror = ir);   // sin esperar al logo, la primera hoja sale sin él
 }
 function exportarCsv(){
   const { l } = V.listado(), nom = (id) => persona(id)?.nombre || '';

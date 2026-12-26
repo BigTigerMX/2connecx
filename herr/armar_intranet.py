@@ -44,9 +44,9 @@ EQUIPO = [
          puesto_en='Storage & Backup Specialist', nivel=3, reporta='esandoval', grupo='operaciones', correo='erosales@it.2connecx.com'),
     dict(id='grosales', nombre='Gabriel Rosales', puesto='Especialista OpenShift',
          puesto_en='OpenShift Specialist', nivel=3, reporta='esandoval', grupo='arquitectura', correo='grosales@it.2connecx.com'),
-    # En la imagen del cliente decía «Santiago Valdés»: era Maurice (lo aclaró el 15-dic-2026). Buzón en Zoho: mvales@.
+    # En la imagen del cliente decía «Santiago Valdés»: era Maurice (lo aclaró el 15-dic-2026). Entra a Zoho con mvales@, pero su buzón es mvaldes@ (carta de bienvenida del 18-dic).
     dict(id='mvaldes', nombre='Maurice Valdés', puesto='Especialista OpenShift',
-         puesto_en='OpenShift Specialist', nivel=3, reporta='esandoval', grupo='arquitectura', correo='mvales@it.2connecx.com'),
+         puesto_en='OpenShift Specialist', nivel=3, reporta='esandoval', grupo='arquitectura', correo='mvaldes@it.2connecx.com'),
 ]
 GRUPOS = [('directo', 'Reporte directo del CIO', '', 'oro'), ('operaciones', 'Operaciones de TI', '', 'cian'),
           ('arquitectura', 'Arquitectura y plataformas', 'Contenedores', 'violeta')]

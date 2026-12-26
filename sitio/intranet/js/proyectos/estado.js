@@ -1,6 +1,6 @@
 /* Proyectos 2ConnecX — estado de la pantalla y operaciones. Todo cambio a una tarea pasa por cambiar(): ahí se arma el
    historial, la fecha en que se terminó, las reglas automáticas y el «Deshacer». */
-import { nuevoId, ahora, hoy, catDe, columnaDe, columnasBase, estaHecha, porOrden, ordenEntre, claveDe, PRIORIDADES, COLORES, plural } from './modelo.js';
+import { nuevoId, ahora, hoy, deDia, catDe, columnaDe, columnasBase, estaHecha, porOrden, ordenEntre, claveDe, PRIORIDADES, COLORES, plural } from './modelo.js';
 import { avisar, sinAcentos } from './util.js';
 
 const LL_UI = '2cx.proyectos.ui';
@@ -10,7 +10,7 @@ export const S = {
   f: filtroVacio(), grupo: '', subs: false, plegados: new Set(),
   lista: { orden: [], consulta: '', sel: new Set(), avanzada: false },
   crono: { escala: 'semana', plegadas: new Set() }, cal: { mes: hoy().slice(0, 8) + '01' },
-  rep: { medida: 'puntos', sprint: '', dias: 30 },
+  rep: { medida: 'puntos', sprint: '', dias: 30, mes: '' },
   ficha: null, pest: 'comentarios', editaDesc: false, editaCom: null, ancho: 1000, arrastrando: false,
 };
 export const guardarUi = () => { try { localStorage.setItem(LL_UI, JSON.stringify({ yo: S.yo, proy: S.proy, vista: S.vista, grupo: S.grupo, subs: S.subs, escala: S.crono.escala, visto: S.visto })); } catch (_) {} };
@@ -191,7 +191,9 @@ export function cerrarSprint(s, destino){
 
 /* ---------- comentarios y tiempo */
 export const comentar = (t, texto) => { S.alm.poner('comentarios', { id: nuevoId('c'), tarea: t.id, proyecto: t.proyecto, quien: S.yo, fecha: ahora(), texto: texto.trim() }); S.alm.parchar('tareas', t.id, { actualizada: ahora() }); };
-export const registrarTiempo = (t, min, nota) => { const f = ahora(); S.alm.parchar('tareas', t.id, { actualizada: f }, { registros: [{ q: S.yo, f, min, nota: nota || '' }] }); };
+/* el día y la persona se pueden elegir: casi siempre las horas se anotan después, y a veces las captura quien lleva el reporte */
+export const registrarTiempo = (t, min, nota, dia = hoy(), quien = S.yo) => { let f = ahora(); if(dia !== hoy()){ const d = deDia(dia); d.setHours(12); f = d.toISOString(); } S.alm.parchar('tareas', t.id, { actualizada: ahora() }, { registros: [{ q: quien, f, min, nota: nota || '' }] }); };
+export const quitarTiempo = (t, i) => S.alm.parchar('tareas', t.id, { registros: (t.registros || []).filter((_, k) => k !== i), actualizada: ahora() });
 export const tiempoDe = (t) => (t.registros || []).reduce((a, r) => a + r.min, 0);
 
 export const valorPrioridad = (t) => PRIORIDADES[t.prioridad]?.v ?? 0;

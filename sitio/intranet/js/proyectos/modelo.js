@@ -143,4 +143,16 @@ export function deMinutos(m){
   const d = Math.floor(m / 480), hh = Math.floor((m % 480) / 60), mm = m % 60;
   return [d && `${d}d`, hh && `${hh}h`, mm && `${mm}m`].filter(Boolean).join(' ');
 }
+/* «37.5 h»: para reportes al cliente, donde un día de 8 horas no significa nada */
+export const enHoras = (m) => `${(Math.round((m || 0) / 6) / 10).toLocaleString('es-MX', { maximumFractionDigits: 1 })} h`;
+export const masMeses = (mes, n) => { const [a, m] = mes.split('-').map(Number); return aDia(new Date(a, m - 1 + n, 1)).slice(0, 7); };
+/* horas registradas en un mes («2026-12»): total, por persona, por tarea y por semana; cada registro cuenta en el día en que se trabajó */
+export function horasDelMes(tareas, mes){
+  const reg = [], q = new Map(), t = new Map();
+  for(const x of tareas) for(const r of x.registros || []){ const dia = diaDe(r.f); if(dia.slice(0, 7) !== mes || !(r.min > 0)) continue; reg.push({ dia, t: x, q: r.q, min: r.min, nota: r.nota || '' }); q.set(r.q, (q.get(r.q) || 0) + r.min); const y = t.get(x.id) || { t: x, min: 0, q: new Set() }; y.min += r.min; y.q.add(r.q); t.set(x.id, y); }
+  reg.sort((a, b) => (a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : 0));
+  const semanas = [], ini = `${mes}-01`, fin = masDias(`${masMeses(mes, 1)}-01`, -1);
+  for(let d = ini; d <= fin; d = masDias(lunes(d), 7)){ const a = masDias(lunes(d), 6), hasta = a < fin ? a : fin; semanas.push({ ini: d, fin: hasta, min: reg.reduce((s, r) => s + (r.dia >= d && r.dia <= hasta ? r.min : 0), 0) }); }
+  return { mes, ini, fin, total: reg.reduce((s, r) => s + r.min, 0), registros: reg, personas: [...q].map(([k, min]) => ({ q: k, min })).sort((a, b) => b.min - a.min), tareas: [...t.values()].sort((a, b) => b.min - a.min), semanas };
+}
 export const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;

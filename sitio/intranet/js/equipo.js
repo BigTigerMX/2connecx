@@ -120,7 +120,7 @@ window.EQUIPO = [
   "puesto": "Especialista OpenShift",
   "puesto_en": "OpenShift Specialist",
   "reporta": "esandoval",
-  "correo": "mvales@it.2connecx.com",
+  "correo": "mvaldes@it.2connecx.com",
   "telefono": null,
   "telefono_firma": "",
   "foto": "fotos/mvaldes.webp",
