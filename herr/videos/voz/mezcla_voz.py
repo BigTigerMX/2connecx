@@ -3,7 +3,7 @@ import sys,os,glob,json,re,subprocess,numpy as np,wave; from scipy import signal
 D=os.path.dirname(os.path.abspath(__file__)); V9=D+'/..'; SR=48000; sys.path.insert(0,D); from guion import G
 NOM={1:'1-papel',2:'2-puerto',3:'3-plano',4:'4-8bits',5:'5-tipografia',6:'6-cine',7:'7-ia',8:'8-libreta',9:'9-neon'}
 # bajada de música (dB), ambiente
-E={1:(9,.05),2:(8,.07),3:(8,.05),4:(9,.03),5:(9,.02),6:(8,.20),7:(8,.08),8:(9,.03),9:(9,.12)}
+E={1:(9,.03),2:(8,.04),3:(8,.03),4:(9,.02),5:(9,.015),6:(8,.10),7:(8,.05),8:(9,.02),9:(9,.06)}
 def lee(f,ch): 
     r=subprocess.run(['ffmpeg','-v','error','-i',f,'-f','f32le','-ac',str(ch),'-ar',str(SR),'-'],capture_output=True,check=True).stdout; return np.frombuffer(r,'<f4').reshape(-1,ch).astype(float)
 def filt(x,t,f,o=2): return sg.sosfilt(sg.butter(o,f,t,fs=SR,output='sos'),x,axis=0)
@@ -29,14 +29,13 @@ def ambiente(v,n,amt):
         d=int(.45*SR); e=np.zeros((len(v),2)); 
         for k in(1,2,3): e[d*k:,k%2]+=v[:-d*k]*.26**k*1.6
         y+=filt(e,'low',3600)
-    if n==6: v2=v+filt(v,'low',170)*.5; y=np.stack([v2,v2],1)
     return y+cola(v,{6:2.6,9:1.5,7:1.3,2:1.0}.get(n,.55),amt)
 def elige(n,i):
     j=json.load(open(D+'/elegidos.json')) if os.path.exists(D+'/elegidos.json') else {}
-    return D+'/seg/'+j.get(f'{n}-{i}',f'{n}-{i}a.wav')
+    return D+f'/seg2/{n}-{i}.wav'
 def hace(n):
     m=lee(f'{V9}/audio/{NOM[n]}.wav',2); L=len(m); v=np.zeros(L+SR*3); act=np.zeros(L); inf=[]
-    for i,(a,z,t,_) in enumerate(G[n]):
+    for i,(a,z,t) in enumerate(G[n]):
         if t is None: continue
         f=elige(n,i); x=recorta(lee(f,1)[:,0]); tope=z-a; x=aprieta(x,len(x)/SR-tope); dur=len(x)/SR; k=1.
         if dur>tope:

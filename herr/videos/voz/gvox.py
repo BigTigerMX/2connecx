@@ -6,5 +6,6 @@ for k in json.load(open(sys.argv[1])):
     if os.path.exists(k['o']): continue
     t=time.time(); torch.manual_seed(k.get('s',1)); a={}
     if k.get('ref'): a['reference_wav_path']=k['ref']
+    if k.get('pt'): a['prompt_wav_path']=k['ref']; a['prompt_text']=k['pt']
     w=m.generate(text=(f"({k['d']})" if k.get('d') else '')+k['t'],cfg_value=k.get('cfg',2.0),inference_timesteps=10,**a); sf.write(k['o'],w,sr); print('HECHO',k['o'],f"{len(w)/sr:.2f}s en {time.time()-t:.0f}s",flush=True)
 print('FIN',flush=True)
