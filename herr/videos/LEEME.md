@@ -14,6 +14,8 @@ Todo se hizo con código y herramientas gratuitas. Cada página pinta el cuadro 
 | 8 | `8-libreta.html` | Plumón en libreta | Personas y procesos |
 | 9 | `9-neon.html` | Neón ochentero en 3D (three.js) | De UNIX a Linux |
 
+Las voces están en [`voz/`](voz/LEEME.md).
+
 ## Cómo se arman
 
 1. `npm i three@0.170.0 playwright`. Para el 6 y la música: `pip install bpy contourpy shapely numpy scipy pillow` (Python 3.13), FluidSynth y el banco FluidR3 GM.
