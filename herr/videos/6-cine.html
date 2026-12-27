@@ -3,11 +3,12 @@
 window.DUR = 17.4; const M = compas(72), T = (n) => M.b(n), J = (s, w = 300) => `${w} ${s}px Jost`, N = 417; let ult = -1, foto, gr;
 /* letra por letra, con desenfoque que se resuelve: título de tráiler */
 function titulo(s, y, tam, t, a, z, o = {}) { if (t < a || t > z) return; const sal = 1 - E.io(tr(t, z - .3, z)), sp = (o.sp ?? 1) + tr(t, a, z) * tam * .018; letra(g, J(tam, o.w || 300), sp); const w = g.measureText(s).width; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; let x = 540 - w / 2; [...s].forEach((c, i) => { const q = E.io(tr(t, a + i * .028, a + i * .028 + .5)); if (q > 0) { g.save(); g.globalAlpha = q * sal; g.fillStyle = o.c || '#F3F6FC'; g.shadowColor = o.gl || 'rgba(120,180,255,.55)'; g.shadowBlur = 26 * (1 - q) + 10; g.fillText(c, x, y + (1 - q) * 14); g.restore(); } x += g.measureText(c).width; }); }
-window.dibujar = async (t) => { g.setTransform(1, 0, 0, 1, 0, 0); const f = Math.min(N, Math.round(t * 24)) + 1; if (f !== ult) { foto = await img('cine/f/' + String(f).padStart(4, '0') + '.jpg'); ult = f; } g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(foto, 0, 0, W, H); const b = t / T(1);
+window.dibujar = async (t) => { g.setTransform(1, 0, 0, 1, 0, 0); let f = Math.min(N, Math.round(t * 24)) + 1; if (f > 320) f = Math.min(418, f + 13); // el logo ya viene encendiéndose cuando cae el golpe
+  if (f !== ult) { foto = await img('cine/f/' + String(f).padStart(4, '0') + '.jpg'); ult = f; } g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(foto, 0, 0, W, H); const b = t / T(1);
   // sombra suave detrás de la frase, para que siempre se lea
   if (b < 16) { const d = g.createLinearGradient(0, 1180, 0, 1920); d.addColorStop(0, 'rgba(2,4,10,0)'); d.addColorStop(.38, 'rgba(2,4,10,.72)'); d.addColorStop(1, 'rgba(2,4,10,.9)'); g.fillStyle = d; g.fillRect(0, 1180, W, 740); }
-  titulo('Detrás de cada clic', 1500, 104, t, T(.5), T(4) - .02); titulo('hay una infraestructura.', 1500, 92, t, T(4.3), T(8) - .02);
-  ['Servidores.', 'Redes.', 'Nube.'].forEach((s, i) => titulo(s, 1400 + i * 108, 92, t, T(8.25 + i), T(12) - .02, { w: i === 2 ? 400 : 300 })); titulo('Nosotros la cuidamos.', 1500, 104, t, T(12.4), T(16) - .02, { w: 400 });
+  titulo('Detrás de cada clic', 1572, 100, t, T(.5), T(4) - .02); titulo('hay una infraestructura.', 1572, 88, t, T(4.3), T(8) - .02);
+  ['Servidores.', 'Redes.', 'Nube.'].forEach((s, i) => titulo(s, 1378 + i * 104, 88, t, T(8.25 + i), T(12) - .02, { w: i === 2 ? 400 : 300 })); titulo('Nosotros la cuidamos.', 1572, 92, t, T(12.4), T(16) - .02, { w: 400 });
   titulo('2connecx.com', 1490, 78, t, T(17.4), 99, { w: 400, sp: 6 });
   // destellos de corte, viñeta, grano y fundidos
   const fl = [4, 8, 12, 16].reduce((m, x) => Math.max(m, t >= T(x) ? Math.exp(-(t - T(x)) * 13) * (x === 16 ? .5 : .16) : 0), 0); if (fl > .01) { g.fillStyle = `rgba(200,222,255,${fl})`; g.fillRect(0, 0, W, H); }
