@@ -5,7 +5,7 @@
    Cada cambio se aplica aquí de inmediato y entra a una fila; si no hay red, espera y se reintenta. Se mandan sólo los
    campos que cambiaron: si dos personas editan la misma tarea a la vez, se conservan los dos cambios. */
 import { nuevoId } from './modelo.js';
-export const COLECCIONES = ['proyectos', 'tareas', 'sprints', 'personas', 'comentarios', 'filtros'];
+export const COLECCIONES = ['proyectos', 'tareas', 'sprints', 'personas', 'comentarios', 'filtros', 'adjuntos'];
 const LL = '2cx.proyectos.v1', LL_COLA = '2cx.proyectos.cola';
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -105,9 +105,10 @@ export function crearAlmacen({ alCambiar, alEstado }){
     }
   }
   function hayLocal(){ try { const d = JSON.parse(localStorage.getItem(LL) || 'null'); return d && Object.keys(d.proyectos || {}).length ? { proyectos: Object.keys(d.proyectos).length, tareas: Object.keys(d.tareas || {}).length } : null; } catch (_) { return null; } }
-  async function subirLocal(){
+  /* pasar(adjunto): sube el archivo y regresa su ficha, o null si no se pudo; así no queda apuntado un archivo que no llegó */
+  async function subirLocal(pasar){
     const d = JSON.parse(localStorage.getItem(LL) || '{}');
-    for(const c of COLECCIONES) for(const x of Object.values(d[c] || {})) if(!mem[c].has(x.id)) poner(c, x);
+    for(const c of COLECCIONES) for(const x of Object.values(d[c] || {})) if(!mem[c].has(x.id)){ const y = c === 'adjuntos' ? await pasar(x) : x; if(y) poner(c, y); }
     if(await esperar(60000)) { localStorage.setItem(LL + '.subido', localStorage.getItem(LL)); localStorage.removeItem(LL); return true; }
     return false;
   }
@@ -140,7 +141,7 @@ function motorLocal(recibir){
 
 /* ---------------------------------------------------------------- la base de la intranet */
 function motorServidor(url, recibir, estado, vaciar){
-  let rev = 0, ocupado = false;
+  let rev = 0, ocupado = false, escritos = 0;
   async function pedir(q, cuerpo){
     const corte = new AbortController(), t = setTimeout(() => corte.abort(), 15000);
     let r;
@@ -157,7 +158,8 @@ function motorServidor(url, recibir, estado, vaciar){
   const tomar = (j) => { rev = j.rev; if(j.docs.length) recibir(j.docs); };
   async function sondear(){
     if(ocupado) return; ocupado = true;
-    try { let j; do { j = await pedir(`?desde=${rev}`); tomar(j); } while(j.mas); if(M.caido){ M.caido = false; estado('listo'); vaciar(); } }
+    /* si mientras contestaba se guardó algo mío, esa respuesta ya es vieja: aplicarla regresaría el cambio. Se tira y se pide otra vez. */
+    try { let j, e; do { e = escritos; j = await pedir(`?desde=${rev}`); if(e === escritos) tomar(j); } while(j.mas || e !== escritos); if(M.caido){ M.caido = false; estado('listo'); vaciar(); } }
     catch (e) { M.caido = true; estado(e.sesion ? 'sesion' : 'sin-conexion'); }
     finally { ocupado = false; }
   }
@@ -171,7 +173,7 @@ function motorServidor(url, recibir, estado, vaciar){
       document.addEventListener('visibilitychange', () => { if(!document.hidden) sondear(); });
       addEventListener('online', sondear);
     },
-    async enviar(ops){ await pedir('', { ops }); sondear(); },
+    async enviar(ops){ await pedir('', { ops }); escritos++; sondear(); },
     async numero(p, min, k){ const j = await pedir('', { numero: { p, min, k } }); return j.n; },
     async recargar(){ rev = 0; await sondear(); },
   };

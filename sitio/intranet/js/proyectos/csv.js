@@ -1,7 +1,7 @@
 /* Proyectos 2ConnecX — entrar y salir con CSV. Lee el CSV que exporta Jira (encabezados en inglés o en español) y
    cualquier otro con una columna de título. */
 import { sinAcentos } from './util.js';
-import { aDia, esDia } from './modelo.js';
+import { aDia, esDia, esHora } from './modelo.js';
 
 export function leerCsv(txt){
   txt = txt.replace(/^\uFEFF/, '');
@@ -47,6 +47,12 @@ export function fechaSuelta(s){
   if(m) return +m[2] > 12 ? armar(m[3], m[1], m[2]) : armar(m[3], m[2], m[1]);
   const d = new Date(s); return isNaN(d) ? null : aDia(d);
 }
+/* la hora que venga junto a la fecha. Jira pone 12:00 AM (o 0:00) cuando no hay hora: eso no es medianoche, es «sin hora» */
+export function horaSuelta(s){
+  const m = /[T ](\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?\s*(?:([ap])\.?\s*m\.?)?$/i.exec(String(s || '').trim()); if(!m) return null;
+  const h = `${String(m[3] ? +m[1] % 12 + (/p/i.test(m[3]) ? 12 : 0) : +m[1]).padStart(2, '0')}:${m[2]}`;
+  return esHora(h) && h !== '00:00' ? h : null;
+}
 const armar = (a, m, d) => { const x = `${a.length === 2 ? '20' + a : a}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`; return esDia(x) ? x : null; };
 
 /* de filas a renglones entendidos; no crea nada todavía: sirve para enseñar qué se va a importar */
@@ -62,7 +68,7 @@ export function entender(filas){
       titulo: v(f, 'titulo')[0] || '', clave: v(f, 'clave')[0] || '', idViejo: v(f, 'idViejo')[0] || '', tipo, estado, cat: v(f, 'categoria')[0] ? CAT(v(f, 'categoria')[0]) : CAT(estado),
       prioridad: PRIO[sinAcentos(v(f, 'prioridad')[0] || '')] || 'media', asignado: v(f, 'asignado')[0] || '', informador: v(f, 'informador')[0] || '', desc: v(f, 'desc')[0] || '',
       etiquetas: [...new Set(v(f, 'etiquetas').flatMap((e) => e.split(/[,;]\s*|\s+/)).filter(Boolean))], puntos: Number.isFinite(n) ? n : null,
-      vence: fechaSuelta(v(f, 'vence')[0]), inicio: fechaSuelta(v(f, 'inicio')[0]), creada: fechaSuelta(v(f, 'creada')[0]), terminada: fechaSuelta(v(f, 'terminada')[0]),
+      vence: fechaSuelta(v(f, 'vence')[0]), venceHora: horaSuelta(v(f, 'vence')[0]), inicio: fechaSuelta(v(f, 'inicio')[0]), inicioHora: horaSuelta(v(f, 'inicio')[0]), creada: fechaSuelta(v(f, 'creada')[0]), terminada: fechaSuelta(v(f, 'terminada')[0]),
       sprint: v(f, 'sprint').pop() || '', epica: v(f, 'epica'), epicaNombre: v(f, 'epicaNombre')[0] || '', comentarios: v(f, 'comentarios'),
     };
   }).filter((r) => r.titulo);

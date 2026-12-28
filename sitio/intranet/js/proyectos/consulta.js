@@ -4,7 +4,7 @@
    para quien ya viene con sus filtros hechos. analizar(texto) regresa { filtro(t, ctx), orden } o lanza un error en
    español que dice en dónde se atoró. */
 import { sinAcentos } from './util.js';
-import { PRIORIDADES, TIPOS, CATEGORIAS, hoy, masDias, lunes, diaDe, esDia, aDia } from './modelo.js';
+import { PRIORIDADES, TIPOS, CATEGORIAS, hoy, masDias, lunes, diaDe, esDia, aDia, esHora, instante, momento } from './modelo.js';
 
 const ALIAS = {
   proyecto: 'proyecto', project: 'proyecto', clave: 'clave', key: 'clave', issuekey: 'clave', issue: 'clave', id: 'clave',
@@ -89,7 +89,7 @@ export function analizar(texto){
     if(op === '~' || op === '!~') return (t, c) => contiene(t, campo, v, c) === (op === '~');
     if(FECHAS.has(campo)) fecha(v, falla);   // que avise de una fecha mal escrita desde ahora, no al filtrar
     else if(campo !== 'puntos' && campo !== 'prioridad' && campo !== 'clave') falla(`«${CAMPO_N[campo]}» no se compara con ${op}`);
-    return (t, c) => { const a = medir(t, campo, null, c), b = medir(t, campo, v, c); return a == null || b == null ? false : op === '>' ? a > b : op === '<' ? a < b : op === '>=' ? a >= b : a <= b; };
+    return (t, c) => { const b = medir(t, campo, v, c), a = medir(t, campo, null, c, b); return a == null || b == null ? false : op === '>' ? a > b : op === '<' ? a < b : op === '>=' ? a >= b : a <= b; };
   }
 
   let filtro = () => true; const orden = [];
@@ -112,10 +112,14 @@ function leer(t, campo, c){
   if(campo === 'texto') return [t.titulo, t.desc, c.clave(t), (t.etiquetas || []).join(' '), c.comentarios(t)].join(' ');
   return t[campo];
 }
-/* «-7d», «+2s» (semanas), «+1m» (meses), hoy(), inicioSemana(), 2026-12-31, 31/12/2026 */
+/* «-7d», «+2s» (semanas), «+1m» (meses), hoy(), inicioSemana(), 2026-12-31, 31/12/2026. Con hora regresa «2026-12-31T15:30»:
+   ahora(), "2026-12-31 15:30", "31/12/2026 3:30 pm" */
 export function fecha(v, falla){
   const s = sinAcentos(v).replace(/\(\)$/, '');
-  if(['hoy', 'now', 'today', 'startofday'].includes(s)) return hoy();
+  if(['hoy', 'today', 'startofday'].includes(s)) return hoy();
+  if(['ahora', 'now'].includes(s)) return instante();
+  const rel = /^(.+?)[t ]\s*(\d{1,2}):(\d{2})\s*(?:([ap])\.?\s*m\.?)?$/.exec(s);
+  if(rel){ const h = `${String(rel[4] ? +rel[2] % 12 + (rel[4] === 'p' ? 12 : 0) : +rel[2]).padStart(2, '0')}:${rel[3]}`, d = fecha(rel[1], falla); if(d && esHora(h)) return `${d.slice(0, 10)}T${h}`; }
   if(['manana', 'tomorrow'].includes(s)) return masDias(hoy(), 1);
   if(['ayer', 'yesterday'].includes(s)) return masDias(hoy(), -1);
   if(['iniciosemana', 'startofweek'].includes(s)) return lunes(hoy());
@@ -127,7 +131,7 @@ export function fecha(v, falla){
   if(esDia(s)) return s;
   const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
   if(m){ const x = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; if(esDia(x)) return x; }
-  if(falla) falla(`No entiendo la fecha «${v}». Usa 2026-12-31, hoy() o -7d`);
+  if(falla) falla(`No entiendo la fecha «${v}». Usa 2026-12-31, "2026-12-31 15:30", hoy(), ahora() o -7d`);
   return null;
 }
 function igual(t, campo, v, c){
@@ -146,7 +150,7 @@ function igual(t, campo, v, c){
   if(campo === 'categoria'){ const e = c.estado(t); return e.cat === n || sinAcentos(CATEGORIAS[e.cat]) === n || ({ done: 'hecho', 'to do': 'pendiente', 'in progress': 'curso' })[n] === e.cat; }
   if(campo === 'etiquetas') return (t.etiquetas || []).some((e) => sinAcentos(e) === n);
   if(campo === 'puntos') return t.puntos != null && +t.puntos === +n;
-  if(FECHAS.has(campo)){ const a = medir(t, campo, null, c); return a != null && a === fecha(v); }
+  if(FECHAS.has(campo)){ const b = fecha(v), a = medir(t, campo, null, c, b); return a != null && a === b; }
   if(campo === 'texto') return contiene(t, campo, v, c);
   return sinAcentos(leer(t, campo, c)) === n;
 }
@@ -158,9 +162,9 @@ const contiene = (t, campo, v, c) => {
   const x = leer(t, campo, c);
   return sinAcentos(Array.isArray(x) ? x.join(' ') : x ?? '').includes(n);
 };
-/* valor comparable: con v, el de la consulta; sin v, el de la tarea */
-function medir(t, campo, v, c){
-  if(FECHAS.has(campo)){ if(v != null) return fecha(v); const x = t[campo]; return x ? (x.length > 10 ? diaDe(x) : x) : null; }
+/* valor comparable: con v, el de la consulta; sin v, el de la tarea. Si la consulta trae hora (contra), la tarea también se mide con hora */
+function medir(t, campo, v, c, contra){
+  if(FECHAS.has(campo)){ if(v != null) return fecha(v); const x = t[campo], h = String(contra).includes('T'); return !x ? null : x.length > 10 ? (h ? instante(new Date(x)) : diaDe(x)) : h ? momento(t, campo) : x; }
   if(campo === 'prioridad'){ if(v == null) return PRIORIDADES[t.prioridad]?.v ?? null; const n = sinAcentos(v); return (PRIORIDADES[n] || PRIORIDADES[{ highest: 'urgente', high: 'alta', medium: 'media', low: 'baja' }[n]])?.v ?? null; }
   if(campo === 'clave'){ const k = v == null ? t.num : +String(v).split('-').pop(); return Number.isFinite(k) ? k : null; }
   const k = v == null ? t[campo] : v; return k == null || k === '' ? null : +k;
@@ -177,6 +181,7 @@ export function comparador(orden, c){
     if(campo === 'proyecto') return c.proyecto(t)?.nombre || null;
     if(campo === 'tipo') return TIPOS[t.tipo]?.n;
     if(campo === 'etiquetas') return (t.etiquetas || []).join(' ') || null;
+    if(campo === 'vence' || campo === 'inicio') return momento(t, campo);
     const x = t[campo]; return x === '' ? null : x ?? null;
   };
   return (a, b) => {

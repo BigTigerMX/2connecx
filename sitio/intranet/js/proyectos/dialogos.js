@@ -1,10 +1,11 @@
 /* Proyectos 2ConnecX — ventanas: crear tarea, proyecto, sprint, personas, importar, tiempo, enlazar, atajos.
    Se pintan una vez al abrir (no se repintan con los cambios de los demás: nadie quiere perder lo que lleva escrito). */
 import { h, ico, $, $$, pintar, avisar, recolocarAvisos, sinAcentos } from './util.js';
-import { TIPOS, PRIORIDADES, COLORES, ENLACES, CATEGORIAS, hoy, masDias, diasEntre, corta, sugerirClave, nuevoId, plural, aMinutos, deMinutos, ahora, deDia, esDia } from './modelo.js';
-import { S, proy, proyectos, tarea, tareasDe, claveT, personas, persona, epicasDe, etiquetasDe, activo, futuros, usaSprints, crearTarea, crearProyecto, borrarProyecto, sprint, iniciarSprint, cerrarSprint, enSprint, sumaPuntos, hecha, cambiar, registrarTiempo, tiempoDe, indexar } from './estado.js';
+import { TIPOS, PRIORIDADES, COLORES, ENLACES, CATEGORIAS, hoy, masDias, diasEntre, corta, sugerirClave, nuevoId, plural, aMinutos, deMinutos, ahora, deDia, esDia, conReloj, cuadrarFechas } from './modelo.js';
+import { S, proy, proyectos, tarea, tareasDe, claveT, personas, persona, epicasDe, etiquetasDe, activo, futuros, usaSprints, crearTarea, crearProyecto, borrarProyecto, sprint, iniciarSprint, cerrarSprint, enSprint, sumaPuntos, hecha, cambiar, registrarTiempo, tiempoDe, indexar, adjuntar } from './estado.js';
 import { retrato, tipoIco, insignia, iniciales } from './piezas.js';
 import { leerCsv, entender } from './csv.js';
+import { nombreDe, peso } from './adjuntos.js';
 import { sinAcentos as N } from './util.js';
 
 let alCerrar = null;
@@ -21,6 +22,10 @@ const pie = (texto, extra = '') => h`<footer class="px-mo__p">${extra}<span clas
 const op = (v, act, t) => h`<option value="${v}"${v === act ? ' selected' : ''}>${t}</option>`;
 const datos = (f) => Object.fromEntries(new FormData(f));
 const gente = (act) => h`<option value="">Nadie</option>${personas().map((p) => op(p.id, act, p.id === S.yo ? `${p.nombre} (yo)` : p.nombre))}`;
+/* día y hora juntos. La hora es opcional; si se pone sin día, se entiende que es hoy */
+const cuando = (n, c, v, ob = false) => h`<fieldset class="px-fh"><legend>${n}</legend><input type="date" name="${c}" class="px-campo" value="${v[c] || ''}" aria-label="${n}: día"${ob ? ' required' : ''}><input type="time" name="${c}Hora" class="px-campo" value="${v[`${c}Hora`] || ''}" aria-label="${n}: hora (opcional)"></fieldset>`;
+const horaSinDia = (f) => f.addEventListener('change', (e) => { const n = e.target.name || '', c = n.endsWith('Hora') && f.elements[n.slice(0, -4)]; if(c && e.target.value && !c.value){ const i = f.elements.inicio; c.value = c !== i && i.value > hoy() ? i.value : hoy(); } });
+const alReves = (x, a, b) => !!(x[a] && x[b]) && (x[b] < x[a] || x[a] === x[b] && !!x[`${a}Hora`] && !!x[`${b}Hora`] && x[`${b}Hora`] < x[`${a}Hora`]);
 const alEnviar = (d, hacer) => { const f = $('form', d); f.addEventListener('submit', async (e) => { e.preventDefault(); const b = $('[type=submit]', f); if(b.disabled) return; b.disabled = true; try { await hacer(datos(f), f); } catch (x) { console.error(x); avisar('No se pudo. Revisa tu conexión e inténtalo otra vez.', { malo: true }); } finally { b.disabled = false; } }); return f; };
 
 /* ---------- pregunta de sí o no */
@@ -33,27 +38,33 @@ export const confirmar = (titulo, texto, si, { peligro = true } = {}) => new Pro
 /* ---------- crear tarea */
 export function dlgCrear(d0 = {}){
   if(!proyectos().length) return dlgProyecto();
-  const pid = d0.proyecto || S.proy || proyectos()[0].id, otra = !!d0.otra, madre = d0.padre && tarea(d0.padre), tipo = d0.tipo || (madre ? 'subtarea' : 'tarea'), p = proy(pid), ep = epicasDe(pid), epica = tipo === 'epica';
+  const pid = d0.proyecto || S.proy || proyectos()[0].id, otra = !!d0.otra, madre = d0.padre && tarea(d0.padre), tipo = d0.tipo || (madre ? 'subtarea' : 'tarea'), p = proy(pid), ep = epicasDe(pid), epica = tipo === 'epica'; let arch = d0.archivos || [];
   const d = modal(madre ? `Subtarea de ${claveT(madre)}` : 'Crear', h`<form class="px-form" autocomplete="off"><div class="px-mo__c">
     ${madre ? '' : h`<div class="px-form__2"><label>Proyecto<select name="proyecto" class="px-campo">${proyectos().map((x) => op(x.id, pid, `${x.nombre} (${x.clave})`))}</select></label><fieldset class="px-tipos"><legend>Tipo</legend>${['tarea', 'historia', 'error', 'epica'].map((x) => h`<label title="${TIPOS[x].n}"><input type="radio" name="tipo" value="${x}"${x === tipo ? ' checked' : ''}><span>${tipoIco(x)}${TIPOS[x].n}</span></label>`)}</fieldset></div>`}
     <label>Título<textarea name="titulo" class="px-campo" rows="2" maxlength="300" required autofocus placeholder="${epica ? 'El objetivo grande, por ejemplo: Portal de clientes' : 'Qué hay que hacer'}">${d0.titulo || ''}</textarea></label>
     <label>Descripción<textarea name="desc" class="px-campo" rows="4" placeholder="Contexto, ligas, cómo se sabe que quedó. Acepta listas y casillas: - [ ] paso">${d0.desc || ''}</textarea></label>
     <div class="px-form__2"><label>Responsable<select name="asignado" class="px-campo">${gente(d0.asignado || '')}</select></label><label>Prioridad<select name="prioridad" class="px-campo">${Object.entries(PRIORIDADES).map(([k, x]) => op(k, d0.prioridad || 'media', x.n))}</select></label>
       ${epica || madre ? '' : h`<label>Épica<select name="epica" class="px-campo"><option value="">Ninguna</option>${ep.map((e) => op(e.id, d0.epica || '', e.titulo))}</select></label>`}${!epica && !madre && usaSprints(p) ? h`<label>Sprint<select name="sprint" class="px-campo"><option value="">Backlog</option>${[activo(pid), ...futuros(pid)].filter(Boolean).map((s) => op(s.id, d0.sprint ?? (S.vista === 'tablero' ? activo(pid)?.id : ''), s.nombre + (s.estado === 'activo' ? ' (en marcha)' : '')))}</select></label>` : ''}
-      <label>Inicio<input type="date" name="inicio" class="px-campo" value="${d0.inicio || ''}"></label><label>Vence<input type="date" name="vence" class="px-campo" value="${d0.vence || ''}"></label>
+      ${cuando('Inicio', 'inicio', d0)}${cuando('Vence', 'vence', d0)}
       ${epica ? '' : h`<label>Puntos<input name="puntos" class="px-campo" inputmode="decimal" pattern="[0-9]+([.,][0-9]+)?" title="Un número" placeholder="Sin estimar" value="${d0.puntos ?? ''}"></label>`}<label>Etiquetas<input name="etiquetas" class="px-campo" list="px-etq-l" placeholder="Separadas por coma" value="${(d0.etiquetas || []).join(', ')}"><datalist id="px-etq-l">${etiquetasDe(pid).map((x) => h`<option value="${x}"></option>`)}</datalist></label></div>
-    </div>${pie('Crear', madre ? '' : h`<label class="px-check"><input type="checkbox" name="otra"${otra ? ' checked' : ''}>Crear otra después</label>`)}</form>`, { ancho: 640 });
+    ${S.arch?.falta ? '' : h`<div class="px-adj"><ul class="px-adj__l" id="px-cr-a"></ul><div class="px-adj__p"><label class="px-poner px-poner--chico">${ico('clip')}Adjuntar archivos<input type="file" multiple id="px-cr-f"></label><span class="px-suave px-solo-esc">o suéltalos aquí, o pega una captura</span></div></div>`}
+    </div>${pie('Crear', madre ? '' : h`<label class="px-check"><input type="checkbox" name="otra"${otra ? ' checked' : ''}>Crear otra después</label>`)}</form>`, { ancho: 680 });
   const f = alEnviar(d, async (x) => {
     if(!x.titulo.trim()) return;
-    if(x.inicio && x.vence && x.vence < x.inicio) return avisar('La fecha en que vence es anterior a la de inicio.', { malo: true });
+    if(alReves(x, 'inicio', 'vence')) return avisar('Vence antes de empezar. Revisa el día y la hora.', { malo: true });
     const n = { ...x, proyecto: madre ? madre.proyecto : x.proyecto, tipo: madre ? 'subtarea' : x.tipo, padre: madre?.id, estado: d0.estado, puntos: x.puntos ? parseFloat(x.puntos.replace(',', '.')) : null, etiquetas: etqs(x.etiquetas) };
     const t = await crearTarea(n);
     indexar();
     avisar(`${claveT(t)} creada`);
-    if(x.otra) dlgCrear({ ...d0, proyecto: x.proyecto, tipo: x.tipo, epica: x.epica, sprint: x.sprint, asignado: x.asignado, prioridad: x.prioridad, otra: true }); else cerrarModal();
+    if(arch.length) adjuntar(tarea(t.id), arch.map((a) => a.f), { pegado: true });   // suben solos mientras se sigue trabajando
+    if(x.otra) dlgCrear({ ...d0, proyecto: x.proyecto, tipo: x.tipo, epica: x.epica, sprint: x.sprint, asignado: x.asignado, prioridad: x.prioridad, otra: true, archivos: [] }); else cerrarModal();
   });
+  horaSinDia(f);
+  const pintaArch = () => pintar($('#px-cr-a', d), arch.map((a, i) => h`<li data-k="${a.k}"><span class="px-adj__c"><span>${ico('clip')}</span></span><span class="px-adj__n"><span>${a.n}</span><small>${peso(a.f.size)}</small></span><button type="button" class="px-bi" data-x="${i}" aria-label="Quitar ${a.n}">${ico('cerrar')}</button></li>`));
+  f._archivos = (l, pegado = false) => { arch = [...arch, ...[...l].map((x) => ({ k: nuevoId('f'), f: x, n: nombreDe(x, pegado) }))]; pintaArch(); };
+  if(!S.arch?.falta){ pintaArch(); $('#px-cr-f', d).onchange = (e) => { f._archivos(e.target.files); e.target.value = ''; }; $('#px-cr-a', d).onclick = (e) => { const b = e.target.closest('[data-x]'); if(b){ arch = arch.filter((_, i) => i !== +b.dataset.x); pintaArch(); } }; }
   // cambiar de proyecto o de tipo cambia qué se puede llenar: se vuelve a pintar con lo que ya se escribió
-  f.addEventListener('change', (e) => { if(e.target.name === 'proyecto' || e.target.name === 'tipo' && (e.target.value === 'epica') !== epica){ const x = datos(f); dlgCrear({ ...d0, ...x, etiquetas: etqs(x.etiquetas), ...(e.target.name === 'proyecto' ? { epica: '', sprint: undefined, estado: undefined } : {}) }); } });
+  f.addEventListener('change', (e) => { if(e.target.name === 'proyecto' || e.target.name === 'tipo' && (e.target.value === 'epica') !== epica){ const x = datos(f); dlgCrear({ ...d0, ...x, archivos: arch, etiquetas: etqs(x.etiquetas), ...(e.target.name === 'proyecto' ? { epica: '', sprint: undefined, estado: undefined } : {}) }); } });
   f.addEventListener('keydown', (e) => { if(e.key === 'Enter' && (e.ctrlKey || e.metaKey || e.target.name === 'titulo' && !e.shiftKey)){ e.preventDefault(); f.requestSubmit(); } });
 }
 export const etqs = (s) => [...new Set(String(s || '').split(/[,;]/).map((x) => x.trim().slice(0, 40)).filter(Boolean))];
@@ -110,12 +121,12 @@ export function dlgSprint(s, iniciar){
   const l = enSprint(s.id), ini = s.inicio || hoy(), dur = s.inicio && s.fin ? diasEntre(s.inicio, s.fin) + 1 : 14;
   const d = modal(iniciar ? `Iniciar ${s.nombre}` : `Editar ${s.nombre}`, h`<form class="px-form" autocomplete="off"><div class="px-mo__c">${iniciar ? h`<p>Entran ${plural(l.length, 'tarea', 'tareas')}${sumaPuntos(l) ? ` (${plural(sumaPuntos(l), 'punto', 'puntos')})` : ''}.</p>` : ''}
     <label>Nombre<input name="nombre" class="px-campo" required maxlength="50" value="${s.nombre}"></label><label>Meta<input name="meta" class="px-campo" maxlength="160" placeholder="Qué queremos tener listo al terminar" value="${s.meta || ''}"${iniciar ? ' autofocus' : ''}></label>
-    <div class="px-form__3"><label>Dura<select name="dur" class="px-campo">${[[7, '1 semana'], [14, '2 semanas'], [21, '3 semanas'], [28, '4 semanas'], [0, 'Otra']].map(([v, n]) => op(String(v), String([7, 14, 21, 28].includes(dur) ? dur : 0), n))}</select></label><label>Empieza<input type="date" name="inicio" class="px-campo" required value="${ini}"></label><label>Termina<input type="date" name="fin" class="px-campo" required value="${s.fin || masDias(ini, dur - 1)}"></label></div></div>${pie(iniciar ? 'Iniciar sprint' : 'Guardar')}</form>`);
+    <label>Dura<select name="dur" class="px-campo">${[[7, '1 semana'], [14, '2 semanas'], [21, '3 semanas'], [28, '4 semanas'], [0, 'Otra']].map(([v, n]) => op(String(v), String([7, 14, 21, 28].includes(dur) ? dur : 0), n))}</select></label><div class="px-form__2">${cuando('Empieza', 'inicio', { ...s, inicio: ini }, true)}${cuando('Termina', 'fin', { ...s, fin: s.fin || masDias(ini, dur - 1) }, true)}</div></div>${pie(iniciar ? 'Iniciar sprint' : 'Guardar')}</form>`, { ancho: 680 });
   const f = $('form', d), e = f.elements;
   f.addEventListener('change', (ev) => { if(ev.target === e.fin) e.dur.value = String([7, 14, 21, 28].find((x) => x === diasEntre(e.inicio.value, e.fin.value) + 1) || 0); else if(+e.dur.value && e.inicio.value) e.fin.value = masDias(e.inicio.value, +e.dur.value - 1); });
   alEnviar(d, async (x) => {
-    if(x.fin < x.inicio) return avisar('El sprint termina antes de empezar. Revisa las fechas.', { malo: true });
-    const b = { nombre: x.nombre.trim(), meta: x.meta.trim(), inicio: x.inicio, fin: x.fin };
+    if(alReves(x, 'inicio', 'fin')) return avisar('El sprint termina antes de empezar. Revisa el día y la hora.', { malo: true });
+    const b = { nombre: x.nombre.trim(), meta: x.meta.trim(), inicio: x.inicio, inicioHora: x.inicioHora || null, fin: x.fin, finHora: x.finHora || null };
     if(iniciar){ iniciarSprint(s, b); S.vista = 'tablero'; avisar(`${b.nombre} está en marcha`); } else { S.alm.parchar('sprints', s.id, b); avisar('Sprint guardado'); }
     cerrarModal();
   });
@@ -189,6 +200,11 @@ export function dlgEnlazar(t){
   });
 }
 
+/* ---------- ver una imagen en grande */
+export function dlgVer(a, url, quien){
+  modal(a.nombre, h`<div class="px-mo__c px-visor"><img src="${url}" alt="${a.nombre}"></div><footer class="px-mo__p"><span class="px-suave">${peso(a.peso)} · ${quien}</span><span class="px-hueco"></span><button type="button" class="px-b px-b--lleno" data-a="bajar-adjunto" data-id="${a.id}">${ico('bajar')}<span>Descargar</span></button></footer>`, { ancho: 1180 });
+}
+
 /* ---------- importar: CSV (el de Jira u otro) y respaldo JSON */
 export function dlgImportar(){
   const d = modal('Importar', h`<div class="px-mo__c"><p>Trae tareas de un <b>CSV</b> (el que exporta Jira funciona tal cual, o uno de Excel con una columna «Título») o restaura un <b>respaldo</b> de Proyectos (.json).</p><label class="px-suelta" id="px-suelta">${ico('subir')}<b>Elige el archivo o suéltalo aquí</b><input type="file" id="px-archivo" accept=".csv,.json,text/csv,application/json"></label><div id="px-previa"></div></div>`, { ancho: 640 });
@@ -201,14 +217,16 @@ export function dlgImportar(){
     if(j.app !== 'proyectos-2connecx' || !j.datos) return avisar('Ese archivo no es un respaldo de Proyectos.', { malo: true });
     const n = (c) => (j.datos[c] || []).filter((x) => x && /^[A-Za-z0-9_-]{1,64}$/.test(x.id)).length;
     pintar($('#px-previa', d), h`<div class="px-previa"><p>Respaldo del ${corta(j.fecha.slice(0, 10))}: <b>${plural(n('proyectos'), 'proyecto', 'proyectos')}</b>, <b>${plural(n('tareas'), 'tarea', 'tareas')}</b> y ${plural(n('comentarios'), 'comentario', 'comentarios')}. Lo que ya exista con el mismo folio interno se reemplaza por lo del respaldo.</p><button type="button" class="px-b px-b--lleno" id="px-ya"><span>Restaurar</span></button></div>`);
-    $('#px-ya', d).onclick = async (e) => { e.currentTarget.disabled = true; for(const c of ['proyectos', 'personas', 'sprints', 'tareas', 'comentarios', 'filtros']) for(const x of j.datos[c] || []) if(x && /^[A-Za-z0-9_-]{1,64}$/.test(x.id)) S.alm.poner(c, x); const p = j.datos.proyectos?.[0]; if(p) S.proy = p.id; await S.alm.esperar(60000); cerrarModal(); avisar('Respaldo restaurado'); };
+    $('#px-ya', d).onclick = async (e) => { e.currentTarget.disabled = true; for(const c of ['proyectos', 'personas', 'sprints', 'tareas', 'comentarios', 'filtros']) for(const x of j.datos[c] || []) if(x && /^[A-Za-z0-9_-]{1,64}$/.test(x.id)) S.alm.poner(c, x);
+      let no = 0; for(const x of j.datos.adjuntos || []) if(x && /^[A-Za-z0-9_-]{8,64}$/.test(x.id)){ if(await S.arch.existe(x).catch(() => false)) S.alm.poner('adjuntos', x); else no++; }   // el respaldo trae la lista, no los archivos
+      const p = j.datos.proyectos?.[0]; if(p) S.proy = p.id; await S.alm.esperar(60000); cerrarModal(); avisar(no ? `Respaldo restaurado, sin ${plural(no, 'archivo que ya no está', 'archivos que ya no están')}` : 'Respaldo restaurado'); };
   }
   function previa(txt, nombre){
     const { reng, sinUsar, error } = entender(leerCsv(txt)); if(error) return avisar(error, { malo: true }); if(!reng.length) return avisar('El archivo no trae tareas.', { malo: true });
     const pre = (reng.find((r) => r.clave)?.clave || '').split('-')[0], ya = proyectos().find((p) => p.clave === pre), est = [...new Set(reng.map((r) => r.estado).filter(Boolean))], quien = [...new Set(reng.flatMap((r) => [r.asignado, r.informador]).filter(Boolean))], nuevos = quien.filter((q) => !buscaPersona(q));
     pintar($('#px-previa', d), h`<form class="px-previa px-form"><p><b>${plural(reng.length, 'tarea', 'tareas')}</b> en «${nombre}»${est.length ? h`, con los estados ${est.slice(0, 6).join(', ')}` : ''}.</p><label>Ponerlas en<select name="a" class="px-campo">${pre && !ya ? h`<option value="nuevo">Un proyecto nuevo (${pre})</option>` : h`<option value="nuevo">Un proyecto nuevo</option>`}${proyectos().map((p) => op(p.id, ya?.id || (pre ? '' : S.proy), p.nombre))}</select></label>
       ${nuevos.length ? h`<p class="px-suave">Se agregan a Personas: ${nuevos.slice(0, 8).join(', ')}${nuevos.length > 8 ? ` y ${nuevos.length - 8} más` : ''}.</p>` : ''}${sinUsar.length ? h`<p class="px-suave">No se usan estas columnas: ${sinUsar.slice(0, 10).join(', ')}${sinUsar.length > 10 ? '…' : ''}.</p>` : ''}
-      <div class="px-datos__c"><table class="px-tabla px-tabla--p"><thead><tr><th>Título</th><th>Tipo</th><th>Estado</th><th>Responsable</th><th>Vence</th></tr></thead><tbody>${reng.slice(0, 5).map((r) => h`<tr><td>${r.titulo}</td><td>${TIPOS[r.tipo].n}</td><td>${r.estado || 'Por hacer'}</td><td>${r.asignado}</td><td>${r.vence ? corta(r.vence) : ''}</td></tr>`)}</tbody></table></div><button type="submit" class="px-b px-b--lleno"><span>Importar ${plural(reng.length, 'tarea', 'tareas')}</span></button></form>`);
+      <div class="px-datos__c"><table class="px-tabla px-tabla--p"><thead><tr><th>Título</th><th>Tipo</th><th>Estado</th><th>Responsable</th><th>Vence</th></tr></thead><tbody>${reng.slice(0, 5).map((r) => h`<tr><td>${r.titulo}</td><td>${TIPOS[r.tipo].n}</td><td>${r.estado || 'Por hacer'}</td><td>${r.asignado}</td><td>${r.vence ? conReloj(r.vence, r.venceHora) : ''}</td></tr>`)}</tbody></table></div><button type="submit" class="px-b px-b--lleno"><span>Importar ${plural(reng.length, 'tarea', 'tareas')}</span></button></form>`);
     $('#px-previa form', d).onsubmit = async (e) => { e.preventDefault(); const b = $('[type=submit]', e.target); b.disabled = true; pintar(b, h`<span>Importando…</span>`); const n = await importar(reng, e.target.elements.a.value, pre, nombre); cerrarModal(); avisar(`${plural(n, 'tarea importada', 'tareas importadas')}`); };
   }
 }
@@ -227,7 +245,7 @@ async function importar(reng, a, pre, archivo){
   let sig = faltan ? await S.alm.numero(base.id, alto, faltan) : 0, ord = Math.max(0, ...lista.map((t) => t.orden || 0));
   const por = {}, mes = (d, hr) => { const x = deDia(d); x.setHours(hr); return x.toISOString(); }, ts = reng.map((r, i) => {
     const e = est[N(r.estado || '')], creada = r.creada ? mes(r.creada, 9) : ahora(), hechaEn = e.cat === 'hecho' ? (r.terminada ? mes(r.terminada, 18) : ahora()) : null, t = { id: nuevoId('t') + i.toString(36), proyecto: base.id, num: conserva[i] || sig++, tipo: r.tipo === 'subtarea' ? 'subtarea' : r.tipo, titulo: r.titulo.slice(0, 300), desc: r.desc, estado: e.id, prioridad: r.prioridad, etiquetas: r.etiquetas, orden: (ord += 1024), creada, actualizada: ahora(), historial: [{ f: creada, q: id[r.informador] || S.yo, c: 'creada' }, ...(hechaEn ? [{ f: hechaEn, q: id[r.asignado] || S.yo, c: 'estado', de: col[0].id, a: e.id }] : [])] };
-    for(const [k, v] of Object.entries({ asignado: id[r.asignado], informador: id[r.informador] || S.yo, puntos: r.puntos, vence: r.vence, inicio: r.inicio, sprint: r.tipo === 'epica' || r.tipo === 'subtarea' ? null : spr[r.sprint], terminada: hechaEn, empezada: e.cat !== 'pendiente' ? creada : null, origen: r.clave && conserva[i] === 0 ? r.clave : null, color: r.tipo === 'epica' ? COLORES[i % COLORES.length] : null })) if(v != null && v !== '') t[k] = v;
+    for(const [k, v] of Object.entries({ asignado: id[r.asignado], informador: id[r.informador] || S.yo, puntos: r.puntos, ...cuadrarFechas({}, { inicio: r.inicio, inicioHora: r.inicioHora, vence: r.vence, venceHora: r.venceHora }), sprint: r.tipo === 'epica' || r.tipo === 'subtarea' ? null : spr[r.sprint], terminada: hechaEn, empezada: e.cat !== 'pendiente' ? creada : null, origen: r.clave && conserva[i] === 0 ? r.clave : null, color: r.tipo === 'epica' ? COLORES[i % COLORES.length] : null })) if(v != null && v !== '') t[k] = v;
     if(r.clave) por[r.clave] = t; if(r.idViejo) por[r.idViejo] = t; return t;
   });
   ts.forEach((t, i) => { const m = reng[i].epica.map((x) => por[x]).find((x) => x && x !== t); if(t.tipo === 'subtarea'){ if(m && m.tipo !== 'subtarea') t.padre = m.id; else t.tipo = 'tarea'; } else if(m?.tipo === 'epica' && t.tipo !== 'epica') t.epica = m.id; });
@@ -238,5 +256,5 @@ async function importar(reng, a, pre, archivo){
 
 /* ---------- ayuda */
 export const dlgAtajos = () => modal('Atajos del teclado', h`<div class="px-mo__c"><dl class="px-atajos">${[['C', 'Crear una tarea'], ['/', 'Buscar en todos los proyectos'], ['1 a 7', 'Cambiar de vista'], ['0', 'Para ti'], ['Mayús + ← →', 'Pasar la tarjeta elegida a la columna de al lado'], ['Mayús + ↑ ↓', 'Subirla o bajarla de lugar'], ['Ctrl + Enter', 'Guardar el comentario o la descripción'], ['Esc', 'Cerrar lo que esté abierto'], ['?', 'Ver esta lista']].map(([k, n]) => h`<div><dt><kbd>${k}</kbd></dt><dd>${n}</dd></div>`)}</dl></div>`, { ancho: 520 });
-export const dlgConsulta = () => modal('Cómo se escribe una búsqueda', h`<div class="px-mo__c px-txt"><p>Se arma con <b>campo</b>, <b>comparación</b> y <b>valor</b>, y se une con <code>y</code>, <code>o</code>, <code>no</code> y paréntesis.</p><ul class="px-ejem">${['asignado = yo y categoría != hecho', 'prioridad >= alta y vence <= +7d', 'texto ~ "correo" o etiqueta = urgente', 'estado en ("En curso", "En revisión") ordenar por prioridad desc', 'asignado es vacío y creada >= -14d'].map((q) => h`<li><button type="button" class="px-liga" data-a="usar-filtro" data-q="${q}">${q}</button></li>`)}</ul><p><b>Campos:</b> estado, categoría (pendiente, curso, hecho), asignado, informador, prioridad, tipo, etiqueta, épica, sprint, puntos, vence, inicio, creada, actualizada, terminada, texto, título, clave y proyecto.</p><p><b>Fechas:</b> <code>hoy()</code>, <code>-7d</code>, <code>+2s</code> (semanas), <code>finSemana()</code>, <code>finMes()</code> o <code>2026-12-31</code>.</p><p class="px-suave">Si ya tienes búsquedas escritas en inglés, pégalas tal cual: <code>assignee = currentUser() AND status != Done ORDER BY due</code> también funciona.</p></div>`, { ancho: 640 });
+export const dlgConsulta = () => modal('Cómo se escribe una búsqueda', h`<div class="px-mo__c px-txt"><p>Se arma con <b>campo</b>, <b>comparación</b> y <b>valor</b>, y se une con <code>y</code>, <code>o</code>, <code>no</code> y paréntesis.</p><ul class="px-ejem">${['asignado = yo y categoría != hecho', 'prioridad >= alta y vence <= +7d', 'texto ~ "correo" o etiqueta = urgente', 'estado en ("En curso", "En revisión") ordenar por prioridad desc', 'asignado es vacío y creada >= -14d'].map((q) => h`<li><button type="button" class="px-liga" data-a="usar-filtro" data-q="${q}">${q}</button></li>`)}</ul><p><b>Campos:</b> estado, categoría (pendiente, curso, hecho), asignado, informador, prioridad, tipo, etiqueta, épica, sprint, puntos, vence, inicio, creada, actualizada, terminada, texto, título, clave y proyecto.</p><p><b>Fechas:</b> <code>hoy()</code>, <code>-7d</code>, <code>+2s</code> (semanas), <code>finSemana()</code>, <code>finMes()</code> o <code>2026-12-31</code>. Con hora: <code>ahora()</code> o <code>"2026-12-31 15:30"</code>.</p><p class="px-suave">Si ya tienes búsquedas escritas en inglés, pégalas tal cual: <code>assignee = currentUser() AND status != Done ORDER BY due</code> también funciona.</p></div>`, { ancho: 640 });
 export { insignia, iniciales, sprint, ENLACES };

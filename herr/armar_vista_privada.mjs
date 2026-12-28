@@ -1,5 +1,6 @@
 // Arma «Proyectos» en un solo archivo HTML para la vista privada en claude.ai: el mismo código de la intranet, con los
-// estilos, las fotos y el logo adentro. Allá guarda en la base compartida de esa vista, no en Cloudflare.
+// estilos, las fotos y el logo adentro. Allá guarda en la base compartida de esa vista, no en Cloudflare. Al publicarla se
+// declaran db, downloads, ui y assets (este último es el de los archivos adjuntos).
 //   ESBUILD=ruta/a/esbuild node herr/armar_vista_privada.mjs salida.html      (sin ESBUILD usa npx)
 import { execFileSync } from 'node:child_process'; import { readFileSync, writeFileSync } from 'node:fs'; import vm from 'node:vm';
 const R = new URL('../sitio/', import.meta.url).pathname, salida = process.argv[2];

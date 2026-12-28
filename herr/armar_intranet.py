@@ -13,7 +13,7 @@ SITIO = RAIZ / 'sitio'
 DEST = SITIO / 'intranet'
 ICO = json.loads((Path(__file__).parent / 'iconos-intranet.json').read_text())
 SPRITE = (Path(__file__).parent / 'sprite.html').read_text()
-V = 'i6'
+V = 'i7'
 WA = 'https://wa.me/525583303525'
 
 # Datos del equipo: organigrama que mandó el cliente el 15-dic-2026 (versión en inglés y en español).
@@ -175,7 +175,7 @@ def inicio():
 
 # ------------------------------------------------------------------ proyectos (tablero de tareas)
 # La herramienta vive en js/proyectos/ y proyectos.css; aquí sólo se arma la página. Sin fondo animado: es una pantalla
-# para trabajar todo el día. Los datos se guardan con functions/intranet/api/proyectos.js (Cloudflare D1).
+# para trabajar todo el día. Los datos se guardan con functions/intranet/api/proyectos.js (Cloudflare D1) y los archivos con archivos.js (R2).
 def proyectos():
     html = (cabeza('Proyectos', 'Proyectos y tareas del equipo de 2ConnecX.', f'\n<link rel="stylesheet" href="proyectos.css?v={V}">') + f'''
 <body data-page="intranet" data-seccion="proyectos">

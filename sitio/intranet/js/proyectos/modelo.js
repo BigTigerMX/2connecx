@@ -48,6 +48,28 @@ export const conHora = (iso) => fHora.format(new Date(iso));
 const fMesC = new Intl.DateTimeFormat('es-MX', { month: 'short' });
 export const mesCorto = (s, anio = true) => { const d = deDia(s), t = fMesC.format(d).replace('.', ''); return `${t[0].toUpperCase()}${t.slice(1)}${anio ? ` ${d.getFullYear()}` : ''}`; };
 export const mesDe = (s) => { const t = fMes.format(deDia(s)); return t[0].toUpperCase() + t.slice(1); };
+/* ---------- hora: «15:30», opcional. Va en su propio campo (vence y venceHora): lo que se acomoda por día —calendario,
+   cronograma, reportes— no se entera, y una tarea sin hora vale para todo el día. */
+const fReloj = F({ hour: 'numeric', minute: '2-digit' });
+export const esHora = (s) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s || '');
+export const horaCorta = (s) => fReloj.format(new Date(2000, 0, 1, +s.slice(0, 2), +s.slice(3)));
+export const horaMini = (s) => horaCorta(s).replace(':00', '');
+export const conReloj = (dia, hora) => `${corta(dia)}${hora ? `, ${horaCorta(hora)}` : ''}`;
+export const instante = (d = new Date()) => `${aDia(d)}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+/* fecha y hora en un solo texto que se compara. Sin hora, empieza con el día y vence cuando el día termina. */
+export const momento = (t, campo) => (t[campo] ? `${t[campo]}T${t[`${campo}Hora`] || (campo === 'inicio' ? '00:00' : '24:00')}` : null);
+export const yaVencio = (t) => !!t.vence && momento(t, 'vence') < instante();
+/* que nunca termine antes de empezar: si se movió el inicio, empuja al final; si se movió el final, jala al inicio */
+const FH = ['inicio', 'inicioHora', 'vence', 'venceHora'];
+export function cuadrarFechas(t, p){
+  if(!FH.some((c) => c in p)) return p;
+  const r = Object.fromEntries(FH.map((c) => [c, (c in p ? p[c] : t[c]) || null])), manda = ('inicio' in p || 'inicioHora' in p) && !('vence' in p || 'venceHora' in p);
+  if(r.inicio && r.vence && r.inicio > r.vence){ if(manda) r.vence = r.inicio; else r.inicio = r.vence; }
+  if(!r.inicio) r.inicioHora = null;
+  if(!r.vence) r.venceHora = null;
+  if(r.inicio === r.vence && r.inicioHora && r.venceHora && r.inicioHora > r.venceHora){ if(manda) r.venceHora = r.inicioHora; else r.inicioHora = r.venceHora; }
+  return { ...p, ...r };
+}
 export function hace(iso){
   const s = (Date.now() - new Date(iso)) / 1000;
   if(s < 60) return 'hace un momento';
@@ -58,9 +80,9 @@ export function hace(iso){
 }
 export function vencimiento(t, hecha){
   if(!t.vence) return null;
-  const d = diasEntre(hoy(), t.vence);
-  if(hecha) return { t: corta(t.vence), c: '' };
-  return d < 0 ? { t: d === -1 ? 'Venció ayer' : `Venció hace ${-d} d`, c: 'es-tarde' } : d === 0 ? { t: 'Hoy', c: 'es-hoy' } : d === 1 ? { t: 'Mañana', c: 'es-hoy' } : { t: corta(t.vence), c: '' };
+  const d = diasEntre(hoy(), t.vence), h = t.venceHora ? `, ${horaCorta(t.venceHora)}` : '';
+  if(hecha) return { t: corta(t.vence) + h, c: '' };
+  return d < 0 ? { t: d === -1 ? 'Venció ayer' : `Venció hace ${-d} d`, c: 'es-tarde' } : d === 0 ? (yaVencio(t) ? { t: `Venció hoy${h}`, c: 'es-tarde' } : { t: `Hoy${h}`, c: 'es-hoy' }) : d === 1 ? { t: `Mañana${h}`, c: 'es-hoy' } : { t: corta(t.vence) + h, c: '' };
 }
 
 /* ---------- orden: cada tarea trae un número; para meterla entre dos se usa el punto medio, así mover una tarjeta

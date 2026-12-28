@@ -1,13 +1,14 @@
 /* Proyectos 2ConnecX — arranque, navegación y acciones. La pantalla se pinta completa desde el estado (S) y los clics
    llegan aquí por data-a (clic), data-c (cambio) y data-i (al escribir). */
 import { $, $$, h, ico, pintar, sprite, menu, cerrarMenu, hayMenu, avisar, recolocarAvisos, copiar, sinAcentos } from './util.js';
-import { TIPOS, PRIORIDADES, COLORES, hoy, masDias, diasEntre, corta, deDia, aDia, plural, porOrden, ahora, deMinutos, masMeses, horasDelMes } from './modelo.js';
+import { TIPOS, PRIORIDADES, COLORES, hoy, masDias, diasEntre, corta, deDia, aDia, plural, porOrden, ahora, deMinutos, masMeses, horasDelMes, conReloj, horaCorta } from './modelo.js';
 import { crearAlmacen } from './almacen.js';
 import { arrastrable } from './arrastre.js';
 import { escucharGraficas, limpiarGraficas, cerrarGlobo } from './graficas.js';
 import { tocarCasilla } from './texto.js';
 import { hacerCsv } from './csv.js';
-import { S, guardarUi, leerUi, indexar, filtroVacio, proy, proyectos, tarea, tareasDe, hijosDe, claveT, quitarTiempo, hecha, colDe, sprint, activo, futuros, epicasDe, etiquetasDe, usaSprints, persona, personas, primerNombre, buscable, bloqueadaPor, cambiar, cambiarConAviso, crearTarea, borrarTarea, ordenPara, crearSprint, enSprint, comentar, comDe } from './estado.js';
+import { abrirArchivos, pasarDeLocal, esImagen, seVe } from './adjuntos.js';
+import { S, guardarUi, leerUi, indexar, filtroVacio, proy, proyectos, tarea, tareasDe, hijosDe, claveT, quitarTiempo, hecha, colDe, sprint, activo, futuros, epicasDe, etiquetasDe, usaSprints, persona, personas, primerNombre, buscable, bloqueadaPor, cambiar, cambiarConAviso, crearTarea, borrarTarea, ordenPara, crearSprint, enSprint, comentar, comDe, adjDe, adjuntar, quitarAdjunto, quitarAdjuntos } from './estado.js';
 import { avatar, retrato, anillo, tipoIco, prioIco, insignia, vacio, boton } from './piezas.js';
 import * as V from './vistas.js';
 import { ficha } from './ficha.js';
@@ -57,8 +58,8 @@ function lateral(){
     <div class="px-lat__f">${proy() ? h`<button type="button" class="px-lat__b px-solo-cel" data-a="ajustes-proyecto" data-id="${S.proy}">${ico('ajustes')}<span>Ajustes de ${proy().nombre}</span></button>` : ''}<button type="button" class="px-lat__b" data-a="personas">${ico('personas')}<span>Personas</span></button><button type="button" class="px-lat__b" data-a="importar">${ico('subir')}<span>Importar</span></button><button type="button" class="px-lat__b" data-a="respaldo">${ico('bajar')}<span>Descargar respaldo</span></button><button type="button" class="px-lat__b px-solo-esc" data-a="atajos">${ico('ayuda')}<span>Atajos</span></button>${guardado()}</div></div>`;
 }
 function guardado(){
-  const e = S.alm.estado, m = S.alm.modo;
-  const [c, i, t] = e === 'cargando' ? ['', 'nube', 'Cargando…'] : e === 'guardando' ? ['', 'nube', 'Guardando…'] : e === 'sin-conexion' ? ['es-tarde', 'alerta', S.alm.hayPendientes() ? 'Sin conexión. Tus cambios se guardan al volver.' : 'Sin conexión. Reintentando…'] : e === 'sesion' ? ['es-tarde', 'alerta', 'Tu sesión venció. Vuelve a entrar.'] : e === 'error' ? ['es-tarde', 'alerta', S.alm.detalle]
+  const e = S.alm.estado, m = S.alm.modo, n = S.subiendo.size;
+  const [c, i, t] = n ? ['', 'nube', `Subiendo ${plural(n, 'archivo', 'archivos')}…`] : e === 'cargando' ? ['', 'nube', 'Cargando…'] : e === 'guardando' ? ['', 'nube', 'Guardando…'] : e === 'sin-conexion' ? ['es-tarde', 'alerta', S.alm.hayPendientes() ? 'Sin conexión. Tus cambios se guardan al volver.' : 'Sin conexión. Reintentando…'] : e === 'sesion' ? ['es-tarde', 'alerta', 'Tu sesión venció. Vuelve a entrar.'] : e === 'error' ? ['es-tarde', 'alerta', S.alm.detalle]
     : m === 'local' ? ['es-hoy', 'alerta', 'Sólo en este navegador'] : ['es-bien', 'listo', m === 'claude' ? 'Guardado para quien tenga acceso' : 'Guardado en la intranet'];
   return h`<p class="px-guardado ${c}" role="status">${ico(i)}<span>${t}</span></p>`;
 }
@@ -134,7 +135,7 @@ function pasar(t, estado, mas = {}){
 /* ---------------------------------------------------------------- acciones */
 function abrir(id){ soltarFicha(); S.ficha = id; S.editaDesc = false; S.editaCom = null; S.pest = 'comentarios'; S.buscarVe = false; S.buscando = false; S.rapida = null; const d = $('#px-ficha'); if(d.open) d.scrollTop = 0; refrescar(); }
 /* al cerrar con una descripción a medias se guarda: perder lo escrito es peor que guardarlo de más */
-function soltarFicha(){ const e = $('#px-desc'), t = S.ficha && tarea(S.ficha); if(S.editaDesc && e && t && e.value !== (t.desc || '')) cambiarConAviso(t, { desc: e.value }, 'Descripción guardada'); const b = $('#px-com'); if(b && t){ S.borradores ??= {}; S.borradores[t.id] = b.value; } }
+function soltarFicha(){ guardarFecha(); const e = $('#px-desc'), t = S.ficha && tarea(S.ficha); if(S.editaDesc && e && t && e.value !== (t.desc || '')) cambiarConAviso(t, { desc: e.value }, 'Descripción guardada'); const b = $('#px-com'); if(b && t){ S.borradores ??= {}; S.borradores[t.id] = b.value; } }
 function cerrarFicha(){ if(!S.ficha) return; const id = S.ficha; soltarFicha(); S.ficha = null; S.editaDesc = false; S.rapida = null; S.enfocar = `.px-vista [data-tj="${id}"]`; refrescar(); }
 function irParaTi(){ S.vistoAntes = S.visto; S.vista = 'para-ti'; S.visto = ahora(); S.cajon = false; }
 const editarCom = (id) => { S.editaCom = id; refrescar(); requestAnimationFrame(() => requestAnimationFrame(() => $('#px-com-ed')?.focus())); };
@@ -142,6 +143,18 @@ const bajar = async (nombre, texto, tipo) => {
   if(EN_CLAUDE){ const d = await window.claude.use('downloads').catch(() => null); if(!d) return avisar('Desde aquí no se pueden descargar archivos.', { malo: true }); try { await d.save({ filename: nombre, data: texto }); } catch (e) { if(e?.code !== 'declined') avisar('No se pudo descargar.', { malo: true }); } return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto], { type: tipo })); a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 };
+/* imágenes, aquí mismo en grande; PDF, video y texto, en otra pestaña; lo demás se descarga */
+function verAdjunto(id){
+  const a = S.alm.mem.adjuntos.get(id), u = a && S.arch.url(a); if(!a) return;
+  if(!u) return avisar('Ese archivo ya no está.', { malo: true });
+  if(esImagen(a)) return D.dlgVer(a, u, persona(a.quien)?.nombre || 'Alguien');
+  if(!seVe(a) || !window.open(u, '_blank', S.alm.modo === 'local' ? '' : 'noopener') && S.alm.modo === 'local') bajarAdjunto(a);
+}
+async function bajarAdjunto(a){
+  const u = S.arch.bajada(a); if(!u) return avisar('Ese archivo ya no está.', { malo: true });
+  if(EN_CLAUDE){ const r = await fetch(u); if(!r.ok) return avisar('Ese archivo ya no está.', { malo: true }); return bajar(a.nombre, await r.blob()); }
+  const e = document.createElement('a'); e.href = u; e.download = a.nombre; ($('dialog[open]') || document.body).appendChild(e); e.click(); e.remove();
+}
 const ligaDe = (t) => (EN_CLAUDE ? `${claveT(t)} ${t.titulo}` : `${location.href.split('#')[0]}#${claveT(t)}`);
 const copiarLiga = async (t) => avisar((await copiar(ligaDe(t))) ? (EN_CLAUDE ? `Copiado: ${claveT(t)}` : 'Liga copiada') : 'No se pudo copiar', {});
 
@@ -162,10 +175,10 @@ const ACC = {
   vista: (el) => { S.vista = el.dataset.v; S.rapida = null; S.lista.sel.clear(); requestAnimationFrame(() => $('.px-tabs [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' })); },
   'nuevo-proyecto': () => { S.cajon = false; D.dlgProyecto(); }, 'ajustes-proyecto': (el) => { S.cajon = false; D.dlgProyecto(proy(el.dataset.id)); },
   personas: () => { S.cajon = false; D.dlgPersonas(); }, importar: () => { S.cajon = false; D.dlgImportar(); }, atajos: () => { S.cajon = false; D.dlgAtajos(); },
-  respaldo: () => { S.cajon = false; bajar(`proyectos-2connecx-${hoy()}.json`, JSON.stringify({ app: 'proyectos-2connecx', version: 1, fecha: ahora(), datos: S.alm.todo() }, null, 1), 'application/json'); },
+  respaldo: () => { S.cajon = false; bajar(`proyectos-2connecx-${hoy()}.json`, JSON.stringify({ app: 'proyectos-2connecx', version: 1, fecha: ahora(), datos: S.alm.todo() }, null, 1), 'application/json'); const n = S.alm.mem.adjuntos.size; if(n) avisar(`El respaldo trae todo menos ${n === 1 ? 'el archivo adjunto' : `los ${n} archivos adjuntos`}.`); },
   'menu-yo': (el) => { const p = persona(S.yo); if(!p) return D.dlgQuien(); menu(el, [{ v: 'ti', t: 'Mis tareas', i: ico('bandeja') }, { v: 'quien', t: 'No soy yo', i: ico('persona') }], (v) => { if(v === 'ti'){ irParaTi(); refrescar(); } else D.dlgQuien(); }, { titulo: p.nombre }); },
   'quitar-banda': () => { S.sinBanda = true; }, 'no-subir': () => { S.porSubir = null; },
-  'subir-local': async (el) => { el.disabled = true; const ok = await S.alm.subirLocal(); S.porSubir = ok ? null : S.porSubir; avisar(ok ? 'Listo: ya lo ve todo el equipo' : 'No terminó de subir. Inténtalo otra vez.', { malo: !ok }); refrescar(); },
+  'subir-local': async (el) => { el.disabled = true; let no = 0; const ok = await S.alm.subirLocal(async (a) => { const y = await pasarDeLocal(S.arch, a); if(!y) no++; return y; }); S.porSubir = ok ? null : S.porSubir; avisar(!ok ? 'No terminó de subir. Inténtalo otra vez.' : no ? `Listo, menos ${plural(no, 'archivo adjunto que no subió', 'archivos adjuntos que no subieron')}` : 'Listo: ya lo ve todo el equipo', { malo: !ok || !!no }); refrescar(); },
   crear: (el) => D.dlgCrear({ tipo: el.dataset.tipo, vence: el.dataset.vence, epica: S.f.epica && S.f.epica !== 'ninguna' ? S.f.epica : '' }),
   'buscar-cel': () => { S.buscando = !S.buscando; S.buscarVe = true; if(S.buscando) S.enfocar = '#px-buscar'; },
   'buscar-lista': () => { S.vista = 'lista'; S.lista = { ...S.lista, avanzada: true, consulta: `proyecto en (${proyectos().map((p) => p.clave).join(', ')}) y texto ~ "${S.buscar.replace(/"/g, '')}"`, orden: [] }; S.buscarVe = false; S.buscando = false; },
@@ -190,6 +203,7 @@ const ACC = {
   'menu-tarjeta': (el) => { const t = tarea(el.dataset.id), p = proy(t.proyecto); menu(el, [{ sep: true, t: 'Pasar a' }, ...opciones('estado', p, t.estado).map((o) => ({ ...o, v: `e:${o.v}` })), { sep: true }, ...(S.yo && t.asignado !== S.yo ? [{ v: 'tomar', t: 'Asignármela', i: ico('persona') }] : []), { v: 'arriba', t: 'Subir hasta arriba', i: ico('arriba') }, { v: 'liga', t: 'Copiar liga', i: ico('enlace') }, { v: 'borrar', t: 'Borrar', i: ico('papelera'), peligro: true }], (v) => accionTarea(t, v), { titulo: claveT(t), buscar: false }); },
   'menu-ficha': (el) => { const t = tarea(el.dataset.id), otros = proyectos().filter((p) => p.id !== t.proyecto); menu(el, [{ v: 'duplicar', t: 'Duplicar', i: ico('copiar') }, { v: 'liga', t: 'Copiar liga', i: ico('enlace') }, ...(t.tipo === 'subtarea' ? [{ v: 'suelta', t: 'Volverla tarea', i: tipoIco('tarea') }] : t.tipo === 'epica' ? [] : otros.map((p) => ({ v: `p:${p.id}`, t: `Pasar a ${p.nombre}`, i: insignia(p) }))), { sep: true }, { v: 'borrar', t: 'Borrar', i: ico('papelera'), peligro: true }], (v) => accionTarea(t, v), { titulo: claveT(t), buscar: false }); },
   'quitar-etiqueta': (el) => { const t = tarea(el.dataset.id); cambiar(t, { etiquetas: t.etiquetas.filter((x) => x !== el.dataset.v) }); },
+  'quitar-hora': (el) => { fechaEn = null; cambiar(tarea(el.dataset.id), { [el.dataset.campo]: null }); },
   'editar-desc': () => { S.editaDesc = true; S.enfocar = '#px-desc'; }, 'cancelar-desc': () => { S.editaDesc = false; },
   'guardar-desc': () => { const t = tarea(S.ficha); cambiar(t, { desc: $('#px-desc').value.trim() }); S.editaDesc = false; },
   pestana: (el) => { S.pest = el.dataset.v; S.enfocar = `#px-p-${S.pest}`; },
@@ -197,6 +211,7 @@ const ACC = {
   'editar-com': (el) => editarCom(el.dataset.id), 'cancelar-com': () => { S.editaCom = null; },
   'guardar-com': (el) => { const v = $('#px-com-ed').value.trim(); if(v) S.alm.parchar('comentarios', el.dataset.id, { texto: v, editado: ahora() }); S.editaCom = null; },
   'borrar-com': (el) => { const c = S.alm.mem.comentarios.get(el.dataset.id); S.alm.borrar('comentarios', c.id); avisar('Comentario borrado', { deshacer: () => S.alm.poner('comentarios', c) }); },
+  'ver-adjunto': (el) => verAdjunto(el.dataset.id), 'bajar-adjunto': (el) => bajarAdjunto(S.alm.mem.adjuntos.get(el.dataset.id)), 'quitar-adjunto': (el) => quitarAdjunto(S.alm.mem.adjuntos.get(el.dataset.id)),
   tiempo: (el) => D.dlgTiempo(tarea(el.dataset.id)),
   'quitar-tiempo': (el) => { const t = tarea(el.dataset.id), antes = t.registros; quitarTiempo(t, +el.dataset.v); avisar('Registro quitado', { deshacer: () => S.alm.parchar('tareas', t.id, { registros: antes }) }); },
   'meta-horas': () => D.dlgMeta(proy()), 'mes-horas': (el) => { S.rep.mes = masMeses(V.mesHoras(), +el.dataset.v); }, 'horas-csv': horasCsv, 'horas-pdf': horasPdf, enlazar: (el) => D.dlgEnlazar(tarea(el.dataset.id)),
@@ -218,13 +233,13 @@ const ACC = {
   'lista-mas': () => { S.lista.tope = (S.lista.tope || 150) + 300; }, 'exportar-csv': exportarCsv,
   bloque: (el) => { const c = el.dataset.campo, ts = [...S.lista.sel].map(tarea).filter(Boolean), aplicar = (v) => { const antes = ts.map((t) => [t, c === 'etiqueta' ? (t.etiquetas || []).includes(v) ? null : cambiar(t, { etiquetas: [...(t.etiquetas || []), v] }) : t.tipo === 'epica' && ['sprint', 'epica'].includes(c) ? null : cambiar(t, { [c]: v })]).filter((x) => x[1]); avisar(`${plural(antes.length, 'tarea cambiada', 'tareas cambiadas')}`, { deshacer: () => antes.forEach(([t, a]) => cambiar(t, a, { sinReglas: true })) }); }; const o = opciones(c, proy(), undefined).map((x) => ({ ...x, act: false })); if(!o.length) return avisar('Este proyecto todavía no tiene etiquetas. Agrégalas desde una tarea.', {}); menu(el, o, aplicar, { titulo: TITULO[c] }); },
   'bloque-nada': () => S.lista.sel.clear(),
-  'bloque-borrar': async () => { const ts = [...S.lista.sel].map(tarea).filter(Boolean); if(!(await D.confirmar(`Borrar ${plural(ts.length, 'tarea', 'tareas')}`, 'Se borran para todos, con sus subtareas y comentarios.', 'Borrar'))) return; const cs = ts.flatMap((t) => comDe(t.id)), hs = ts.filter((t) => t.tipo !== 'epica').flatMap((t) => hijosDe(t.id)).filter((x) => !ts.includes(x)); [...ts, ...hs].forEach((t) => S.alm.borrar('tareas', t.id)); cs.forEach((c) => S.alm.borrar('comentarios', c.id)); S.lista.sel.clear(); avisar(`${plural(ts.length, 'tarea borrada', 'tareas borradas')}`, { deshacer: () => { [...ts, ...hs].forEach((t) => S.alm.poner('tareas', t)); cs.forEach((c) => S.alm.poner('comentarios', c)); } }); refrescar(); },
+  'bloque-borrar': async () => { const ts = [...S.lista.sel].map(tarea).filter(Boolean); if(!(await D.confirmar(`Borrar ${plural(ts.length, 'tarea', 'tareas')}`, 'Se borran para todos, con sus subtareas, comentarios y archivos.', 'Borrar'))) return; const cs = ts.flatMap((t) => comDe(t.id)), hs = ts.filter((t) => t.tipo !== 'epica').flatMap((t) => hijosDe(t.id)).filter((x) => !ts.includes(x)); const regresan = quitarAdjuntos([...ts, ...hs].flatMap((t) => adjDe(t.id))); [...ts, ...hs].forEach((t) => S.alm.borrar('tareas', t.id)); cs.forEach((c) => S.alm.borrar('comentarios', c.id)); S.lista.sel.clear(); avisar(`${plural(ts.length, 'tarea borrada', 'tareas borradas')}`, { deshacer: () => { [...ts, ...hs].forEach((t) => S.alm.poner('tareas', t)); cs.forEach((c) => S.alm.poner('comentarios', c)); regresan(); } }); refrescar(); },
 
   /* cronograma, calendario, resumen, reportes */
   'crono-escala': (el) => { S.crono.escala = el.dataset.v; S.alHoy = true; }, 'crono-hoy': () => alHoy(true), 'crono-plegar': (el) => { const s = S.crono.plegadas, v = el.dataset.v; if(s.has(v)) s.delete(v); else s.add(v); },
   'crono-fechas': (el) => cambiarConAviso(tarea(el.dataset.id), { inicio: hoy(), vence: masDias(hoy(), 6) }, 'Quedó de hoy a una semana. Arrastra la barra para ajustarla.'),
   'cal-mes': (el) => { const d = deDia(S.cal.mes); d.setMonth(d.getMonth() + +el.dataset.v); S.cal.mes = aDia(d); }, 'cal-hoy': () => { S.cal.mes = `${hoy().slice(0, 8)}01`; },
-  'cal-dia': (el) => { const l = tareasDe().filter((t) => t.vence === el.dataset.v).sort(porOrden); menu(el, l.map((t) => ({ v: t.id, t: t.titulo, nota: claveT(t), i: tipoIco(t.tipo) })), abrir, { titulo: corta(el.dataset.v) }); },
+  'cal-dia': (el) => { const l = tareasDe().filter((t) => t.vence === el.dataset.v).sort(V.porReloj); menu(el, l.map((t) => ({ v: t.id, t: t.titulo, nota: `${claveT(t)}${t.venceHora ? ` · ${horaCorta(t.venceHora)}` : ''}`, i: tipoIco(t.tipo) })), abrir, { titulo: corta(el.dataset.v) }); },
   'ver-de': (el) => { S.f = filtroVacio(); S.f.quien.add(el.dataset.v); S.lista = { orden: [], consulta: '', sel: new Set(), avanzada: false }; S.vista = 'lista'; }, 'rep-medida': (el) => { S.rep.medida = el.dataset.v; },
   'cerrar-modal': () => D.cerrarModal(),
 };
@@ -254,7 +269,7 @@ function horasPdf(){
 }
 function exportarCsv(){
   const { l } = V.listado(), nom = (id) => persona(id)?.nombre || '';
-  bajar(`${proy().clave.toLowerCase()}-tareas-${hoy()}.csv`, hacerCsv([['Clave', 'Tipo', 'Título', 'Estado', 'Responsable', 'Prioridad', 'Épica', 'Sprint', 'Puntos', 'Etiquetas', 'Inicio', 'Vence', 'Tiempo', 'Informador', 'Creada', 'Terminada', 'Descripción'], ...l.map((t) => [claveT(t), TIPOS[t.tipo].n, t.titulo, colDe(t).n, nom(t.asignado), PRIORIDADES[t.prioridad]?.n, tarea(t.epica || t.padre)?.titulo || '', sprint(t.sprint)?.nombre || '', t.puntos ?? '', (t.etiquetas || []).join(', '), t.inicio || '', t.vence || '', t.registros?.length ? deMinutos(t.registros.reduce((a, r) => a + r.min, 0)) : '', nom(t.informador), t.creada.slice(0, 10), t.terminada ? t.terminada.slice(0, 10) : '', t.desc || ''])]), 'text/csv;charset=utf-8');
+  bajar(`${proy().clave.toLowerCase()}-tareas-${hoy()}.csv`, hacerCsv([['Clave', 'Tipo', 'Título', 'Estado', 'Responsable', 'Prioridad', 'Épica', 'Sprint', 'Puntos', 'Etiquetas', 'Inicio', 'Vence', 'Tiempo', 'Informador', 'Creada', 'Terminada', 'Descripción'], ...l.map((t) => [claveT(t), TIPOS[t.tipo].n, t.titulo, colDe(t).n, nom(t.asignado), PRIORIDADES[t.prioridad]?.n, tarea(t.epica || t.padre)?.titulo || '', sprint(t.sprint)?.nombre || '', t.puntos ?? '', (t.etiquetas || []).join(', '), [t.inicio, t.inicioHora].filter(Boolean).join(' '), [t.vence, t.venceHora].filter(Boolean).join(' '), t.registros?.length ? deMinutos(t.registros.reduce((a, r) => a + r.min, 0)) : '', nom(t.informador), t.creada.slice(0, 10), t.terminada ? t.terminada.slice(0, 10) : '', t.desc || ''])]), 'text/csv;charset=utf-8');
 }
 const alHoy = (suave) => { const c = $('.px-cro'); if(!c) return; const lat = $('.px-cro__n', c)?.offsetWidth || 0, x = diasEntre(c.dataset.ini, hoy()) * +c.dataset.px; c.scrollTo({ left: Math.max(0, x - (c.clientWidth - lat) * .3), behavior: suave && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); };
 
@@ -262,7 +277,7 @@ const alHoy = (suave) => { const c = $('.px-cro'); if(!c) return; const lat = $(
 function alSoltar(id, z, pos){
   const t = tarea(id); if(!t) return;
   const a = pos.antes && tarea(pos.antes), b = pos.despues && tarea(pos.despues), l = [a, b].filter(Boolean);
-  if(z.en === 'calendario'){ if(z.dia !== t.vence) cambiarConAviso(t, { vence: z.dia, ...(t.inicio && t.inicio > z.dia ? { inicio: z.dia } : {}) }, `${claveT(t)} vence el ${corta(z.dia)}`); return; }
+  if(z.en === 'calendario'){ if(z.dia !== t.vence) cambiarConAviso(t, { vence: z.dia }, `${claveT(t)} vence el ${conReloj(z.dia, t.venceHora)}`); return; }
   const orden = l.length ? ordenPara(l, a ? 1 : 0, id) : t.orden;
   if(z.en === 'tablero') pasar(t, z.estado, { orden, ...(z.campo ? { [z.campo]: z.valor || null } : {}) });
   else if(z.en === 'backlog'){ const s = z.sprint || null; if((sprint(t.sprint)?.id || null) === s) cambiar(t, { orden }); else cambiarConAviso(t, { sprint: s, orden }, `${claveT(t)} pasó a ${s ? sprint(s).nombre : 'el backlog'}`); }
@@ -305,7 +320,8 @@ function escuchar(raiz){
     if(a === 'casilla'){ const t = tarea(S.ficha); cambiar(t, { desc: tocarCasilla(t.desc, +el.dataset.n) }); }
     else if(a === 'elegir'){ if(el.checked) L.sel.add(el.dataset.id); else L.sel.delete(el.dataset.id); }
     else if(a === 'elegir-todas'){ const { l } = V.listado(); L.sel = new Set(el.checked ? l.map((t) => t.id) : []); }
-    else if(a === 'fecha'){ const t = tarea(el.dataset.id), c = el.dataset.campo, v = el.value || null; if(v && +v.slice(0, 4) < 2000) return; const p = { [c]: v }; if(c === 'inicio' && v && t.vence && v > t.vence) p.vence = v; if(c === 'vence' && v && t.inicio && v < t.inicio) p.inicio = v; cambiar(t, p); }
+    else if(a === 'adjuntar'){ const l = [...el.files]; el.value = ''; if(l.length) subir(tarea(el.dataset.id), l); }
+    else if(a === 'fecha'){ const { id, campo } = el.dataset; if(fechaEn && (fechaEn.id !== id || fechaEn.campo !== campo)) guardarFecha(); clearTimeout(fechaEn?.t); fechaEn = { id, campo, v: el.value || null, t: setTimeout(guardarFecha, 1200) }; return; }
     else if(a === 'rep-sprint') S.rep.sprint = el.value; else if(a === 'rep-dias') S.rep.dias = +el.value;
     yaMismo();
   });
@@ -320,14 +336,39 @@ function escuchar(raiz){
   raiz.addEventListener('focusout', (e) => {
     const el = e.target;
     if(el.id === 'px-fi-titulo'){ const v = el.value.trim().replace(/\s*\n\s*/g, ' '), t = tarea(el.dataset.id); if(t && v && v !== t.titulo) cambiar(t, { titulo: v }); else if(t) el.value = t.titulo; }
+    else if(el.dataset?.c === 'fecha'){ if(el.validity.badInput) el.value = ''; guardarFecha(); }   // una hora a medias («3:--») no se queda ahí como si contara
     else if(el.id === 'px-etiqueta') ponerEtiqueta(el);
     else if(el.id === 'px-rapida' && !el.value.trim()) setTimeout(() => { if(S.rapida && !$('.px-rapida')?.contains(document.activeElement) && !hayMenu()){ S.rapida = null; refrescar(); } }, 120);
     else if('arroba' in (el.dataset || {})) setTimeout(() => { $('#px-arroba').hidden = true; }, 150);
   });
   addEventListener('keydown', teclas);
+  soltarArchivos();
   const f = $('#px-ficha'), m = $('#px-modal');
   f.addEventListener('cancel', (e) => { e.preventDefault(); if(!hayMenu()) cerrarFicha(); }); f.addEventListener('pointerdown', (e) => { if(e.target === f) f._fuera = true; }); f.addEventListener('click', (e) => { if(e.target === f && f._fuera) cerrarFicha(); f._fuera = false; });
   m.addEventListener('cancel', (e) => { e.preventDefault(); if(!m.dataset.fijo) D.cerrarModal(); }); m.addEventListener('pointerdown', (e) => { m._fuera = e.target === m; }); m.addEventListener('click', (e) => { if(e.target === m && m._fuera && !m.dataset.fijo && !$('form', m)) D.cerrarModal(); });
+}
+/* ---------------------------------------------------------------- archivos: soltarlos encima o pegarlos
+   Van a donde se esté viendo: la ventana de «Crear» si está abierta; si no, la ficha. */
+const subir = (t, l, op) => { if(!t) return; if(S.arch.falta) return avisar('Aquí todavía no se pueden subir archivos.', { malo: true }); if(!S.yo) return D.dlgQuien(); adjuntar(t, l, op); };
+const destino = () => { const m = $('#px-modal'); if(m.open) return $('form', m)?._archivos ? m : null; const f = $('#px-ficha'); return f.open && tarea(S.ficha) ? f : null; };
+const recibir = (l, op) => { const c = destino(); if(!c) return; if(c.id === 'px-modal') $('form', c)._archivos(l, op?.pegado); else subir(tarea(S.ficha), l, op); };
+function soltarArchivos(){
+  const trae = (e) => [...(e.dataTransfer?.types || [])].includes('Files'), quitar = () => $$('.es-soltar').forEach((x) => x.classList.remove('es-soltar')); let t = 0;
+  // en toda la página, no sólo en la ficha: si se falla por poquito, el navegador abriría el archivo encima de lo que se está haciendo
+  addEventListener('dragover', (e) => { if(!trae(e) || e.target.closest?.('.px-suelta')) return; e.preventDefault(); const c = destino(); e.dataTransfer.dropEffect = c && !S.arch.falta ? 'copy' : 'none'; if(c && !S.arch.falta) c.classList.add('es-soltar'); clearTimeout(t); t = setTimeout(quitar, 300); });
+  addEventListener('drop', (e) => { if(!trae(e) || e.target.closest?.('.px-suelta')) return; e.preventDefault(); quitar(); if(e.dataTransfer.files.length) recibir([...e.dataTransfer.files]); });
+  // Excel y Word pegan texto y, además, una foto de ese texto: si se está escribiendo, gana el texto
+  addEventListener('paste', (e) => { const l = [...(e.clipboardData?.files || [])]; if(!l.length || !destino() || /^(INPUT|TEXTAREA)$/.test(e.target.nodeName) && e.clipboardData.types.includes('text/plain')) return; e.preventDefault(); recibir(l, { pegado: true }); });
+}
+/* Teclear «15:30» pasa por «01:00», y eso no hay que guardarlo ni que empuje a la otra fecha: se espera a que la persona
+   salga del campo, dé Enter o deje de escribir. */
+let fechaEn = null;
+function guardarFecha(){
+  if(!fechaEn) return; const { id, campo, v, t: reloj } = fechaEn, t = tarea(id); clearTimeout(reloj); fechaEn = null;
+  if(!t || v && !campo.endsWith('Hora') && +v.slice(0, 4) < 2000) return;
+  const p = { [campo]: v }, dia = campo.replace('Hora', '');
+  if(v && dia !== campo && !t[dia]){ const otro = dia === 'vence' ? t.inicio : t.vence; p[dia] = otro && (dia === 'vence' ? otro > hoy() : otro < hoy()) ? otro : hoy(); }   // hora sin día: es hoy
+  cambiar(t, p); yaMismo();
 }
 function ponerEtiqueta(el){ const t = tarea(el.dataset.id), n = D.etqs(el.value).filter((x) => !(t.etiquetas || []).some((y) => sinAcentos(y) === sinAcentos(x))); el.value = ''; if(n.length){ cambiar(t, { etiquetas: [...(t.etiquetas || []), ...n] }); refrescar(); } }
 function teclas(e){
@@ -337,6 +378,7 @@ function teclas(e){
     if(el.id === 'px-fi-titulo'){ e.preventDefault(); return el.blur(); }
     if(el.id === 'px-rapida' && !e.shiftKey){ e.preventDefault(); return crearRapida(); }
     if(el.id === 'px-etiqueta'){ e.preventDefault(); return ponerEtiqueta(el); }
+    if(el.dataset?.c === 'fecha') return guardarFecha();
     if(e.ctrlKey || e.metaKey){ const b = el.id === 'px-desc' ? '[data-a="guardar-desc"]' : el.id === 'px-com' ? '[data-a="comentar"]' : el.id === 'px-com-ed' ? '[data-a="guardar-com"]' : ''; if(b){ e.preventDefault(); return $(b).click(); } }
   }
   if(e.key === 'Escape'){
@@ -376,10 +418,12 @@ async function arrancar(){
   arrastrable($('.px-prin'), { alEmpezar: () => { S.arrastrando = true; cerrarMenu(false); cerrarGlobo(); }, alSoltar, alTerminar: () => { S.arrastrando = false; refrescar(); } });
   new ResizeObserver(() => { const w = $('.px-vista').clientWidth; if(Math.abs(w - S.ancho) > 1){ S.ancho = w; refrescar(); } }).observe($('.px-vista'));
   addEventListener('hashchange', leerRuta); addEventListener('popstate', leerRuta);
-  addEventListener('beforeunload', (e) => { if(S.alm.hayPendientes() && S.alm.modo !== 'local') e.preventDefault(); });
-  S.alElegirme = refrescar;
+  addEventListener('beforeunload', (e) => { if(S.subiendo.size || S.alm.hayPendientes() && S.alm.modo !== 'local') e.preventDefault(); });
+  S.alElegirme = S.alCambiarAdj = refrescar;
+  setInterval(() => { if(!document.hidden) refrescar(); }, 60000);   // lo que vence a las 3 se pone en rojo a las 3, sin recargar
   refrescar();
   await S.alm.iniciar({ api: 'api/proyectos' });
+  S.arch = abrirArchivos(S.alm.modo, { api: 'api/archivos', alCambiar: refrescar });
   if(S.alm.modo === 'servidor') S.porSubir = S.alm.hayLocal();
   indexar(); leerRuta(); if(S.vista === 'para-ti') irParaTi();
   dibujar();

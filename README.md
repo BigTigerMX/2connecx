@@ -26,8 +26,8 @@ https://bigtigermx.github.io/2connecx/
   navegador no usa la tarjeta gráfica, el fondo queda fijo y la página entra en «modo ligero» (sin animaciones
   decorativas continuas). Para ver el fondo animado en un equipo sin tarjeta gráfica: `?aurora=forzar`.
 - `sitio/intranet/js/proyectos/` — «Proyectos», las tareas del equipo: tablero, backlog con sprints, lista,
-  cronograma, calendario y reportes. Sin librerías. Guarda con `functions/intranet/api/proyectos.js`; lo que hay que
-  conectar en Cloudflare está en `functions/LEEME.md`. Las páginas de la intranet se arman con
+  cronograma, calendario y reportes. Sin librerías. Guarda con `functions/intranet/api/proyectos.js` y los archivos
+  adjuntos con `archivos.js`; lo que hay que conectar en Cloudflare está en `functions/LEEME.md`. Las páginas de la intranet se arman con
   `python3 herr/armar_intranet.py && python3 herr/parche_seguridad.py sitio`.
 - `herr/probar.mjs` — capturas con Playwright:
   `RAIZ=sitio/ node herr/probar.mjs technology.html 390 844 m "el:.flujo-mig" es|claro`.
