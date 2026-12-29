@@ -13,7 +13,7 @@ SITIO = RAIZ / 'sitio'
 DEST = SITIO / 'intranet'
 ICO = json.loads((Path(__file__).parent / 'iconos-intranet.json').read_text())
 SPRITE = (Path(__file__).parent / 'sprite.html').read_text()
-V = 'i7'
+V = 'i8'
 WA = 'https://wa.me/525583303525'
 
 # Datos del equipo: organigrama que mandó el cliente el 15-dic-2026 (versión en inglés y en español).
@@ -131,7 +131,7 @@ def avatar(p, clase=''):
 # ------------------------------------------------------------------ inicio
 def inicio():
     accesos = [
-        ('proyectos.html', 'hoja', 'Proyectos', 'Las tareas del equipo: tablero, sprints, cronograma, calendario y reportes.'),
+        ('proyectos.html', 'hoja', 'Proyectos', 'Las tareas del equipo y los componentes de cada cliente (CMDB): tablero, sprints, calendario y reportes.'),
         ('organigrama.html', 'personas', 'Organigrama', 'Quién es quién en 2ConnecX: dirección, equipo del CIO y el correo de cada persona.'),
         ('plantillas.html', 'capas', 'Plantillas de presentación', 'PowerPoint en versión oscura y clara con el estilo de la marca, listas para usar.'),
         ('firma.html', 'mensaje', 'Firma de correo', 'Genera tu firma con tus datos, cópiala y sigue el paso a paso para tu correo.'),

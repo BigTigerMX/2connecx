@@ -16,10 +16,10 @@ const ALIAS = {
   vence: 'vence', vencimiento: 'vence', due: 'vence', duedate: 'vence', inicio: 'inicio', start: 'inicio', startdate: 'inicio',
   creada: 'creada', creado: 'creada', created: 'creada', actualizada: 'actualizada', actualizado: 'actualizada', updated: 'actualizada',
   terminada: 'terminada', resuelta: 'terminada', resolved: 'terminada', resolutiondate: 'terminada',
-  texto: 'texto', text: 'texto', titulo: 'titulo', summary: 'titulo', resumen: 'titulo', descripcion: 'desc', description: 'desc', orden: 'orden', rank: 'orden',
+  texto: 'texto', text: 'texto', titulo: 'titulo', summary: 'titulo', resumen: 'titulo', descripcion: 'desc', description: 'desc', componente: 'componentes', componentes: 'componentes', component: 'componentes', ci: 'componentes', afecta: 'componentes', orden: 'orden', rank: 'orden',
 };
 const FECHAS = new Set(['vence', 'inicio', 'creada', 'actualizada', 'terminada']);
-const CAMPO_N = { proyecto: 'proyecto', clave: 'clave', tipo: 'tipo', estado: 'estado', categoria: 'categoría', prioridad: 'prioridad', asignado: 'asignado', informador: 'informador', sprint: 'sprint', epica: 'épica', etiquetas: 'etiqueta', puntos: 'puntos', vence: 'vence', inicio: 'inicio', creada: 'creada', actualizada: 'actualizada', terminada: 'terminada', texto: 'texto', titulo: 'título', desc: 'descripción', orden: 'orden' };
+const CAMPO_N = { proyecto: 'proyecto', clave: 'clave', tipo: 'tipo', estado: 'estado', categoria: 'categoría', prioridad: 'prioridad', asignado: 'asignado', informador: 'informador', sprint: 'sprint', epica: 'épica', etiquetas: 'etiqueta', puntos: 'puntos', vence: 'vence', inicio: 'inicio', creada: 'creada', actualizada: 'actualizada', terminada: 'terminada', texto: 'texto', titulo: 'título', desc: 'descripción', componentes: 'componente', orden: 'orden' };
 export const CAMPOS = [...new Set(Object.values(ALIAS))].map((c) => CAMPO_N[c]);
 
 class ErrorConsulta extends Error { constructor(m, p){ super(m); this.pos = p; } }
@@ -109,6 +109,7 @@ function leer(t, campo, c){
   if(campo === 'estado') return c.estado(t).n;
   if(campo === 'categoria') return c.estado(t).cat;
   if(campo === 'epica') return t.epica || t.padre;
+  if(campo === 'componentes') return c.comps(t);
   if(campo === 'texto') return [t.titulo, t.desc, c.clave(t), (t.etiquetas || []).join(' '), c.comentarios(t)].join(' ');
   return t[campo];
 }
@@ -149,6 +150,7 @@ function igual(t, campo, v, c){
   if(campo === 'estado'){ const e = c.estado(t); return sinAcentos(e.n) === n || sinAcentos(e.id) === n || ({ done: 'hecho', 'to do': 'pendiente', todo: 'pendiente', 'in progress': 'curso' })[n] === e.cat; }
   if(campo === 'categoria'){ const e = c.estado(t); return e.cat === n || sinAcentos(CATEGORIAS[e.cat]) === n || ({ done: 'hecho', 'to do': 'pendiente', 'in progress': 'curso' })[n] === e.cat; }
   if(campo === 'etiquetas') return (t.etiquetas || []).some((e) => sinAcentos(e) === n);
+  if(campo === 'componentes') return c.comps(t).some((x) => sinAcentos(x) === n);
   if(campo === 'puntos') return t.puntos != null && +t.puntos === +n;
   if(FECHAS.has(campo)){ const b = fecha(v), a = medir(t, campo, null, c, b); return a != null && a === b; }
   if(campo === 'texto') return contiene(t, campo, v, c);
@@ -181,6 +183,7 @@ export function comparador(orden, c){
     if(campo === 'proyecto') return c.proyecto(t)?.nombre || null;
     if(campo === 'tipo') return TIPOS[t.tipo]?.n;
     if(campo === 'etiquetas') return (t.etiquetas || []).join(' ') || null;
+    if(campo === 'componentes') return c.comps(t)[0] || null;
     if(campo === 'vence' || campo === 'inicio') return momento(t, campo);
     const x = t[campo]; return x === '' ? null : x ?? null;
   };

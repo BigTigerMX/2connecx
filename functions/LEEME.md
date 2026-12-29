@@ -31,6 +31,20 @@ La herramienta «Proyectos» de la intranet son tres cosas:
 Si falta la base, la página lo avisa con una franja y guarda sólo en el navegador de cada quien. Si sólo falta el depósito
 R2, todo lo demás funciona y en lugar del botón «Adjuntar archivos» sale un aviso.
 
+## CMDB: los componentes del cliente
+
+La pestaña «CMDB» de cada proyecto guarda servidores, bases de datos, equipo de red, licencias y contratos, cómo dependen
+unos de otros y cuándo vence su soporte. **No necesita nada nuevo en Cloudflare**: usa la misma base D1, y los archivos de
+cada componente van al mismo depósito R2. Lo que ya estaba guardado no cambia.
+
+- Un inventario trae direcciones IP, números de serie y versiones del cliente. Antes de cargar uno de verdad hay que haber
+  comprobado los tres **401** del paso 5.
+- Aquí no se guardan contraseñas. Al importar de Excel, las columnas que parecen de contraseñas se quitan, y no se puede
+  agregar un dato con ese nombre. Nada impide escribirlas en las notas, así que hay que avisarle al equipo.
+- El inventario se puede compartir entre proyectos del mismo cliente (ajustes del proyecto, «Inventario»).
+- «Excel» lo descarga en CSV, y ese mismo archivo se puede volver a importar: actualiza por folio, serie o nombre y no
+  borra lo que falte.
+
 ## Qué tan segura es
 
 - La contraseña de la intranet es una sola para todos. Cada persona dice quién es al entrar y así se firman sus

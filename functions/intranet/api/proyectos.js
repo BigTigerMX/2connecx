@@ -11,7 +11,7 @@
    GET  ?desde=N         → { ok, rev, docs:[{c,i,d}|{c,i,x:1}], mas }     lo que cambió después de N
    POST { ops:[…] }      → { ok, rev }      o:'p' guardar · 'm' cambiar sólo esos campos · 'b' borrar
    POST { numero:{…} }   → { ok, n }        folio siguiente (INT-12) sin que dos personas saquen el mismo */
-const COLS = new Set(['proyectos', 'tareas', 'sprints', 'personas', 'comentarios', 'filtros', 'adjuntos']);
+const COLS = new Set(['proyectos', 'tareas', 'sprints', 'personas', 'comentarios', 'filtros', 'adjuntos', 'componentes']);
 const LISTAS = new Set(['historial', 'registros']);
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const PAGINA = 3000;

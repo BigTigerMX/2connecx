@@ -3,9 +3,11 @@
 import { nuevoId, ahora, hoy, deDia, catDe, columnaDe, columnasBase, estaHecha, porOrden, ordenEntre, claveDe, PRIORIDADES, COLORES, plural, cuadrarFechas } from './modelo.js';
 import { avisar, sinAcentos } from './util.js';
 import { TOPE, nombreDe, tipoDe } from './adjuntos.js';
+import { CLASES, grafo, textoDe } from './cmdb-modelo.js';
 
 const LL_UI = '2cx.proyectos.ui';
 export const filtroVacio = () => ({ texto: '', quien: new Set(), tipo: '', prioridad: '', epica: '', etiqueta: '' });
+export const cmdbVacio = () => ({ texto: '', clase: '', ambiente: '', estado: '', atajo: '', foco: null, solo: false, orden: null });
 export const S = {
   alm: null, ix: null, yo: null, proy: null, vista: 'tablero', cajon: false,
   f: filtroVacio(), grupo: '', subs: false, plegados: new Set(),
@@ -13,20 +15,27 @@ export const S = {
   crono: { escala: 'semana', plegadas: new Set() }, cal: { mes: hoy().slice(0, 8) + '01' },
   rep: { medida: 'puntos', sprint: '', dias: 30, mes: '' },
   arch: null, subiendo: new Map(),
+  comp: null, cmdb: { modo: 'lista', ...cmdbVacio() },   // comp: el componente abierto en la ficha (o una tarea, o un componente; nunca los dos)
   ficha: null, pest: 'comentarios', editaDesc: false, editaCom: null, ancho: 1000, arrastrando: false,
 };
-export const guardarUi = () => { try { localStorage.setItem(LL_UI, JSON.stringify({ yo: S.yo, proy: S.proy, vista: S.vista, grupo: S.grupo, subs: S.subs, escala: S.crono.escala, visto: S.visto })); } catch (_) {} };
-export function leerUi(){ try { const u = JSON.parse(localStorage.getItem(LL_UI) || '{}'); Object.assign(S, { yo: u.yo || null, proy: u.proy || null, vista: u.vista || 'tablero', grupo: u.grupo || '', subs: !!u.subs, visto: u.visto || null }); if(u.escala) S.crono.escala = u.escala; } catch (_) {} }
+export const guardarUi = () => { try { localStorage.setItem(LL_UI, JSON.stringify({ yo: S.yo, proy: S.proy, vista: S.vista, grupo: S.grupo, subs: S.subs, escala: S.crono.escala, visto: S.visto, cmdb: S.cmdb.modo })); } catch (_) {} };
+export function leerUi(){ try { const u = JSON.parse(localStorage.getItem(LL_UI) || '{}'); Object.assign(S, { yo: u.yo || null, proy: u.proy || null, vista: u.vista || 'tablero', grupo: u.grupo || '', subs: !!u.subs, visto: u.visto || null }); if(u.escala) S.crono.escala = u.escala; if(u.cmdb === 'mapa') S.cmdb.modo = 'mapa'; } catch (_) {} }
 
 /* ---------- índices: se arman una vez por repintado y de ahí leen todas las vistas */
 const meter = (m, k, v) => { const l = m.get(k); if(l) l.push(v); else m.set(k, [v]); };
 export function indexar(){
-  const m = S.alm.mem, ix = { proy: new Map(), hijos: new Map(), com: new Map(), adj: new Map(), bloqueos: new Map(), inversos: new Map(), clave: new Map() };
+  const m = S.alm.mem, ix = { proy: new Map(), hijos: new Map(), com: new Map(), adj: new Map(), inversos: new Map(), clave: new Map(), comps: new Map(), claveC: new Map(), relInv: new Map(), tareasC: new Map(), grafos: new Map() };
   for(const t of m.tareas.values()){
     const p = m.proyectos.get(t.proyecto); if(!p) continue;
     meter(ix.proy, t.proyecto, t); ix.clave.set(claveDe(p, t), t.id);
     const mama = t.tipo === 'subtarea' ? t.padre : t.epica; if(mama) meter(ix.hijos, mama, t);
     for(const e of t.enlaces || []) meter(ix.inversos, e.a, { t: e.t, de: t });
+    for(const c of t.componentes || []) meter(ix.tareasC, c, t);
+  }
+  for(const c of m.componentes.values()){
+    const p = m.proyectos.get(c.proyecto); if(!p) continue;
+    meter(ix.comps, c.proyecto, c); ix.claveC.set(`${p.clave}-C${c.num}`, c.id);
+    for(const r of c.relaciones || []) meter(ix.relInv, r.a, { t: r.t, de: c });
   }
   for(const c of m.comentarios.values()) meter(ix.com, c.tarea, c);
   for(const a of m.adjuntos.values()) meter(ix.adj, a.tarea, a);
@@ -56,7 +65,21 @@ export const etiquetasDe = (pid = S.proy) => [...new Set(tareasDe(pid).flatMap((
 export const usaSprints = (p = proy()) => !!p?.sprints;
 /* quién la tiene detenida: tareas sin terminar que dicen «bloquea a» ésta */
 export const bloqueadaPor = (t) => (S.ix.inversos.get(t.id) || []).filter((x) => x.t === 'bloquea' && !hecha(x.de)).map((x) => x.de);
-export const buscable = (t) => sinAcentos([claveT(t), t.titulo, t.desc, (t.etiquetas || []).join(' '), ...adjDe(t.id).map((a) => a.nombre)].join(' '));
+export const buscable = (t) => sinAcentos([claveT(t), t.titulo, t.desc, (t.etiquetas || []).join(' '), ...adjDe(t.id).map((a) => a.nombre), ...compsT(t).map((c) => `${claveC(c)} ${c.nombre}`)].join(' '));
+
+/* ---------- componentes (CMDB). Son de un proyecto, y otros proyectos del mismo cliente pueden usar los de ése (p.cmdb) */
+export const comp = (id) => S.alm.mem.componentes.get(id);
+export function casa(p = proy()){ const ya = new Set(); while(p?.cmdb && proy(p.cmdb) && !ya.has(p.id)){ ya.add(p.id); p = proy(p.cmdb); } return p; }
+export const compsDe = (p = proy()) => S.ix.comps.get(casa(p)?.id) || [];
+export const claveC = (c) => `${proy(c.proyecto)?.clave || '?'}-C${c.num}`;
+export const compsT = (t) => (t.componentes || []).map(comp).filter(Boolean);
+export const tareasC = (id) => (S.ix.tareasC.get(id) || []).slice().sort((a, b) => hecha(a) - hecha(b) || (a.actualizada < b.actualizada ? 1 : -1));
+export const relDe = (c) => [...(c.relaciones || []).map((r) => ({ t: r.t, d: 0, o: comp(r.a), de: c, a: r.a })), ...(S.ix.relInv.get(c.id) || []).map((r) => ({ t: r.t, d: 1, o: r.de, de: r.de, a: c.id }))].filter((x) => x.o && x.o.id !== c.id);
+export function grafoDe(pid){ let g = S.ix.grafos.get(pid); if(!g){ g = grafo(S.ix.comps.get(pid) || []); S.ix.grafos.set(pid, g); } return g; }
+export const buscableC = (c) => sinAcentos(`${claveC(c)} ${textoDe(c)} ${persona(c.dueno)?.nombre || ''}`);
+/* lo que se abre en la ficha y lleva archivos: una tarea o un componente */
+export const cosa = (id) => tarea(id) || comp(id);
+export const claveX = (x) => (tarea(x.id) ? claveT(x) : claveC(x));
 
 /* ---------- personas: el equipo del organigrama más quien se agregue aquí */
 const hash = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -85,10 +108,10 @@ export function pasa(t){
   return !f.texto || sinAcentos(f.texto).split(/\s+/).every((p) => buscable(t).includes(p));
 }
 /* lo que necesita la búsqueda avanzada para entender nombres, claves y sprints */
-export const ctx = () => ({ yo: S.yo, clave: claveT, estado: colDe, persona, proyecto: (t) => proy(t.proyecto), sprint, tarea, comentarios: (t) => comDe(t.id).map((c) => c.texto).join(' ') });
+export const ctx = () => ({ yo: S.yo, clave: claveT, estado: colDe, persona, proyecto: (t) => proy(t.proyecto), sprint, tarea, comentarios: (t) => comDe(t.id).map((c) => c.texto).join(' '), comps: (t) => compsT(t).flatMap((c) => [c.nombre, claveC(c)]) });
 
 /* ---------- operaciones */
-const CON_HISTORIA = new Set(['estado', 'asignado', 'prioridad', 'tipo', 'titulo', 'epica', 'padre', 'sprint', 'puntos', 'vence', 'inicio', 'venceHora', 'inicioHora', 'etiquetas', 'informador', 'estimado', 'desc', 'proyecto']);
+const CON_HISTORIA = new Set(['estado', 'asignado', 'prioridad', 'tipo', 'titulo', 'epica', 'padre', 'sprint', 'puntos', 'vence', 'inicio', 'venceHora', 'inicioHora', 'etiquetas', 'informador', 'estimado', 'desc', 'proyecto', 'componentes']);
 const igual = (a, b) => (a ?? null) === (b ?? null) || JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const TOPE_HISTORIA = 300;
 
@@ -137,7 +160,7 @@ export async function crearTarea(d){
   const estado = d.estado || p.columnas[0].id, cat = columnaDe(p, estado).cat;
   const t = {
     id: nuevoId('t'), proyecto: p.id, num, tipo: d.tipo || 'tarea', titulo: d.titulo.trim(), desc: d.desc || '', estado, prioridad: d.prioridad || 'media',
-    asignado: d.asignado || null, informador: d.informador || S.yo, etiquetas: d.etiquetas || [], epica: d.tipo === 'epica' || d.tipo === 'subtarea' ? null : d.epica || null, padre: d.tipo === 'subtarea' ? d.padre : null,
+    asignado: d.asignado || null, informador: d.informador || S.yo, etiquetas: d.etiquetas || [], componentes: d.componentes?.length ? d.componentes : null, epica: d.tipo === 'epica' || d.tipo === 'subtarea' ? null : d.epica || null, padre: d.tipo === 'subtarea' ? d.padre : null,
     sprint: d.tipo === 'epica' || d.tipo === 'subtarea' ? null : d.sprint || null, puntos: d.puntos ?? null, ...cuadrarFechas({}, { inicio: d.inicio, inicioHora: d.inicioHora, vence: d.vence, venceHora: d.venceHora }), color: d.color || (d.tipo === 'epica' ? COLORES[epicasDe(p.id).length % COLORES.length] : null),
     orden: d.orden ?? ordenEntre(l.length ? Math.max(...l.map((x) => x.orden ?? 0)) : null, null), creada: d.creada || f, actualizada: f, empezada: cat === 'pendiente' ? null : f, terminada: cat === 'hecho' ? f : null,
     historial: [{ f, q: S.yo, c: 'creada' }],
@@ -173,7 +196,10 @@ export function borrarProyecto(p){
   for(const c of [...m.comentarios.values()]) if(ids.has(c.tarea)) S.alm.borrar('comentarios', c.id);
   quitarAdjuntos([...m.adjuntos.values()].filter((a) => ids.has(a.tarea)));
   ts.forEach((t) => S.alm.borrar('tareas', t.id)); [...m.sprints.values()].filter((s) => s.proyecto === p.id).forEach((s) => S.alm.borrar('sprints', s.id));
-  [...m.filtros.values()].filter((s) => s.proyecto === p.id).forEach((s) => S.alm.borrar('filtros', s.id)); S.alm.borrar('proyectos', p.id);
+  [...m.filtros.values()].filter((s) => s.proyecto === p.id).forEach((s) => S.alm.borrar('filtros', s.id));
+  const cs = [...m.componentes.values()].filter((c) => c.proyecto === p.id), ic = new Set(cs.map((c) => c.id)); quitarAdjuntos([...m.adjuntos.values()].filter((a) => ic.has(a.tarea))); cs.forEach((c) => S.alm.borrar('componentes', c.id));
+  [...m.proyectos.values()].filter((x) => x.cmdb === p.id).forEach((x) => S.alm.parchar('proyectos', x.id, { cmdb: null }));
+  S.alm.borrar('proyectos', p.id);
 }
 
 /* ---------- sprints */
@@ -203,8 +229,48 @@ export const registrarTiempo = (t, min, nota, dia = hoy(), quien = S.yo) => { le
 export const quitarTiempo = (t, i) => S.alm.parchar('tareas', t.id, { registros: (t.registros || []).filter((_, k) => k !== i), actualizada: ahora() });
 export const tiempoDe = (t) => (t.registros || []).reduce((a, r) => a + r.min, 0);
 
+/* ---------- operaciones con componentes */
+export function cambiarC(c, parche){
+  c = comp(c.id); if(!c) return null;
+  const f = ahora(), d = {}, antes = {}, h = [];
+  for(const [k, v] of Object.entries(parche)){
+    if(igual(c[k] === '' ? null : c[k], v === '' ? null : v)) continue;
+    d[k] = v === '' ? null : v ?? null; antes[k] = c[k] ?? null;
+    h.push(['desc', 'extras', 'relaciones'].includes(k) ? { f, q: S.yo, c: k } : { f, q: S.yo, c: k, de: c[k] ?? null, a: d[k] });
+  }
+  if(!Object.keys(d).length) return null;
+  const l = c.historial || []; d.actualizada = f;
+  if(l.length + h.length > TOPE_HISTORIA) S.alm.parchar('componentes', c.id, { ...d, historial: [...l, ...h].slice(-TOPE_HISTORIA + 50) }); else S.alm.parchar('componentes', c.id, d, { historial: h });
+  return antes;
+}
+export function cambiarCConAviso(c, parche, texto){ const antes = cambiarC(c, parche); if(antes) avisar(texto, { deshacer: () => cambiarC(c, antes) }); return antes; }
+/* uno o varios de un jalón: el folio (IFR-C12) se aparta para todos en una sola petición */
+export async function crearComps(l, p = casa()){
+  if(!l.length) return [];
+  const num = await S.alm.numero(`${p.id}-c`, (S.ix.comps.get(p.id) || []).reduce((m, c) => Math.max(m, c.num || 0), 0), l.length), f = ahora();
+  return l.map((d, i) => S.alm.poner('componentes', Object.fromEntries(Object.entries({ estado: 'operacion', ...d, id: nuevoId('k') + i.toString(36), proyecto: p.id, num: num + i, nombre: d.nombre.trim(), clase: CLASES[d.clase] ? d.clase : 'otro', creada: f, actualizada: f, historial: [{ f, q: S.yo, c: 'creada' }] }).filter(([, v]) => v != null && v !== '' && !(Array.isArray(v) && !v.length)))));
+}
+export function borrarComp(c){
+  const n = tareasC(c.id).length, k = claveC(c), regresan = quitarAdjuntos(adjDe(c.id)); S.alm.borrar('componentes', c.id);
+  avisar(`${k} se borró${n ? `. ${n === 1 ? 'La tarea que lo mencionaba sigue' : `Las ${n} tareas que lo mencionaban siguen`} igual` : ''}`, { deshacer: () => { S.alm.poner('componentes', c); regresan(); } });
+}
+/* d: 0 = «c … a cada uno»; 1 = al revés. Se guarda siempre en quien lo dice de ida. Regresa cómo deshacerlo. */
+export function relacionar(c, t, d, ids){
+  const antes = new Map(), pone = (de, a) => { const x = comp(de), l = x?.relaciones || []; if(!x || de === a || l.some((r) => r.t === t && r.a === a) || t === 'conecta' && (comp(a)?.relaciones || []).some((r) => r.t === t && r.a === de)) return; if(!antes.has(de)) antes.set(de, l); cambiarC(x, { relaciones: [...l, { t, a }] }); };
+  ids.forEach((i) => (d ? pone(i, c.id) : pone(c.id, i)));
+  return { n: antes.size, regresa: () => antes.forEach((l, id) => { const x = comp(id); if(x) cambiarC(x, { relaciones: l.length ? l : null }); }) };
+}
+export function desligar(de, t, a){ const x = comp(de); if(!x) return; const l = (x.relaciones || []).filter((r) => !(r.t === t && r.a === a)), antes = x.relaciones; cambiarC(x, { relaciones: l.length ? l : null }); avisar('Relación quitada', { deshacer: () => cambiarC(x, { relaciones: antes }) }); }
+/* pasar los componentes de un proyecto a otro (cuando dos proyectos son del mismo cliente) */
+export async function mudarComps(de, a){
+  const l = S.ix.comps.get(de.id) || []; if(!l.length) return 0;
+  const num = await S.alm.numero(`${a.id}-c`, (S.ix.comps.get(a.id) || []).reduce((m, c) => Math.max(m, c.num || 0), 0), l.length);
+  l.slice().sort((x, y) => x.num - y.num).forEach((c, i) => S.alm.parchar('componentes', c.id, { proyecto: a.id, num: num + i, origen: claveC(c) }));
+  return l.length;
+}
+
 /* ---------- archivos adjuntos */
-const conHistoria = (id, c, a) => S.alm.parchar('tareas', id, { actualizada: ahora() }, { historial: [{ f: ahora(), q: S.yo, c, a }] });
+const conHistoria = (id, c, a) => S.alm.parchar(tarea(id) ? 'tareas' : 'componentes', id, { actualizada: ahora() }, { historial: [{ f: ahora(), q: S.yo, c, a }] });
 /* suben uno tras otro; la ficha va enseñando cuánto lleva cada uno. Sólo se apuntan en la tarea cuando ya llegaron. */
 export async function adjuntar(t, archivos, { pegado = false } = {}){
   const l = [...archivos], van = [], mal = [];
@@ -215,13 +281,13 @@ export async function adjuntar(t, archivos, { pegado = false } = {}){
     const { id, tarea: de, nombre, tipo, peso } = x, a = { id, tarea: de, nombre, tipo, peso, quien: S.yo, fecha: ahora() };
     try {
       const mas = await S.arch.subir(id, x.f, a, (p) => { x.pct = p; S.alCambiarAdj(); });
-      if(!tarea(de)) S.arch.borrar({ ...a, ...mas })?.catch?.(() => {});   // borraron la tarea mientras subía
+      if(!cosa(de)) S.arch.borrar({ ...a, ...mas })?.catch?.(() => {});   // borraron la tarea mientras subía
       else { S.alm.poner('adjuntos', { ...a, ...mas }); conHistoria(de, 'adjunto', nombre); si++; }
     } catch (e) { mal.push(`«${nombre}»: ${e?.message || 'no se pudo subir'}`); }
     S.subiendo.delete(id); S.alCambiarAdj();
   }
   if(mal.length) avisar(`${mal.slice(0, 2).join('. ')}${mal.length > 2 ? ` y ${mal.length - 2} más` : ''}`.replace(/\.?$/, '.'), { malo: true });
-  else if(si) avisar(si === 1 ? `«${van[0].nombre}» quedó en ${claveT(t)}` : `${si} archivos quedaron en ${claveT(t)}`);
+  else if(si) avisar(si === 1 ? `«${van[0].nombre}» quedó en ${claveX(t)}` : `${si} archivos quedaron en ${claveX(t)}`);
 }
 /* El archivo se borra de verdad cuando ya pasó el momento de «Deshacer», o al cerrar la página. Regresa cómo deshacerlo. */
 const porTirar = new Map();

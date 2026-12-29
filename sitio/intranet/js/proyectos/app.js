@@ -8,14 +8,17 @@ import { escucharGraficas, limpiarGraficas, cerrarGlobo } from './graficas.js';
 import { tocarCasilla } from './texto.js';
 import { hacerCsv } from './csv.js';
 import { abrirArchivos, pasarDeLocal, esImagen, seVe } from './adjuntos.js';
-import { S, guardarUi, leerUi, indexar, filtroVacio, proy, proyectos, tarea, tareasDe, hijosDe, claveT, quitarTiempo, hecha, colDe, sprint, activo, futuros, epicasDe, etiquetasDe, usaSprints, persona, personas, primerNombre, buscable, bloqueadaPor, cambiar, cambiarConAviso, crearTarea, borrarTarea, ordenPara, crearSprint, enSprint, comentar, comDe, adjDe, adjuntar, quitarAdjunto, quitarAdjuntos } from './estado.js';
+import { S, guardarUi, leerUi, indexar, filtroVacio, proy, proyectos, tarea, tareasDe, hijosDe, claveT, quitarTiempo, hecha, colDe, sprint, activo, futuros, epicasDe, etiquetasDe, usaSprints, persona, personas, primerNombre, buscable, bloqueadaPor, cambiar, cambiarConAviso, crearTarea, borrarTarea, ordenPara, crearSprint, enSprint, comentar, comDe, adjDe, adjuntar, quitarAdjunto, quitarAdjuntos, cosa, casa, comp, compsDe, compsT, claveC, buscableC, cmdbVacio, cambiarC, cambiarCConAviso, borrarComp, crearComps, desligar } from './estado.js';
 import { avatar, retrato, anillo, tipoIco, prioIco, insignia, vacio, boton } from './piezas.js';
 import * as V from './vistas.js';
 import { ficha } from './ficha.js';
 import * as D from './dialogos.js';
+import * as C from './cmdb.js';
+import * as DC from './cmdb-dlg.js';
+import { CLASES, ESTADOS, AMBIENTES, NIVELES, tablaInventario } from './cmdb-modelo.js';
 
-const VISTAS = [['resumen', 'Resumen'], ['tablero', 'Tablero'], ['backlog', 'Backlog'], ['lista', 'Lista'], ['cronograma', 'Cronograma'], ['calendario', 'Calendario'], ['reportes', 'Reportes']];
-const ICONO = { resumen: 'resumen', tablero: 'tablero', backlog: 'backlog', lista: 'lista', cronograma: 'crono', calendario: 'calendario', reportes: 'grafica' };
+const VISTAS = [['resumen', 'Resumen'], ['tablero', 'Tablero'], ['backlog', 'Backlog'], ['lista', 'Lista'], ['cronograma', 'Cronograma'], ['calendario', 'Calendario'], ['reportes', 'Reportes'], ['cmdb', 'CMDB']];
+const ICONO = { resumen: 'resumen', tablero: 'tablero', backlog: 'backlog', lista: 'lista', cronograma: 'crono', calendario: 'calendario', reportes: 'grafica', cmdb: 'cmdb' };
 const vistasDe = (p) => VISTAS.filter(([v]) => v !== 'backlog' || usaSprints(p));
 const cel = () => matchMedia('(max-width: 760px)').matches;
 const EN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
@@ -39,8 +42,8 @@ function dibujar(){
   pintar($('.px-vista'), h`${banda()}<div class="px-v" data-k="v-${S.vista === 'para-ti' ? 'ti' : `${S.proy}-${S.vista}`}">${cuerpo()}</div>`);
   $('.px').classList.toggle('es-cajon', S.cajon);
   const d = $('#px-ficha');
-  if(S.ficha){ pintar($('.px-fi-c', d), ficha());   /* en su propia caja: los menús cuelgan de la ventana y el repintado no los toca */
-    if(!d.open){ d.showModal(); d.scrollTop = 0; } crecer($('#px-fi-titulo')); } else if(d.open){ d.close(); recolocarAvisos(); }
+  if(S.ficha || S.comp){ d.setAttribute('aria-label', S.ficha ? 'Tarea' : 'Componente'); pintar($('.px-fi-c', d), S.ficha ? ficha() : C.fichaC());   /* en su propia caja: los menús cuelgan de la ventana y el repintado no los toca */
+    if(!d.open){ d.showModal(); d.scrollTop = 0; recolocarAvisos(); } crecer($('#px-fi-titulo')); } else if(d.open){ d.close(); recolocarAvisos(); }
   const cro = $('.px-cro'); if(cro && (!cro._visto || S.alHoy)){ cro._visto = true; S.alHoy = false; alHoy(); }   // el cronograma abre en hoy, no en el principio de los tiempos
   if(S.enfocar){ const e = $(S.enfocar); S.enfocar = null; if(e){ e.focus({ preventScroll: false }); e.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); } }
   ruta(); guardarUi();
@@ -77,6 +80,8 @@ function encabezado(){
 function resultados(){
   const q = sinAcentos(S.buscar || '').trim(); if(!q || !S.buscarVe) return null;
   const pal = q.split(/\s+/), l = [...S.alm.mem.tareas.values()].filter((t) => proy(t.proyecto) && pal.every((x) => buscable(t).includes(x))).sort((a, b) => (sinAcentos(claveT(b)) === q) - (sinAcentos(claveT(a)) === q) || hecha(a) - hecha(b) || (a.actualizada < b.actualizada ? 1 : -1));
+  const cs = [...S.alm.mem.componentes.values()].filter((c) => proy(c.proyecto) && pal.every((x) => buscableC(c).includes(x))).sort((a, b) => sinAcentos(b.nombre).startsWith(q) - sinAcentos(a.nombre).startsWith(q) || C.porCapa(a, b)).slice(0, l.length ? 4 : 8);
+  if(cs.length) return h`<ul class="px-rens">${cs.map((c) => h`<li class="px-ren" data-k="${c.id}">${C.claseIco(c.clase, 'px-ci--s')}<span class="px-clave">${claveC(c)}</span><button type="button" class="px-ren__b" data-a="abrir-comp" data-id="${c.id}">${c.nombre}</button><span class="px-suave">${CLASES[c.clase].n}</span></li>`)}${l.slice(0, 6).map((t) => h`<li class="px-ren${hecha(t) ? ' es-hecha' : ''}" data-k="${t.id}">${tipoIco(t.tipo)}<span class="px-clave">${claveT(t)}</span><button type="button" class="px-ren__b" data-a="abrir" data-id="${t.id}">${t.titulo}</button><span class="px-suave">${colDe(t).n}</span></li>`)}</ul>${l.length > 6 ? h`<button type="button" class="px-liga" data-a="buscar-lista">Ver las ${l.length} tareas en la lista</button>` : ''}`;
   return l.length ? h`<ul class="px-rens">${l.slice(0, 8).map((t) => h`<li class="px-ren${hecha(t) ? ' es-hecha' : ''}" data-k="${t.id}">${tipoIco(t.tipo)}<span class="px-clave">${claveT(t)}</span><button type="button" class="px-ren__b" data-a="abrir" data-id="${t.id}">${t.titulo}</button><span class="px-suave">${colDe(t).n}</span></li>`)}</ul>${l.length > 8 ? h`<button type="button" class="px-liga" data-a="buscar-lista">Ver las ${l.length} en la lista</button>` : ''}` : h`<p class="px-suave">Nada con «${S.buscar}».</p>`;
 }
 function banda(){
@@ -90,20 +95,21 @@ function cuerpo(){
   if(!S.alm.modo) return e === 'sesion' ? vacio('alerta', 'Tu sesión de la intranet venció', 'Vuelve a entrar para ver los proyectos.', h`<a class="px-b px-b--lleno" href="index.html"><span>Entrar</span></a>`) : e === 'sin-conexion' ? vacio('nube', 'No hay conexión con la intranet', 'Se vuelve a intentar solo en unos segundos.') : h`<div class="px-carga" role="status"><i></i><i></i><i></i><span class="px-oculto">Cargando</span></div>`;
   if(S.vista === 'para-ti') return V.paraTi();
   if(!proy()) return vacio('tablero', 'Empieza con un proyecto', 'Un proyecto junta las tareas de un mismo trabajo: un cliente, una migración, la propia intranet.', h`${boton('nuevo-proyecto', 'Crear proyecto', { i: 'mas', lleno: true })}${boton('importar', 'Importar de Jira o Excel', { i: 'subir' })}`);
-  return ({ resumen: V.resumen, tablero: V.tablero, backlog: V.backlog, lista: V.lista, cronograma: V.cronograma, calendario: V.calendario, reportes: V.reportes })[S.vista]();
+  return ({ resumen: V.resumen, tablero: V.tablero, backlog: V.backlog, lista: V.lista, cronograma: V.cronograma, calendario: V.calendario, reportes: V.reportes, cmdb: C.vista })[S.vista]();
 }
 
-/* ---------------------------------------------------------------- dirección: #INT-12 abre la tarea, #INT-tablero la vista */
+/* ---------------------------------------------------------------- dirección: #INT-12 abre la tarea, #INT-C12 el componente, #INT-tablero la vista */
 let rutaVista = '';
-const rutaDe = () => (S.ficha && tarea(S.ficha) ? claveT(tarea(S.ficha)) : S.vista === 'para-ti' ? 'para-ti' : proy() ? `${proy().clave}-${S.vista}` : '');
-function ruta(){ const r = rutaDe(); if(!r || r === rutaVista) return; const nueva = S.ficha && !/-\d+$/.test(rutaVista) && rutaVista; rutaVista = r; try { history[nueva ? 'pushState' : 'replaceState'](null, '', `#${r}`); } catch (_) {} }
+const rutaDe = () => (S.ficha && tarea(S.ficha) ? claveT(tarea(S.ficha)) : S.comp && comp(S.comp) ? claveC(comp(S.comp)) : S.vista === 'para-ti' ? 'para-ti' : proy() ? `${proy().clave}-${S.vista}` : '');
+function ruta(){ const r = rutaDe(); if(!r || r === rutaVista) return; const nueva = (S.ficha || S.comp) && !/-C?\d+$/.test(rutaVista) && rutaVista; rutaVista = r; try { history[nueva ? 'pushState' : 'replaceState'](null, '', `#${r}`); } catch (_) {} }
 function leerRuta(){
   const x = decodeURIComponent(location.hash.slice(1)); if(!x || x === rutaVista) return;
-  const t = /^([A-Z][A-Z0-9]{1,5})-(\d+)$/i.exec(x), v = /^([A-Z][A-Z0-9]{1,5})(?:-([a-z]+))?$/i.exec(x), de = (c) => [...S.alm.mem.proyectos.values()].find((p) => p.clave === c.toUpperCase());
+  const t = /^([A-Z][A-Z0-9]{1,5})-(\d+)$/i.exec(x), c = /^([A-Z][A-Z0-9]{1,5})-C(\d+)$/i.exec(x), v = /^([A-Z][A-Z0-9]{1,5})(?:-([a-z]+))?$/i.exec(x), de = (c) => [...S.alm.mem.proyectos.values()].find((p) => p.clave === c.toUpperCase());
   indexar();
-  if(x === 'para-ti'){ S.ficha = null; irParaTi(); }
+  if(x === 'para-ti'){ S.ficha = S.comp = null; irParaTi(); }
+  else if(c && de(c[1])){ const id = S.ix.claveC.get(x.toUpperCase()), p = de(c[1]); if(id){ if(!proy() || casa().id !== p.id){ S.proy = p.id; S.vista = 'cmdb'; } else if(S.vista === 'para-ti') S.vista = 'cmdb'; abrirComp(id); } else avisar(`No existe ${x.toUpperCase()}`, { malo: true }); }
   else if(t && de(t[1])){ const id = S.ix.clave.get(`${t[1].toUpperCase()}-${t[2]}`); if(id){ S.proy = de(t[1]).id; if(S.vista === 'para-ti') S.vista = 'tablero'; abrir(id); } else avisar(`No existe ${x.toUpperCase()}`, { malo: true }); }
-  else if(v && de(v[1])){ S.ficha = null; S.proy = de(v[1]).id; if(VISTAS.some(([k]) => k === v[2])) S.vista = v[2]; else if(S.vista === 'para-ti') S.vista = 'tablero'; }
+  else if(v && de(v[1])){ S.ficha = S.comp = null; S.proy = de(v[1]).id; if(VISTAS.some(([k]) => k === v[2])) S.vista = v[2]; else if(S.vista === 'para-ti') S.vista = 'tablero'; }
   rutaVista = x; refrescar();
 }
 
@@ -133,10 +139,13 @@ function pasar(t, estado, mas = {}){
 }
 
 /* ---------------------------------------------------------------- acciones */
-function abrir(id){ soltarFicha(); S.ficha = id; S.editaDesc = false; S.editaCom = null; S.pest = 'comentarios'; S.buscarVe = false; S.buscando = false; S.rapida = null; const d = $('#px-ficha'); if(d.open) d.scrollTop = 0; refrescar(); }
+function abrir(id){ soltarFicha(); S.comp = null; S.ficha = id; S.editaDesc = false; S.editaCom = null; S.pest = 'comentarios'; S.buscarVe = false; S.buscando = false; S.rapida = null; const d = $('#px-ficha'); if(d.open) d.scrollTop = 0; refrescar(); }
+function abrirComp(id){ soltarFicha(); S.ficha = null; S.comp = id; S.editaDesc = false; S.buscarVe = false; S.buscando = false; S.rapida = null; const d = $('#px-ficha'); if(d.open) $$('.px-fi__a, .px-fi__c', d).forEach((x) => { x.scrollTop = 0; }); refrescar(); }
+/* lo que esté abierto y cómo se le guarda un cambio */
+const abierta = () => (S.ficha ? tarea(S.ficha) : comp(S.comp)), guardarEn = (x, p, texto) => (tarea(x.id) ? (texto ? cambiarConAviso : cambiar)(x, p, texto) : (texto ? cambiarCConAviso : cambiarC)(x, p, texto));
 /* al cerrar con una descripción a medias se guarda: perder lo escrito es peor que guardarlo de más */
-function soltarFicha(){ guardarFecha(); const e = $('#px-desc'), t = S.ficha && tarea(S.ficha); if(S.editaDesc && e && t && e.value !== (t.desc || '')) cambiarConAviso(t, { desc: e.value }, 'Descripción guardada'); const b = $('#px-com'); if(b && t){ S.borradores ??= {}; S.borradores[t.id] = b.value; } }
-function cerrarFicha(){ if(!S.ficha) return; const id = S.ficha; soltarFicha(); S.ficha = null; S.editaDesc = false; S.rapida = null; S.enfocar = `.px-vista [data-tj="${id}"]`; refrescar(); }
+function soltarFicha(){ guardarFecha(); const e = $('#px-desc'), t = abierta(), a = document.activeElement; if(a?.dataset?.c?.startsWith('comp')) campoComp(a); if(S.editaDesc && e && t && e.value !== (t.desc || '')) guardarEn(t, { desc: e.value }, S.ficha ? 'Descripción guardada' : 'Notas guardadas'); const b = $('#px-com'); if(b && t){ S.borradores ??= {}; S.borradores[t.id] = b.value; } }
+function cerrarFicha(){ if(!S.ficha && !S.comp) return; const id = S.ficha || S.comp; soltarFicha(); S.ficha = S.comp = null; S.editaDesc = false; S.rapida = null; S.enfocar = `.px-vista [data-tj="${id}"]`; refrescar(); }
 function irParaTi(){ S.vistoAntes = S.visto; S.vista = 'para-ti'; S.visto = ahora(); S.cajon = false; }
 const editarCom = (id) => { S.editaCom = id; refrescar(); requestAnimationFrame(() => requestAnimationFrame(() => $('#px-com-ed')?.focus())); };
 const bajar = async (nombre, texto, tipo) => {
@@ -171,7 +180,7 @@ async function crearRapida(){
 
 const ACC = {
   cajon: () => { S.cajon = !S.cajon; }, 'para-ti': irParaTi,
-  'ir-proyecto': (el) => { if(S.ficha) cerrarFicha(); if(S.proy !== el.dataset.id){ S.f = filtroVacio(); S.lista = { orden: [], consulta: '', sel: new Set(), avanzada: false }; S.plegados.clear(); S.rapida = null; } S.proy = el.dataset.id; if(S.vista === 'para-ti') S.vista = 'tablero'; S.cajon = false; },
+  'ir-proyecto': (el) => { cerrarFicha(); if(S.proy !== el.dataset.id){ Object.assign(S.cmdb, cmdbVacio()); S.f = filtroVacio(); S.lista = { orden: [], consulta: '', sel: new Set(), avanzada: false }; S.plegados.clear(); S.rapida = null; } S.proy = el.dataset.id; if(S.vista === 'para-ti') S.vista = 'tablero'; S.cajon = false; },
   vista: (el) => { S.vista = el.dataset.v; S.rapida = null; S.lista.sel.clear(); requestAnimationFrame(() => $('.px-tabs [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' })); },
   'nuevo-proyecto': () => { S.cajon = false; D.dlgProyecto(); }, 'ajustes-proyecto': (el) => { S.cajon = false; D.dlgProyecto(proy(el.dataset.id)); },
   personas: () => { S.cajon = false; D.dlgPersonas(); }, importar: () => { S.cajon = false; D.dlgImportar(); }, atajos: () => { S.cajon = false; D.dlgAtajos(); },
@@ -205,7 +214,7 @@ const ACC = {
   'quitar-etiqueta': (el) => { const t = tarea(el.dataset.id); cambiar(t, { etiquetas: t.etiquetas.filter((x) => x !== el.dataset.v) }); },
   'quitar-hora': (el) => { fechaEn = null; cambiar(tarea(el.dataset.id), { [el.dataset.campo]: null }); },
   'editar-desc': () => { S.editaDesc = true; S.enfocar = '#px-desc'; }, 'cancelar-desc': () => { S.editaDesc = false; },
-  'guardar-desc': () => { const t = tarea(S.ficha); cambiar(t, { desc: $('#px-desc').value.trim() }); S.editaDesc = false; },
+  'guardar-desc': () => { guardarEn(abierta(), { desc: $('#px-desc').value.trim() }); S.editaDesc = false; },
   pestana: (el) => { S.pest = el.dataset.v; S.enfocar = `#px-p-${S.pest}`; },
   comentar: (el) => { const e = $('#px-com'), t = tarea(el.dataset.id); if(!e.value.trim()) return e.focus(); if(!S.yo) return D.dlgQuien(); comentar(t, e.value); e.value = ''; if(S.borradores) S.borradores[t.id] = ''; e.blur(); },
   'editar-com': (el) => editarCom(el.dataset.id), 'cancelar-com': () => { S.editaCom = null; },
@@ -225,7 +234,7 @@ const ACC = {
   'menu-sprint': (el) => { const s = sprint(el.dataset.id), l = futuros(s.proyecto), i = l.findIndex((x) => x.id === s.id); menu(el, [{ v: 'ed', t: 'Editar', i: ico('lapiz') }, ...(i > 0 ? [{ v: -1, t: 'Subir', i: ico('arriba') }] : []), ...(i >= 0 && i < l.length - 1 ? [{ v: 1, t: 'Bajar', i: ico('abajo') }] : []), ...(s.estado === 'futuro' ? [{ v: 'x', t: 'Borrar sprint', i: ico('papelera'), peligro: true }] : [])], (v) => { if(v === 'ed') D.dlgSprint(s, false); else if(v === 'x'){ const x = enSprint(s.id); x.forEach((t) => cambiar(t, { sprint: null })); S.alm.borrar('sprints', s.id); avisar(`${s.nombre} se borró; sus tareas volvieron al backlog`, { deshacer: () => { S.alm.poner('sprints', s); x.forEach((t) => cambiar(t, { sprint: s.id })); } }); } else { const o = l[i + v]; S.alm.parchar('sprints', s.id, { orden: o.orden }); S.alm.parchar('sprints', o.id, { orden: s.orden }); } }, { titulo: s.nombre }); },
 
   /* lista */
-  'usar-filtro': (el) => { S.ficha = null; if($('#px-modal').open) D.cerrarModal(); S.vista = 'lista'; S.lista = { orden: [], consulta: el.dataset.q, sel: new Set(), avanzada: true }; },
+  'usar-filtro': (el) => { S.ficha = S.comp = null; if($('#px-modal').open) D.cerrarModal(); S.vista = 'lista'; S.lista = { orden: [], consulta: el.dataset.q, sel: new Set(), avanzada: true }; },
   'consulta-avanzada': () => { S.lista.avanzada = true; S.enfocar = '#px-consulta'; }, 'consulta-simple': () => { S.lista = { orden: [], consulta: '', sel: new Set(), avanzada: false }; }, 'ayuda-consulta': () => D.dlgConsulta(),
   'guardar-filtro': (el) => { const q = S.lista.consulta.trim(); D.modal('Guardar búsqueda', h`<form class="px-form" id="px-gf"><div class="px-mo__c"><p class="px-suave">La ven todos los que usan este proyecto.</p><label>Nombre<input name="n" class="px-campo" required maxlength="40" autofocus autocomplete="off"></label></div><footer class="px-mo__p"><span class="px-hueco"></span><button type="submit" class="px-b px-b--lleno"><span>Guardar</span></button></footer></form>`, { ancho: 420 }); $('#px-gf').onsubmit = (e) => { e.preventDefault(); const n = e.target.elements.n.value.trim(); if(!n) return; const id = `f${Date.now().toString(36)}`; S.alm.poner('filtros', { id, proyecto: S.proy, nombre: n, consulta: q, quien: S.yo }); D.cerrarModal(); }; },
   'borrar-filtro': (el) => { const f = S.alm.mem.filtros.get(el.dataset.id); S.alm.borrar('filtros', f.id); avisar(`«${f.nombre}» se borró`, { deshacer: () => S.alm.poner('filtros', f) }); },
@@ -242,7 +251,29 @@ const ACC = {
   'cal-dia': (el) => { const l = tareasDe().filter((t) => t.vence === el.dataset.v).sort(V.porReloj); menu(el, l.map((t) => ({ v: t.id, t: t.titulo, nota: `${claveT(t)}${t.venceHora ? ` · ${horaCorta(t.venceHora)}` : ''}`, i: tipoIco(t.tipo) })), abrir, { titulo: corta(el.dataset.v) }); },
   'ver-de': (el) => { S.f = filtroVacio(); S.f.quien.add(el.dataset.v); S.lista = { orden: [], consulta: '', sel: new Set(), avanzada: false }; S.vista = 'lista'; }, 'rep-medida': (el) => { S.rep.medida = el.dataset.v; },
   'cerrar-modal': () => D.cerrarModal(),
+
+  /* componentes (CMDB) */
+  'abrir-comp': (el) => abrirComp(el.dataset.id), 'ver-cmdb': (el) => { cerrarFicha(); if(casa().id !== el.dataset.id){ S.proy = el.dataset.id; Object.assign(S.cmdb, cmdbVacio()); } S.vista = 'cmdb'; },
+  'comp-nuevo': () => DC.dlgComp(), 'comp-importar': () => DC.dlgInventario(), 'comp-csv': inventarioCsv,
+  'comp-modo': (el) => { S.cmdb.modo = el.dataset.v; }, 'comp-limpiar': () => { Object.assign(S.cmdb, { texto: '', clase: '', ambiente: '', estado: '', atajo: '' }); }, 'comp-atajo': (el) => { S.cmdb.atajo = S.cmdb.atajo === el.dataset.v ? '' : el.dataset.v; },
+  'comp-orden': (el) => { const c = el.dataset.v, o = S.cmdb.orden; S.cmdb.orden = o?.c === c ? (o.d > 0 ? { c, d: -1 } : null) : { c, d: 1 }; }, 'comp-mas': () => { S.cmdb.tope = (S.cmdb.tope || 200) + 400; }, 'comp-tareas': (el) => { S.verTareasC = el.dataset.id; },
+  'comp-filtro': (el) => { const c = el.dataset.campo, act = S.cmdb[c], hay = new Set(compsDe().map((x) => x[c] || 'ninguno')), l = { clase: Object.entries(CLASES).map(([k, x]) => [k, x.n, C.claseIco(k, 'px-ci--s')]), ambiente: [...Object.entries(AMBIENTES), ['ninguno', 'Sin ambiente']], estado: Object.entries(ESTADOS).map(([k, x]) => [k, x.n, ico(x.i)]) }[c].filter(([k]) => hay.has(k)); menu(el, [{ v: '', t: 'Cualquiera', act: !act }, ...l.map(([v, t, i]) => ({ v, t, i, act: act === v }))], (v) => { S.cmdb[c] = v; refrescar(); }, { titulo: { clase: 'Tipo', ambiente: 'Ambiente', estado: 'Estado' }[c], buscar: false }); },
+  'menu-comp': (el) => { const c = comp(el.dataset.id), k = el.dataset.campo, sin = (t) => ({ v: null, t, act: !c[k] }), l = { estado: () => Object.entries(ESTADOS).map(([v, x]) => ({ v, t: x.n, i: ico(x.i), act: c.estado === v })), clase: () => Object.entries(CLASES).map(([v, x]) => ({ v, t: x.n, i: C.claseIco(v, 'px-ci--s'), act: c.clase === v })), ambiente: () => [sin('Sin decir'), ...Object.entries(AMBIENTES).map(([v, t]) => ({ v, t, act: c.ambiente === v }))], nivel: () => [sin('Sin decir'), ...Object.entries(NIVELES).map(([v, x]) => ({ v, t: x.n, act: c.nivel === v }))], dueno: () => opciones('asignado', proy(c.proyecto), c.dueno) }[k](); menu(el, l, (v) => { if(k === 'estado') cambiarCConAviso(c, { estado: v }, `${c.nombre}: ${ESTADOS[v].n.toLowerCase()}`); else cambiarC(c, { [k]: v }); refrescar(); }, { titulo: { estado: 'Estado', clase: 'Tipo', ambiente: 'Ambiente', nivel: 'Criticidad', dueno: 'Responsable' }[k], buscar: k === 'dueno' && l.length > 9 }); },
+  'menu-ficha-c': (el) => { const c = comp(el.dataset.id); menu(el, [{ v: 'tarea', t: 'Crear tarea', i: ico('mas') }, { v: 'duplicar', t: 'Duplicar', i: ico('copiar') }, { v: 'liga', t: 'Copiar liga', i: ico('enlace') }, { sep: true }, { v: 'borrar', t: 'Borrar', i: ico('papelera'), peligro: true }], async (v) => {
+    if(v === 'tarea') ACC['comp-tarea'](el); else if(v === 'liga') ACC['copiar-liga-c'](el); else if(v === 'borrar'){ S.comp = null; S.editaDesc = false; borrarComp(c); }
+    else { const { serie, host, ip, instancia, desc, origen, ...x } = c, [n] = await crearComps([{ ...x, nombre: `${c.nombre} (copia)` }], proy(c.proyecto)); indexar(); abrirComp(n.id); avisar(`Se creó ${claveC(n)}. Ponle su nombre, su serie y su IP.`); }
+    refrescar(); }, { titulo: claveC(c), buscar: false }); },
+  'copiar-liga-c': async (el) => { const c = comp(el.dataset.id); avisar((await copiar(EN_CLAUDE ? `${claveC(c)} ${c.nombre}` : `${location.href.split('#')[0]}#${claveC(c)}`)) ? (EN_CLAUDE ? `Copiado: ${claveC(c)}` : 'Liga copiada') : 'No se pudo copiar'); },
+  'comp-tarea': (el) => { const c = comp(el.dataset.id); D.dlgCrear({ componente: c.id, ...(casa().id === c.proyecto ? {} : { proyecto: c.proyecto }), ...(c.estado === 'falla' ? { tipo: 'error', prioridad: 'alta' } : {}) }); },
+  'comp-ligar': (el) => DC.dlgLigar(tarea(el.dataset.id)), 'quitar-comp': (el) => { const t = tarea(el.dataset.id); cambiar(t, { componentes: t.componentes.filter((x) => x !== el.dataset.v) }); },
+  'rel-nueva': (el) => DC.dlgRel(comp(el.dataset.id)), 'quitar-rel': (el) => desligar(el.dataset.de, el.dataset.t, el.dataset.v),
+  'extra-nuevo': (el) => DC.dlgExtra(comp(el.dataset.id)), 'quitar-extra': (el) => { const c = comp(el.dataset.id), l = c.extras.filter((_, i) => i !== +el.dataset.n); cambiarCConAviso(c, { extras: l.length ? l : null }, `Se quitó «${c.extras[+el.dataset.n].n}»`); },
+  'comp-foco': (el) => { S.cmdb.foco = S.cmdb.foco === el.dataset.id ? null : el.dataset.id || null; if(!S.cmdb.foco) S.cmdb.solo = false; },
+  'comp-en-mapa': (el) => { const c = comp(el.dataset.id); cerrarFicha(); if(casa().id !== c.proyecto) S.proy = c.proyecto; Object.assign(S.cmdb, cmdbVacio(), { modo: 'mapa', foco: c.id, solo: true }); S.vista = 'cmdb'; S.enfocar = `.px-mapa [data-tj="${c.id}"]`; },
 };
+/* lo que se teclea en un campo de la ficha de un componente */
+function campoComp(el){ const c = comp(el.dataset.id); if(!c) return; const v = el.value.trim(); if(el.dataset.c === 'comp-extra'){ const i = +el.dataset.n; if(!c.extras?.[i]) return; if(v && v !== c.extras[i].v) cambiarC(c, { extras: c.extras.map((x, k) => (k === i ? { ...x, v } : x)) }); else el.value = c.extras[i].v; } else if(el.dataset.c === 'comp') cambiarC(c, { [el.dataset.campo]: v || null }); }
+function inventarioCsv(){ const p = casa(), l = C.ordenados(); bajar(`componentes-${p.clave.toLowerCase()}-${hoy()}.csv`, hacerCsv(tablaInventario(l, { folio: claveC, persona: (id) => persona(id)?.nombre, comp })), 'text/csv;charset=utf-8'); }
 async function accionTarea(t, v){
   if(v.startsWith('e:')) pasar(t, v.slice(2));
   else if(v === 'tomar') cambiar(t, { asignado: S.yo });
@@ -269,7 +300,7 @@ function horasPdf(){
 }
 function exportarCsv(){
   const { l } = V.listado(), nom = (id) => persona(id)?.nombre || '';
-  bajar(`${proy().clave.toLowerCase()}-tareas-${hoy()}.csv`, hacerCsv([['Clave', 'Tipo', 'Título', 'Estado', 'Responsable', 'Prioridad', 'Épica', 'Sprint', 'Puntos', 'Etiquetas', 'Inicio', 'Vence', 'Tiempo', 'Informador', 'Creada', 'Terminada', 'Descripción'], ...l.map((t) => [claveT(t), TIPOS[t.tipo].n, t.titulo, colDe(t).n, nom(t.asignado), PRIORIDADES[t.prioridad]?.n, tarea(t.epica || t.padre)?.titulo || '', sprint(t.sprint)?.nombre || '', t.puntos ?? '', (t.etiquetas || []).join(', '), [t.inicio, t.inicioHora].filter(Boolean).join(' '), [t.vence, t.venceHora].filter(Boolean).join(' '), t.registros?.length ? deMinutos(t.registros.reduce((a, r) => a + r.min, 0)) : '', nom(t.informador), t.creada.slice(0, 10), t.terminada ? t.terminada.slice(0, 10) : '', t.desc || ''])]), 'text/csv;charset=utf-8');
+  bajar(`${proy().clave.toLowerCase()}-tareas-${hoy()}.csv`, hacerCsv([['Clave', 'Tipo', 'Título', 'Estado', 'Responsable', 'Prioridad', 'Épica', 'Sprint', 'Puntos', 'Etiquetas', 'Inicio', 'Vence', 'Tiempo', 'Informador', 'Creada', 'Terminada', 'Componentes', 'Descripción'], ...l.map((t) => [claveT(t), TIPOS[t.tipo].n, t.titulo, colDe(t).n, nom(t.asignado), PRIORIDADES[t.prioridad]?.n, tarea(t.epica || t.padre)?.titulo || '', sprint(t.sprint)?.nombre || '', t.puntos ?? '', (t.etiquetas || []).join(', '), [t.inicio, t.inicioHora].filter(Boolean).join(' '), [t.vence, t.venceHora].filter(Boolean).join(' '), t.registros?.length ? deMinutos(t.registros.reduce((a, r) => a + r.min, 0)) : '', nom(t.informador), t.creada.slice(0, 10), t.terminada ? t.terminada.slice(0, 10) : '', compsT(t).map((c) => c.nombre).join(', '), t.desc || ''])]), 'text/csv;charset=utf-8');
 }
 const alHoy = (suave) => { const c = $('.px-cro'); if(!c) return; const lat = $('.px-cro__n', c)?.offsetWidth || 0, x = diasEntre(c.dataset.ini, hoy()) * +c.dataset.px; c.scrollTo({ left: Math.max(0, x - (c.clientWidth - lat) * .3), behavior: suave && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); };
 
@@ -320,14 +351,15 @@ function escuchar(raiz){
     if(a === 'casilla'){ const t = tarea(S.ficha); cambiar(t, { desc: tocarCasilla(t.desc, +el.dataset.n) }); }
     else if(a === 'elegir'){ if(el.checked) L.sel.add(el.dataset.id); else L.sel.delete(el.dataset.id); }
     else if(a === 'elegir-todas'){ const { l } = V.listado(); L.sel = new Set(el.checked ? l.map((t) => t.id) : []); }
-    else if(a === 'adjuntar'){ const l = [...el.files]; el.value = ''; if(l.length) subir(tarea(el.dataset.id), l); }
+    else if(a === 'adjuntar'){ const l = [...el.files]; el.value = ''; if(l.length) subir(cosa(el.dataset.id), l); }
+    else if(a === 'comp' || a === 'comp-extra') campoComp(el); else if(a === 'comp-solo') S.cmdb.solo = el.checked;
     else if(a === 'fecha'){ const { id, campo } = el.dataset; if(fechaEn && (fechaEn.id !== id || fechaEn.campo !== campo)) guardarFecha(); clearTimeout(fechaEn?.t); fechaEn = { id, campo, v: el.value || null, t: setTimeout(guardarFecha, 1200) }; return; }
     else if(a === 'rep-sprint') S.rep.sprint = el.value; else if(a === 'rep-dias') S.rep.dias = +el.value;
     yaMismo();
   });
   raiz.addEventListener('input', (e) => {
     const el = e.target, i = el.dataset?.i;
-    if(i === 'filtro') S.f.texto = el.value; else if(i === 'consulta'){ S.lista.consulta = el.value; S.lista.orden = []; } else if(i === 'buscar'){ S.buscar = el.value; S.buscarVe = true; }
+    if(i === 'filtro') S.f.texto = el.value; else if(i === 'filtro-c') S.cmdb.texto = el.value; else if(i === 'consulta'){ S.lista.consulta = el.value; S.lista.orden = []; } else if(i === 'buscar'){ S.buscar = el.value; S.buscarVe = true; }
     if(el.id === 'px-fi-titulo') crecer(el); if('arroba' in (el.dataset || {})) arroba(el);
     if(i) refrescar();
   });
@@ -335,7 +367,7 @@ function escuchar(raiz){
   raiz.addEventListener('focusin', (e) => { if(e.target.id === 'px-buscar' && S.buscar){ S.buscarVe = true; refrescar(); } });
   raiz.addEventListener('focusout', (e) => {
     const el = e.target;
-    if(el.id === 'px-fi-titulo'){ const v = el.value.trim().replace(/\s*\n\s*/g, ' '), t = tarea(el.dataset.id); if(t && v && v !== t.titulo) cambiar(t, { titulo: v }); else if(t) el.value = t.titulo; }
+    if(el.id === 'px-fi-titulo'){ const v = el.value.trim().replace(/\s*\n\s*/g, ' '), t = cosa(el.dataset.id), k = el.dataset.campo; if(t && v && v !== t[k]) guardarEn(t, { [k]: v }); else if(t) el.value = t[k]; }
     else if(el.dataset?.c === 'fecha'){ if(el.validity.badInput) el.value = ''; guardarFecha(); }   // una hora a medias («3:--») no se queda ahí como si contara
     else if(el.id === 'px-etiqueta') ponerEtiqueta(el);
     else if(el.id === 'px-rapida' && !el.value.trim()) setTimeout(() => { if(S.rapida && !$('.px-rapida')?.contains(document.activeElement) && !hayMenu()){ S.rapida = null; refrescar(); } }, 120);
@@ -350,8 +382,8 @@ function escuchar(raiz){
 /* ---------------------------------------------------------------- archivos: soltarlos encima o pegarlos
    Van a donde se esté viendo: la ventana de «Crear» si está abierta; si no, la ficha. */
 const subir = (t, l, op) => { if(!t) return; if(S.arch.falta) return avisar('Aquí todavía no se pueden subir archivos.', { malo: true }); if(!S.yo) return D.dlgQuien(); adjuntar(t, l, op); };
-const destino = () => { const m = $('#px-modal'); if(m.open) return $('form', m)?._archivos ? m : null; const f = $('#px-ficha'); return f.open && tarea(S.ficha) ? f : null; };
-const recibir = (l, op) => { const c = destino(); if(!c) return; if(c.id === 'px-modal') $('form', c)._archivos(l, op?.pegado); else subir(tarea(S.ficha), l, op); };
+const destino = () => { const m = $('#px-modal'); if(m.open) return $('form', m)?._archivos ? m : null; const f = $('#px-ficha'); return f.open && abierta() ? f : null; };
+const recibir = (l, op) => { const c = destino(); if(!c) return; if(c.id === 'px-modal') $('form', c)._archivos(l, op?.pegado); else subir(abierta(), l, op); };
 function soltarArchivos(){
   const trae = (e) => [...(e.dataTransfer?.types || [])].includes('Files'), quitar = () => $$('.es-soltar').forEach((x) => x.classList.remove('es-soltar')); let t = 0;
   // en toda la página, no sólo en la ficha: si se falla por poquito, el navegador abriría el archivo encima de lo que se está haciendo
@@ -364,8 +396,9 @@ function soltarArchivos(){
    salga del campo, dé Enter o deje de escribir. */
 let fechaEn = null;
 function guardarFecha(){
-  if(!fechaEn) return; const { id, campo, v, t: reloj } = fechaEn, t = tarea(id); clearTimeout(reloj); fechaEn = null;
+  if(!fechaEn) return; const { id, campo, v, t: reloj } = fechaEn, t = cosa(id); clearTimeout(reloj); fechaEn = null;
   if(!t || v && !campo.endsWith('Hora') && +v.slice(0, 4) < 2000) return;
+  if(!tarea(id)){ cambiarC(t, { [campo]: v }); return yaMismo(); }
   const p = { [campo]: v }, dia = campo.replace('Hora', '');
   if(v && dia !== campo && !t[dia]){ const otro = dia === 'vence' ? t.inicio : t.vence; p[dia] = otro && (dia === 'vence' ? otro > hoy() : otro < hoy()) ? otro : hoy(); }   // hora sin día: es hoy
   cambiar(t, p); yaMismo();
@@ -379,11 +412,12 @@ function teclas(e){
     if(el.id === 'px-rapida' && !e.shiftKey){ e.preventDefault(); return crearRapida(); }
     if(el.id === 'px-etiqueta'){ e.preventDefault(); return ponerEtiqueta(el); }
     if(el.dataset?.c === 'fecha') return guardarFecha();
+    if(el.dataset?.c?.startsWith('comp') && el.type !== 'checkbox'){ e.preventDefault(); campoComp(el); return yaMismo(); }
     if(e.ctrlKey || e.metaKey){ const b = el.id === 'px-desc' ? '[data-a="guardar-desc"]' : el.id === 'px-com' ? '[data-a="comentar"]' : el.id === 'px-com-ed' ? '[data-a="guardar-com"]' : ''; if(b){ e.preventDefault(); return $(b).click(); } }
   }
   if(e.key === 'Escape'){
     if(el.id === 'px-rapida'){ e.preventDefault(); e.stopPropagation(); S.rapida = null; return yaMismo(); }
-    if(el.id === 'px-desc'){ e.preventDefault(); e.stopPropagation(); if(el.value === (tarea(S.ficha).desc || '')){ S.editaDesc = false; refrescar(); } return; }
+    if(el.id === 'px-desc'){ e.preventDefault(); e.stopPropagation(); if(el.value === (abierta()?.desc || '')){ S.editaDesc = false; refrescar(); } return; }
     if(el.id === 'px-buscar'){ S.buscar = ''; el.value = ''; S.buscarVe = false; S.buscando = false; el.blur(); return yaMismo(); }
     if(S.cajon){ S.cajon = false; return yaMismo(); }
   }
@@ -396,7 +430,7 @@ function teclas(e){
   if(escribe || e.ctrlKey || e.metaKey || e.altKey || $('dialog[open]') || hayMenu()) return;
   const v = proy() ? vistasDe(proy()) : [];
   if(e.key === 'c' || e.key === 'C'){ e.preventDefault(); if(proyectos().length) D.dlgCrear(); } else if(e.key === '/'){ e.preventDefault(); if(cel()) ACC['buscar-cel'](); else $('#px-buscar').focus(); refrescar(); } else if(e.key === '?'){ e.preventDefault(); D.dlgAtajos(); } else if(e.key === '0'){ irParaTi(); yaMismo(); }
-  else if(/^[1-7]$/.test(e.key) && v[+e.key - 1]){ if(S.vista === 'para-ti' && !S.proy) return; S.vista = v[+e.key - 1][0]; S.rapida = null; yaMismo(); }
+  else if(/^[1-8]$/.test(e.key) && v[+e.key - 1]){ if(S.vista === 'para-ti' && !S.proy) return; S.vista = v[+e.key - 1][0]; S.rapida = null; yaMismo(); }
 }
 function moverConTeclas(el, k){
   const t = tarea(el.dataset.tj), z = el.closest('[data-zona]'), l = $$('[data-arr]', z).map((x) => x.dataset.arr), i = l.indexOf(t.id), p = proy(t.proyecto);
@@ -419,7 +453,7 @@ async function arrancar(){
   new ResizeObserver(() => { const w = $('.px-vista').clientWidth; if(Math.abs(w - S.ancho) > 1){ S.ancho = w; refrescar(); } }).observe($('.px-vista'));
   addEventListener('hashchange', leerRuta); addEventListener('popstate', leerRuta);
   addEventListener('beforeunload', (e) => { if(S.subiendo.size || S.alm.hayPendientes() && S.alm.modo !== 'local') e.preventDefault(); });
-  S.alElegirme = S.alCambiarAdj = refrescar;
+  S.alElegirme = S.alCambiarAdj = refrescar; S.alAbrirComp = (id) => { if(id) abrirComp(id); refrescar(); };
   setInterval(() => { if(!document.hidden) refrescar(); }, 60000);   // lo que vence a las 3 se pone en rojo a las 3, sin recargar
   refrescar();
   await S.alm.iniciar({ api: 'api/proyectos' });

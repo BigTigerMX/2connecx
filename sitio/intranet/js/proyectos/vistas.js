@@ -6,6 +6,7 @@ import { analizar, comparador } from './consulta.js';
 import { S, proy, tarea, sprint, proyectos, tareasDe, hijosDe, comDe, claveT, hecha, colDe, sprintsDe, activo, futuros, cerrados, epicasDe, etiquetasDe, usaSprints, persona, personas, primerNombre, pasa, hayFiltro, cuantosFiltros, ctx, enSprint, sumaPuntos, tiempoDe } from './estado.js';
 import { avatar, retrato, anillo, tipoIco, prioIco, insignia, chipEpica, chipVence, pildoraEstado, tarjeta, renglon, vacio, boton, avanceDe, rangoSprint } from './piezas.js';
 import { grafica, barraPartes, barra } from './graficas.js';
+import { cajaResumen } from './cmdb.js';
 
 const normales = (l) => l.filter((t) => t.tipo !== 'epica' && t.tipo !== 'subtarea');
 const opcion = (v, act, t) => h`<option value="${v}"${v === act ? ' selected' : ''}>${t}</option>`;
@@ -173,14 +174,15 @@ export function resumen(){
     <section class="px-caja"><h2>Quién trae qué</h2>${g.length ? h`<ul class="px-medidas">${g.slice(0, 8).map(([id, n]) => { const q = persona(id); return h`<li><button type="button" data-a="ver-de" data-v="${id || 'nadie'}">${retrato(q)}<span class="px-medidas__n">${q ? q.nombre : 'Sin responsable'}</span>${barra(n, gm, q ? 'curso' : 'pend')}<b>${n}</b></button></li>`; })}</ul>` : h`<p class="px-suave">No hay tareas abiertas.</p>`}</section>
     <section class="px-caja"><h2>Prioridad de lo abierto</h2><ul class="px-medidas">${pr.map((x) => h`<li><button type="button" data-a="usar-filtro" data-q="prioridad = ${x.n} y categoría != hecho y tipo != épica">${prioIco(x.id)}<span class="px-medidas__n">${x.n}</span>${barra(x.v, pm)}<b>${x.v}</b></button></li>`)}</ul></section>
     <section class="px-caja"><h2>Épicas</h2>${ep.length ? h`<ul class="px-epicas">${ep.map((e) => { const a = avanceDe(e); return h`<li><button type="button" class="px-epicas__b" data-a="abrir" data-id="${e.id}"><span class="px-epicas__t"><i style="background:var(--c-${e.color || 'violeta'})"></i>${e.titulo}</span><span class="px-suave">${a ? `${a.si} de ${a.n}` : 'sin tareas'}</span>${barra(a ? a.si : 0, a ? a.n : 1, 'hecho')}</button></li>`; })}</ul>` : h`<p class="px-suave">Una épica junta varias tareas de un mismo objetivo. Aquí se ve cuánto lleva cada una.</p>${boton('crear', 'Crear épica', { i: 'mas', clase: 'px-b--chico', datos: h` data-tipo="epica"` })}`}</section>
+    ${cajaResumen()}
     <section class="px-caja"><h2>Lo último</h2>${actividad(tareasDe(), 9)}</section>
   </div></div>`;
 }
-const CAMPOS = { estado: 'el estado', asignado: 'el responsable', prioridad: 'la prioridad', tipo: 'el tipo', titulo: 'el título', epica: 'la épica', padre: 'la tarea madre', sprint: 'el sprint', puntos: 'los puntos', vence: 'el vencimiento', inicio: 'el inicio', venceHora: 'la hora en que vence', inicioHora: 'la hora de inicio', etiquetas: 'las etiquetas', informador: 'quién lo pidió', estimado: 'el tiempo estimado', desc: 'la descripción', proyecto: 'el proyecto' };
+const CAMPOS = { estado: 'el estado', asignado: 'el responsable', prioridad: 'la prioridad', tipo: 'el tipo', titulo: 'el título', epica: 'la épica', padre: 'la tarea madre', sprint: 'el sprint', puntos: 'los puntos', vence: 'el vencimiento', inicio: 'el inicio', venceHora: 'la hora en que vence', inicioHora: 'la hora de inicio', etiquetas: 'las etiquetas', informador: 'quién lo pidió', estimado: 'el tiempo estimado', desc: 'la descripción', proyecto: 'el proyecto', componentes: 'los componentes' };
 export function valorHistoria(t, c, v){
   if(v == null || v === '' || (Array.isArray(v) && !v.length)) return { asignado: 'nadie', sprint: 'el backlog', epica: 'ninguna', vence: 'sin fecha', inicio: 'sin fecha', venceHora: 'sin hora', inicioHora: 'sin hora', puntos: 'sin estimar' }[c] || 'vacío';
   if(c === 'estado') return columnaDe(proy(t.proyecto), v).n; if(c === 'asignado' || c === 'informador') return persona(v).nombre; if(c === 'prioridad') return PRIORIDADES[v]?.n || v; if(c === 'tipo') return TIPOS[v]?.n || v;
-  if(c === 'epica' || c === 'padre') return tarea(v)?.titulo || 'una que ya no existe'; if(c === 'sprint') return sprint(v)?.nombre || 'un sprint borrado'; if(c === 'vence' || c === 'inicio') return corta(v); if(c === 'venceHora' || c === 'inicioHora') return horaCorta(v); if(c === 'estimado') return deMinutos(v); if(c === 'proyecto') return proy(v)?.nombre || 'otro proyecto';
+  if(c === 'epica' || c === 'padre') return tarea(v)?.titulo || 'una que ya no existe'; if(c === 'sprint') return sprint(v)?.nombre || 'un sprint borrado'; if(c === 'vence' || c === 'inicio') return corta(v); if(c === 'venceHora' || c === 'inicioHora') return horaCorta(v); if(c === 'estimado') return deMinutos(v); if(c === 'proyecto') return proy(v)?.nombre || 'otro proyecto'; if(c === 'componentes') return v.map((x) => S.alm.mem.componentes.get(x)?.nombre || 'uno que ya no existe').join(', ');
   return Array.isArray(v) ? v.join(', ') : String(v);
 }
 export function frase(t, x){

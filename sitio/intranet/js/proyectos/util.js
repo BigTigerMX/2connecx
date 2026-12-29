@@ -109,6 +109,23 @@ const TRAZOS = {
   bandera: '<path d="M6 21V4.500M6 5h11l-2.500 4L17 13H6"/>',
   ojo: '<path d="M3 12c2.500-4.300 5.500-6.500 9-6.500s6.500 2.200 9 6.500c-2.500 4.300-5.500 6.500-9 6.500S5.500 16.300 3 12z"/><circle cx="12" cy="12" r="2.700"/>',
   filtro: '<path d="M4 6h16M7 12h10M10 18h4"/>',
+  cmdb: '<path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4M4 16l8 4 8-4"/>',
+  mapa: '<rect x="9" y="3.5" width="6" height="5" rx="1.2"/><rect x="3.5" y="15.5" width="6" height="5" rx="1.2"/><rect x="14.5" y="15.5" width="6" height="5" rx="1.2"/><path d="M12 8.5V12M6.500 15.500V12h11v3.500"/>',
+  /* un dibujo por tipo de componente */
+  'c-servicio': '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.600 2.400 3.700 5 3.700 8s-1.100 5.600-3.700 8c-2.600-2.400-3.700-5-3.700-8s1.100-5.600 3.700-8z"/>',
+  'c-aplicacion': '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.500 9.500h17M6.500 7.300h.01M9 7.300h.01"/>',
+  'c-basedatos': '<ellipse cx="12" cy="6.500" rx="7" ry="2.700"/><path d="M5 6.500v11c0 1.500 3.100 2.700 7 2.700s7-1.200 7-2.700v-11M5 12c0 1.500 3.100 2.700 7 2.700s7-1.200 7-2.700"/>',
+  'c-middleware': '<path d="M4 8.500h15.500L16 5M20 15.500H4.500L8 19"/>',
+  'c-cluster': '<circle cx="12" cy="6.500" r="2.800"/><circle cx="6" cy="16.500" r="2.800"/><circle cx="18" cy="16.500" r="2.800"/><path d="M10.600 9l-3.200 5M13.400 9l3.200 5M8.800 16.500h6.400"/>',
+  'c-virtual': '<path d="M12 3.500l7.500 4.200v8.600L12 20.500l-7.500-4.200V7.700z"/><path d="M4.500 7.700L12 12l7.500-4.300M12 12v8.500"/>',
+  'c-nube': '<path d="M7 18a4 4 0 01-.4-8A5.500 5.500 0 0117.200 9 4.500 4.500 0 0117 18z"/>',
+  'c-servidor': '<rect x="4" y="4" width="16" height="7" rx="1.800"/><rect x="4" y="13" width="16" height="7" rx="1.800"/><path d="M7.500 7.500h.01M7.500 16.500h.01M12 7.500h4.500M12 16.500h4.500"/>',
+  'c-almacenamiento': '<path d="M4 14.500L7 5.500h10l3 9"/><rect x="4" y="14" width="16" height="5.500" rx="1.600"/><path d="M7.500 16.800h.01M10.500 16.800h.01"/>',
+  'c-respaldo': '<path d="M4.500 4.500v4.200h4.200"/><path d="M4.800 8.700A8 8 0 114 12.500"/><path d="M12 8v4.300l2.800 1.700"/>',
+  'c-red': '<path d="M12 3.500l7 2.700v5.300c0 4.300-2.800 7.300-7 9-4.200-1.700-7-4.700-7-9V6.200z"/><path d="M9 12l2.200 2.200L15.300 10"/>',
+  'c-licencia': '<path d="M6 3.500h8.500l4 4v13H6z"/><path d="M14 3.500V8h4.500M9 12.500h6M9 16h4"/>',
+  'c-equipo': '<rect x="5" y="5" width="14" height="10" rx="1.600"/><path d="M3 19h18"/>',
+  'c-otro': '<path d="M12 3.500l7.400 4.250v8.500L12 20.500l-7.400-4.250v-8.500z"/><circle cx="12" cy="12" r="2.500"/>',
 };
 /* tipo de tarea: un cuadrito de color con su dibujo. Se distinguen por la forma, no sólo por el color. */
 const TIPO = {

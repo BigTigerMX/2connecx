@@ -5,7 +5,7 @@
    Cada cambio se aplica aquí de inmediato y entra a una fila; si no hay red, espera y se reintenta. Se mandan sólo los
    campos que cambiaron: si dos personas editan la misma tarea a la vez, se conservan los dos cambios. */
 import { nuevoId } from './modelo.js';
-export const COLECCIONES = ['proyectos', 'tareas', 'sprints', 'personas', 'comentarios', 'filtros', 'adjuntos'];
+export const COLECCIONES = ['proyectos', 'tareas', 'sprints', 'personas', 'comentarios', 'filtros', 'adjuntos', 'componentes'];
 const LL = '2cx.proyectos.v1', LL_COLA = '2cx.proyectos.cola';
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 
