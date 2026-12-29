@@ -45,6 +45,8 @@ function dibujar(){
   if(S.ficha || S.comp){ d.setAttribute('aria-label', S.ficha ? 'Tarea' : 'Componente'); pintar($('.px-fi-c', d), S.ficha ? ficha() : C.fichaC());   /* en su propia caja: los menús cuelgan de la ventana y el repintado no los toca */
     if(!d.open){ d.showModal(); d.scrollTop = 0; recolocarAvisos(); } crecer($('#px-fi-titulo')); } else if(d.open){ d.close(); recolocarAvisos(); }
   const cro = $('.px-cro'); if(cro && (!cro._visto || S.alHoy)){ cro._visto = true; S.alHoy = false; alHoy(); }   // el cronograma abre en hoy, no en el principio de los tiempos
+  const pe = $('.px-tabs'), act = pe && $('[aria-current]', pe), cual = `${S.proy}-${S.vista}`;   // en el celular no caben todas: la abierta siempre queda a la vista
+  if(act && pe._en !== cual){ pe._en = cual; const r = act.getBoundingClientRect(), q = pe.getBoundingClientRect(); pe.scrollLeft += r.left - q.left - (q.width - r.width) / 2; }
   if(S.enfocar){ const e = $(S.enfocar); S.enfocar = null; if(e){ e.focus({ preventScroll: false }); e.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); } }
   ruta(); guardarUi();
   document.title = S.vista === 'para-ti' ? 'Para ti | Proyectos 2ConnecX' : `${proy()?.nombre || 'Proyectos'} | Proyectos 2ConnecX`;
@@ -181,7 +183,7 @@ async function crearRapida(){
 const ACC = {
   cajon: () => { S.cajon = !S.cajon; }, 'para-ti': irParaTi,
   'ir-proyecto': (el) => { cerrarFicha(); if(S.proy !== el.dataset.id){ Object.assign(S.cmdb, cmdbVacio()); S.f = filtroVacio(); S.lista = { orden: [], consulta: '', sel: new Set(), avanzada: false }; S.plegados.clear(); S.rapida = null; } S.proy = el.dataset.id; if(S.vista === 'para-ti') S.vista = 'tablero'; S.cajon = false; },
-  vista: (el) => { S.vista = el.dataset.v; S.rapida = null; S.lista.sel.clear(); requestAnimationFrame(() => $('.px-tabs [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' })); },
+  vista: (el) => { S.vista = el.dataset.v; S.rapida = null; S.lista.sel.clear(); },
   'nuevo-proyecto': () => { S.cajon = false; D.dlgProyecto(); }, 'ajustes-proyecto': (el) => { S.cajon = false; D.dlgProyecto(proy(el.dataset.id)); },
   personas: () => { S.cajon = false; D.dlgPersonas(); }, importar: () => { S.cajon = false; D.dlgImportar(); }, atajos: () => { S.cajon = false; D.dlgAtajos(); },
   respaldo: () => { S.cajon = false; bajar(`proyectos-2connecx-${hoy()}.json`, JSON.stringify({ app: 'proyectos-2connecx', version: 1, fecha: ahora(), datos: S.alm.todo() }, null, 1), 'application/json'); const n = S.alm.mem.adjuntos.size; if(n) avisar(`El respaldo trae todo menos ${n === 1 ? 'el archivo adjunto' : `los ${n} archivos adjuntos`}.`); },
